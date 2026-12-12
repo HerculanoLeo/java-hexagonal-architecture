@@ -62,3 +62,4 @@ Variáveis: `spring-boot/.env.example` e `frontend/gestao/.env.example` (valores
 - **Spring Boot**: implementação principal (avançada)
 - **Frontend (TanStack Start)**: painel admin + BFF incluído
 - **Quarkus**: planejado (`quarkus/` ainda não incluído)
+
