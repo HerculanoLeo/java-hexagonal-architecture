@@ -52,7 +52,7 @@ observabilidade — **sem regra de negócio**.
 - Imagens: `backend/api-cadastros/Dockerfile` (JAR pré-buildado), `frontend/gestao/Dockerfile` (runtime; `pnpm build` na
   pipeline antes do `docker build`)
 - Variáveis: ver `.env.example` na raiz
-- OTEL: push in-process → collector (`dependencias/opentelemetry/config-cloud.yaml`) → Grafana Cloud
+- OTEL: push in-process → collector (`dependencias/opentelemetry/config-otlp.yaml`) → backend OTLP/HTTP (Basic API key)
 
 ## Implementação futura
 

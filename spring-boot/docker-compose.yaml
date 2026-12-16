@@ -18,7 +18,7 @@ services:
         aliases:
           - otel
     volumes:
-      - ./dependencias/opentelemetry/config-cloud.yaml:/etc/otelcol-contrib/config.yaml
+      - ./dependencias/opentelemetry/config-otlp.yaml:/etc/otelcol-contrib/config.yaml
       - /var/run/docker.sock:/var/run/docker.sock
 
   cadastros:
