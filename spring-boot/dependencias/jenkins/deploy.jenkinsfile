@@ -3,7 +3,7 @@
 deployParameters(project: 'starter')
 
 // Secret file: bootstrap OpenBao AppRole (openbao_approle_creds). Sem secrets de runtime.
-// Contrato: jenkins-ansible-pipelines/ansible/projects/starter/env-secrets.example.yml
+// Contrato: ver env-secrets.example.yml no repositório de deploy Ansible do projeto.
 def envSecretsByEnvironment = [
     develop: 'develop-env-secrets',
     staging: 'staging-env-secrets',
@@ -12,9 +12,9 @@ def envSecretsByEnvironment = [
 
 // IDs = servidor alvo (reutilizável entre projetos no mesmo host).
 def sshByEnvironment = [
-    develop: 'proxmox-dev-01-ssh',
-    staging: 'proxmox-hml-01-ssh',
-    production: 'ec2-prd-01-ssh',
+    develop: 'ssh-develop',
+    staging: 'ssh-staging',
+    production: 'ssh-production',
 ]
 
 deployAnsible(
@@ -22,8 +22,8 @@ deployAnsible(
     environment: params.DEPLOY_ENV,
     imageVersion: params.IMAGE_VERSIONS,
     deployAgent: 'worker',
-    ansibleRepositoryUrl: 'https://github.com/HerculanoLeo/jenkins-ansible-pipelines.git',
-    ansibleRepositoryCredentialId: 'github-herculano',
+    ansibleRepositoryUrl: 'https://github.com/EXAMPLE_ORG/ansible-deploy-pipelines.git',
+    ansibleRepositoryCredentialId: 'github-app',
     sshCredentialId: sshByEnvironment[params.DEPLOY_ENV],
     // become opcional: VMs com sudo NOPASSWD — omitir ate haver senha no sudoers
     registryCredentialId: 'devops',

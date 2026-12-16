@@ -3,17 +3,17 @@
 buildPipeline([
     displayName: 'STARTER',
     projectAlias: 'starter',
-    gitRepo: 'https://github.com/HerculanoLeo/java-hexagonal-architecture.git',
-    gitCredential: 'github-herculano',
+    gitRepo: 'https://github.com/EXAMPLE_ORG/java-hexagonal-architecture.git',
+    gitCredential: 'github-app',
     devopsCredentials: 'devops',
     discordWebhookUrl: 'https://discord.com/api/webhooks/REPLACE_ME',
-    deployJob: 'lodh8/starter/deploy',
+    deployJob: 'org/starter/deploy',
     buildAgent: 'worker',
-    dockerRegistry: 'https://artifacts.lodh8.com',
+    dockerRegistry: 'https://artifacts.example.com',
     dockerCredential: 'devops',
     dockerImages: [
         'spring-boot/backend/api-cadastros/Dockerfile': [
-            image: 'artifacts.lodh8.com/lodh8/starter-api-cadastros',
+            image: 'artifacts.example.com/org/starter-api-cadastros',
             context: 'spring-boot',
         ],
     ],

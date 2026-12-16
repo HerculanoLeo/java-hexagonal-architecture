@@ -2,7 +2,7 @@
 
 githubTrigger([
     projectAlias: 'starter',
-    buildJob: 'lodh8/starter/build',
+    buildJob: 'org/starter/build',
     // triggers: [develop: false, staging: true, production: true],
 ])
 

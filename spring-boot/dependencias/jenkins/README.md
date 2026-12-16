@@ -6,26 +6,28 @@ Scripts de Pipeline do projeto **starter**, executados pelas shared libraries Je
 GitHub webhook
   → job trigger  (github-trigger.jenkinsfile)
   → job build    (build.jenkinsfile)
-  → job deploy   (deploy.jenkinsfile)  → ansible-deploy-pipelines
+  → job deploy   (deploy.jenkinsfile)  → repositório Ansible de deploy
 ```
+
+Os valores nos `.jenkinsfile` são **placeholders** (`EXAMPLE_ORG`, `artifacts.example.com`, …) — substitui pela tua org, registry e credenciais.
 
 ## Arquivos
 
 | Arquivo | Job Jenkins sugerido | Library |
 |---------|----------------------|---------|
-| [`github-trigger.jenkinsfile`](github-trigger.jenkinsfile) | `lodh8/starter/github-trigger` | `github-trigger` |
-| [`build.jenkinsfile`](build.jenkinsfile) | `lodh8/starter/build` | `build-shared-library` |
-| [`deploy.jenkinsfile`](deploy.jenkinsfile) | `lodh8/starter/deploy` | `deploy-shared-library` |
+| [`github-trigger.jenkinsfile`](github-trigger.jenkinsfile) | `org/starter/github-trigger` | `github-trigger` |
+| [`build.jenkinsfile`](build.jenkinsfile) | `org/starter/build` | `build-shared-library` |
+| [`deploy.jenkinsfile`](deploy.jenkinsfile) | `org/starter/deploy` | `deploy-shared-library` |
 
-No Jenkins: pasta `lodh8` → pasta `starter` (Display Name **LODH8 / Starter**) → pipelines com o mesmo nome dos arquivos (sem `.jenkinsfile`).
+No Jenkins: pasta `org` → pasta `starter` → pipelines com o mesmo nome dos arquivos (sem `.jenkinsfile`).
 
-Os scripts usam paths absolutos `lodh8/starter/build` e `lodh8/starter/deploy` no `build job:`.
+Os scripts usam paths absolutos `org/starter/build` e `org/starter/deploy` no `build job:`.
 
 ## Pré-requisitos
 
 ### Shared libraries no Jenkins
 
-Cadastre as Global Pipeline Libraries (Modern SCM) conforme o README do repo `jenkins-shared-libraries`:
+Cadastre as Global Pipeline Libraries (Modern SCM) conforme o README do teu repo de shared libraries:
 
 | Nome | Library Path |
 |------|--------------|
@@ -39,9 +41,9 @@ Agents: label `worker` (build e deploy). O `github-trigger` continua em `agent a
 
 Registrar o alias `starter` por ambiente (`develop`, `staging`, `production`) antes da primeira build. A lib busca/atualiza semver em `{versionApiUri}/version/starter/{env}`.
 
-### ansible-deploy-pipelines (GitHub)
+### Repositório Ansible de deploy
 
-O deploy faz checkout de `https://github.com/HerculanoLeo/ansible-deploy-pipelines.git` com a credencial `github-herculano`. É necessário existir:
+O deploy faz checkout do URL definido em `deploy.jenkinsfile` (`ansibleRepositoryUrl`). É necessário existir:
 
 - `ansible/ansible.cfg`
 - `ansible/playbooks/deploy.yml`
@@ -54,12 +56,12 @@ O deploy faz checkout de `https://github.com/HerculanoLeo/ansible-deploy-pipelin
 
 | ID | Uso |
 |----|-----|
-| `github-herculano` | Checkout da app, shared libraries e `ansible-deploy-pipelines` (GitHub App). Em **Avançado**, use *Specify accessible repositories* com Owner `HerculanoLeo` — *Infer accessible repository* **quebra** o load de Pipeline Libraries |
+| `github-app` | Checkout da app, shared libraries e repo Ansible (GitHub App / PAT) |
 | `devops` | Auth HTTP da Version API (`httpRequest`) + registry Docker no deploy |
-| `artifacts-keeper` | Username/password do Artifact Keeper (`artifacts.lodh8.com`) — push no build e pull no deploy |
-| `pipeline-maven-settings` | Config File Provider — `settings.xml` (GitHub Packages / deps privadas) |
-| `develop-env-secrets` / `staging-env-secrets` / `production-env-secrets` | Secret file com bootstrap **OpenBao** AppRole (`openbao_approle_creds`); config/secrets de runtime vêm do KV (via Agent), não deste arquivo |
-| `proxmox-*-ssh` / `ec2-prd-01-ssh` | SSH por ambiente (ajuste os IDs reais) |
+| `artifacts-keeper` | Username/password do registry de artefatos — push no build e pull no deploy |
+| `pipeline-maven-settings` | Config File Provider — `settings.xml` (deps privadas) |
+| `develop-env-secrets` / `staging-env-secrets` / `production-env-secrets` | Secret file com bootstrap OpenBao AppRole (`openbao_approle_creds`); config/secrets de runtime vêm do KV |
+| `ssh-develop` / `ssh-staging` / `ssh-production` | SSH por ambiente |
 
 Substitua `REPLACE_ME` nos webhooks Discord de build e deploy.
 
@@ -74,12 +76,12 @@ Na shared library, `secretVarsCredentialId` é opcional: se omitido, o Ansible r
 | `GIT_BRANCH_PUSH` | `$.ref` |
 | `GIT_BRANCH_MERGE` | `$.pull_request.base.ref` |
 
-Token do job (já configurado no Jenkins): `lodh8-starter-github`
+Token do job (exemplo): `starter-github`
 
 URL do webhook no GitHub:
 
 ```text
-https://jenkins.lodh8.com/generic-webhook-trigger/invoke?token=lodh8-starter-github
+https://jenkins.example.com/generic-webhook-trigger/invoke?token=starter-github
 ```
 
 Eventos sugeridos: **Push** e **Pull request**. Content type: `application/json`.
@@ -97,16 +99,12 @@ O checkbox “GitHub hook trigger for GITScm polling” **não** é o mecanismo 
 | Etapa | Detalhe |
 |-------|---------|
 | Maven | `./spring-boot/backend/pom.xml` → `clean package -DskipTests` (JAR `api-cadastros/target/app.jar`) |
-| Docker | Push para Artifact Keeper: `artifacts.lodh8.com/lodh8/starter-api-cadastros` (frontend fora do escopo por enquanto) |
+| Docker | Push para o registry configurado (ex.: `artifacts.example.com/org/starter-api-cadastros`) |
 
 Tags de imagem vêm da Version API (`X.Y.Z-develop` / `X.Y.Z-staging` / `X.Y.Z` em production).
 
-Compose local continua com nomes curtos (`starter-api-cadastros:${VERSION}`). Em deploy, o Ansible puxa de `artifacts.lodh8.com/lodh8/...`.
+Compose local continua com nomes curtos (`starter-api-cadastros:${VERSION}`). Em deploy, o Ansible puxa a imagem do teu registry.
 
 ## Deploy
 
 Último elo do fluxo. Com `autoDeployEnvs` (default da lib: `staging`), a build dispara o job `deploy` automaticamente após push bem-sucedido nesse ambiente. Deploy manual: rode `starter/deploy` com `DEPLOY_ENV` e `IMAGE_VERSIONS`.
-
-Antes do primeiro deploy: SSH por ambiente e Secret file com `openbao_approle_creds` (ver `env-secrets.example.yml` no repo `jenkins-ansible-pipelines`). Secrets de runtime vêm do OpenBao KV.
-
-`ansibleBecomeCredentialsId` / become é **opcional**. Com sudo `NOPASSWD` no host (caso atual das VMs), omita o parâmetro. Se informar o ID e a senha vier vazia, a shared library segue sem `--become-password-file`.
