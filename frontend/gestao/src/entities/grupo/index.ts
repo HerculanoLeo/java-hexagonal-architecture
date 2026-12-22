@@ -1,43 +1,26 @@
-export type { default as GrupoDto } from './model/grupo.dto';
-
-export { grupoDtoSchema } from './model/grupo-dto.schema';
-export type { GrupoDtoParsed } from './model/grupo-dto.schema';
-
 export {
-	grupoSearchFormSchema,
-	grupoSearchRequestSchema,
-	parseGrupoSearchForm,
-} from './model/grupo-search.schema';
+	GrupoSortKey,
+	grupoFormSchema,
+	grupoSchema,
+	grupoSearchSchema,
+	toGrupoFilter,
+} from './model/grupo';
 export type {
-	GrupoSearchFormValues,
-	GrupoSearchRequest,
-} from './model/grupo-search.schema';
-
+	Grupo,
+	GrupoFilter,
+	GrupoFormValues,
+	GrupoInput,
+	GrupoSearch,
+} from './model/grupo';
 export {
-	grupoRegisterFormSchema,
-	grupoRegisterSchema,
-	parseGrupoRegisterForm,
-} from './model/grupo-register.schema';
-export type {
-	GrupoRegisterFormValues,
-	GrupoRegisterRequest,
-} from './model/grupo-register.schema';
-
+	createGrupo,
+	deleteGrupo,
+	getGrupo,
+	listGrupos,
+	updateGrupo,
+} from './api/grupo.functions';
 export {
-	grupoEditFormSchema,
-	grupoUpdateSchema,
-	parseGrupoUpdateForm,
-} from './model/grupo-update.schema';
-export type {
-	GrupoEditFormValues,
-	GrupoUpdateRequest,
-} from './model/grupo-update.schema';
-
-export { default as grupoService, GRUPOS_QUERY_KEY } from './api/grupo.service';
-export {
-	fetchGrupoForEdit,
-	getGrupoEditQueryKey,
-	getGrupoErrorMessage,
-	invalidateGruposList,
-	refetchGrupoForEdit,
+	grupoKeys,
+	grupoQueryOptions,
+	gruposQueryOptions,
 } from './api/grupo.queries';

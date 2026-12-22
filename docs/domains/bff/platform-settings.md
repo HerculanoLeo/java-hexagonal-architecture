@@ -7,42 +7,34 @@
 
 ## Responsabilidade
 
-Branding white-label: nome do projeto, logo, cores do tema, layout do menu (sidebar/hybrid), título da aplicação.
+Branding white-label: nome do projeto, título da aplicação, logo, cores do tema (claro/escuro), cores dos botões de ação
+e layout do menu (sidebar/hybrid).
 
 ## Regras de negócio
 
-- Configuração carregada no root loader (`getLayoutConfig`) para CSS/branding síncrono.
-- Atualização exige role `SISTEMAS.CONFIGURACAO`.
-- Logo: estática ou URL externa (`LogoSource`).
+- Branding carregado no loader raiz (`getBranding`, público) e aplicado via `<style id="branding">` no `<head>` (sem
+  flash no SSR). Banco indisponível → defaults (login continua acessível).
+- Leitura não cria registro; sem linha → defaults em memória. Escrita faz upsert.
+- `buttonColors` e `themeColors` são colunas JSON validadas pelo mesmo `platformSettingsSchema` do formulário.
+- Atualização exige `SISTEMAS.CONFIGURACAO` (rota e server fn).
+- Logo: estática ou URL externa http(s).
 
 ## Onde encontrar
 
-| Artefato       | Path                                                           |
-|----------------|----------------------------------------------------------------|
-| Entity         | `frontend/gestao/src/entities/platform-settings/`                     |
-| Server fn      | `platform-settings.server-fn.ts`, `layout-config.server-fn.ts` |
-| Repository     | `platform-settings.repository.ts`                              |
-| Branding utils | `lib/layout-branding.utils.ts`                                 |
-| Prisma         | `PlatformSettings` model                                       |
-| UI             | `frontend/gestao/src/components/pages/administracao/configuracoes/`   |
-| Widget         | `frontend/gestao/src/components/widgets/layout-branding/`             |
-| Rota           | `/administracao/configuracoes`                                 |
-
-## Contratos
-
-- `PlatformSettingsDto`, `LayoutConfigDto`, `LayoutBrandingDto`
-- `platformSettingsFormSchema`
-
-## Dependências
-
-- Auth (guard CONFIGURACAO)
-- Consumido por: menu, AppShell, `__root.tsx`
+| Artefato       | Path                                                                 |
+|----------------|----------------------------------------------------------------------|
+| Entity         | `frontend/gestao/src/entities/platform-settings/`                    |
+| Server fns     | `entities/platform-settings/api/platform-settings.functions.ts`      |
+| CSS do branding | `entities/platform-settings/lib/branding-css.ts`                    |
+| Feature (form) | `frontend/gestao/src/features/platform-settings-editor/`             |
+| Page           | `frontend/gestao/src/pages/configuracoes/`                           |
+| Prisma         | `PlatformSettings`                                                   |
+| Rota           | `/administracao/configuracoes`                                       |
 
 ## Testes
 
-- `platform-settings.schema.test.ts`, `layout-branding.utils.test.ts`, `platform-settings.defaults.test.ts`
+- `entities/platform-settings/model/platform-settings.test.ts`, `lib/branding-css.test.ts`
 
 ## Implementação futura
 
 - Settings por tenant/organização
-- Preview ao vivo no form de configurações

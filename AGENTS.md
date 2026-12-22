@@ -11,6 +11,8 @@ Starter público de **painel administrativo SaaS** multi-usuário: backend Java 
 | [**Catálogo de domínios**](docs/domains/README.md) | **Referência principal** — subdomínios, paths no código, regras, roadmap |
 | [**OpenBao / secrets**](docs/openbao/README.md) | Integração OpenBao Agent + live reload |
 | [Backend AGENTS.md](spring-boot/backend/AGENTS.md) | API Java, Modulith, endpoints |
+| [Frontend AGENTS.md](frontend/gestao/AGENTS.md) | TanStack Start v1, FSD, convenções, skills TanStack |
+| [Specs do frontend](docs/frontend/gestao/README.md) | Funcionalidades, auth OIDC, formulários, specs por página |
 | [Frontend rules](frontend/gestao/.cursor/rules/) | FSD, UI, entity slices |
 
 ## Estrutura do repositório
@@ -20,8 +22,9 @@ spring-boot/
   backend/           # Maven multi-module (Spring Boot + Modulith)
   dependencias/      # Keycloak + OpenTelemetry + Grafana + Postman collections
   docker-compose.yaml
-frontend/gestao/     # TanStack Start + Prisma (BFF)
+frontend/gestao/     # TanStack Start v1 + Prisma (BFF, FSD, OIDC server-side)
 docs/domains/        # Documentação / specs por domínio
+docs/frontend/gestao/ # Specs funcionais do frontend de gestão
 docs/openbao/        # Secret manager (OpenBao)
 ```
 
@@ -41,24 +44,26 @@ docs/openbao/        # Secret manager (OpenBao)
 
 | Rule | Foco |
 |------|------|
-| `frontend-architecture.mdc` | FSD, AppShell, TanStack |
+| `frontend-architecture.mdc` | FSD, server fns, rotas, AppShell |
 | `frontend-domains.mdc` | Entity slices, BFF vs Java |
-| `frontend-testing.mdc` | Vitest unitário |
+| `frontend-testing.mdc` | Vitest unitário, Playwright smoke |
 
 ## Fluxo de dados
 
 ```
-Browser → TanStack Start (BFF) → Prisma (menu, settings, sessions)
-       → Backend Java /api/v1 (IAM, localização, notificação, segurança)
-       → Keycloak (OAuth)
+Browser ⇄ TanStack Start (BFF, cookie de sessão httpOnly)
+            → Prisma (sessões OIDC, menu, settings)
+            → Backend Java /api/v1 com o access token da sessão (IAM, localização, notificação, segurança)
+            → Provider OIDC (Keycloak) — Authorization Code + PKCE, server-side
 ```
 
 ## Comandos úteis
 
 ```bash
 cd spring-boot/backend && mvn test
-cd frontend/gestao && pnpm test
+cd frontend/gestao && pnpm lint && pnpm typecheck && pnpm test
 cd frontend/gestao && pnpm dev
+cd frontend/gestao && pnpm build && pnpm test:e2e
 ```
 
 ## Novo subdomínio

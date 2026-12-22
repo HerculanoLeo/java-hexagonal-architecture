@@ -1,15 +1,7 @@
-# Contexto: frontend/gestao/
-# Runtime-only — pnpm build / prisma generate na pipeline antes do docker build.
+# Contexto: frontend/gestao/ — runtime-only (rode `pnpm build` antes do docker build).
 *
-!package.json
-!pnpm-lock.yaml
-!pnpm-workspace.yaml
-!prisma.config.ts
-!dist/
-!dist/**
+!.output/
+!.output/**
 !prisma/
 !prisma/**
-!src/
-src/**
-!src/generated/
-!src/generated/**
+!prisma.config.ts

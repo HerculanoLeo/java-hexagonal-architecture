@@ -1,22 +1,20 @@
-export type { HistoricoLoginDto } from './model/historico-login.dto';
-export { historicoLoginDtoSchema } from './model/historico-login.dto';
-
 export {
-	parseHistoricoLoginSearchForm,
-	historicoLoginSearchFormSchema,
-	historicoLoginSearchRequestSchema,
-} from './model/historico-login-search.schema';
+	HistoricoLoginSortKey,
+	TIPO_LOGIN_FILTRO,
+	TIPO_LOGIN_OPTIONS,
+	historicoLoginSchema,
+	historicoLoginSearchSchema,
+	parseTipoLoginFiltro,
+	tipoLoginLabel,
+	toHistoricoLoginFilter,
+} from './model/historico-login';
 export type {
-	HistoricoLoginSearchFormValues,
-	HistoricoLoginSearchRequest,
-} from './model/historico-login-search.schema';
-
-export { historicoLoginRegisterSchema } from './model/historico-login-register.schema';
-export type { HistoricoLoginRegisterRequest } from './model/historico-login-register.schema';
-
+	HistoricoLogin,
+	HistoricoLoginFilter,
+	HistoricoLoginSearch,
+	TipoLoginFiltro,
+} from './model/historico-login';
 export {
-	default as historicoLoginService,
-	HISTORICO_LOGIN_QUERY_KEY,
-} from './api/historico-login.service';
-
-export { registerHistoricoLogin } from './api/historico-login.register';
+	historicoLoginKeys,
+	historicoLoginListQueryOptions,
+} from './api/historico-login.queries';

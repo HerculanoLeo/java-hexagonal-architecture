@@ -3,3 +3,6 @@ allowBuilds:
   esbuild: true
   prisma: true
   unrs-resolver: true
+minimumReleaseAgeExclude:
+  - '@vitejs/plugin-react@6.4.0'
+  - lucide-react@1.95.0

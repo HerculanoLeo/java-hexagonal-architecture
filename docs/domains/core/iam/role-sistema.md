@@ -30,8 +30,9 @@ backend/domain-backoffice/src/main/java/com/lodh8/starter/backoffice/roles/
 
 ```
 frontend/gestao/src/entities/role/
-  api/role.service.ts
-  model/role.dto.ts
+  api/role.functions.ts   # listRoles (GET /sistema/roles)
+  api/role.queries.ts
+  model/role.ts           # roleSchema, filterAssignableRoles, roleLabel
 ```
 
 ## Onde encontrar
@@ -39,8 +40,8 @@ frontend/gestao/src/entities/role/
 | Artefato      | Path                                                            |
 |---------------|-----------------------------------------------------------------|
 | Controller    | `domain-backoffice/.../RoleSistemaController.java`              |
-| BFF           | `frontend/gestao/src/entities/role/api/role.service.ts`                |
-| Permissões UI | `frontend/gestao/src/shared/auth/auth-permissions.enum.ts`             |
+| BFF           | `frontend/gestao/src/entities/role/api/role.functions.ts`       |
+| Permissões UI | `frontend/gestao/src/shared/auth/roles.ts`                      |
 | Tests         | `domain-backoffice/src/test/.../RoleSistemaControllerTest.java` |
 
 ## Contratos

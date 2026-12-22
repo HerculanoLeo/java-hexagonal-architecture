@@ -48,8 +48,14 @@ services:
       - ./.env
     environment:
       - NODE_ENV=production
-      - CADASTROS_URL=http://starter-api-cadastros:8080/api/v1
-      - BETTER_AUTH_URL=${GESTAO_WEBAPP_URL}
+      - APP_URL=${GESTAO_WEBAPP_URL}
+      - BACKEND_URL=http://starter-api-cadastros:8080/api/v1
+      - DATABASE_URL=${GESTAO_DATABASE_URL}
+      - OIDC_ISSUER=${GESTAO_OIDC_ISSUER}
+      - OIDC_CLIENT_ID=${GESTAO_OIDC_CLIENT_ID}
+      - OIDC_CLIENT_SECRET=${GESTAO_OIDC_CLIENT_SECRET}
+      - SESSION_SECRET=${GESTAO_SESSION_SECRET}
+      - APP_TIME_ZONE=${TZ}
     hostname: starter-webapp-gestao
     networks:
       - starter-network

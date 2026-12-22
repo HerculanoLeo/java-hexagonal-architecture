@@ -9,261 +9,249 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as AuthRouteRouteImport } from './routes/_auth/route'
+import { Route as PublicRouteRouteImport } from './routes/_public/route'
 import { Route as HealthRouteImport } from './routes/health'
-import { Route as unauthenticatedRouteRouteImport } from './routes/(unauthenticated)/route'
-import { Route as commonRouteRouteImport } from './routes/(common)/route'
-import { Route as authenticatedRouteRouteImport } from './routes/(authenticated)/route'
-import { Route as authenticatedIndexRouteImport } from './routes/(authenticated)/index'
-import { Route as unauthenticatedRegisterRouteImport } from './routes/(unauthenticated)/register'
-import { Route as unauthenticatedLoginRouteImport } from './routes/(unauthenticated)/login'
-import { Route as commonUnauthorizedRouteImport } from './routes/(common)/unauthorized'
-import { Route as commonNotFoundRouteImport } from './routes/(common)/not-found'
-import { Route as commonErrorRouteImport } from './routes/(common)/error'
-import { Route as authenticatedMeIndexRouteImport } from './routes/(authenticated)/me/index'
-import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as authenticatedMeSenhaIndexRouteImport } from './routes/(authenticated)/me/senha/index'
-import { Route as authenticatedMeDadosIndexRouteImport } from './routes/(authenticated)/me/dados/index'
-import { Route as authenticatedAdministracaoConfiguracoesIndexRouteImport } from './routes/(authenticated)/administracao/configuracoes/index'
-import { Route as authenticatedAdministracaoSegurancaUsuariosOnlineIndexRouteImport } from './routes/(authenticated)/administracao/seguranca/usuarios-online/index'
-import { Route as authenticatedAdministracaoSegurancaHistoricoLoginsIndexRouteImport } from './routes/(authenticated)/administracao/seguranca/historico-logins/index'
-import { Route as authenticatedAdministracaoAcessoUsuariosIndexRouteImport } from './routes/(authenticated)/administracao/acesso/usuarios/index'
-import { Route as authenticatedAdministracaoAcessoGruposIndexRouteImport } from './routes/(authenticated)/administracao/acesso/grupos/index'
-import { Route as authenticatedAdministracaoAcessoUsuariosNovoIndexRouteImport } from './routes/(authenticated)/administracao/acesso/usuarios/novo/index'
-import { Route as authenticatedAdministracaoAcessoUsuariosUsuarioIdIndexRouteImport } from './routes/(authenticated)/administracao/acesso/usuarios/$usuarioId/index'
-import { Route as authenticatedAdministracaoAcessoGruposNovoIndexRouteImport } from './routes/(authenticated)/administracao/acesso/grupos/novo/index'
-import { Route as authenticatedAdministracaoAcessoGruposGrupoIdIndexRouteImport } from './routes/(authenticated)/administracao/acesso/grupos/$grupoId/index'
+import { Route as UnauthorizedRouteImport } from './routes/unauthorized'
+import { Route as AuthIndexRouteImport } from './routes/_auth/index'
+import { Route as PublicLoginRouteImport } from './routes/_public/login'
+import { Route as PublicRegisterRouteImport } from './routes/_public/register'
+import { Route as AuthAdministracaoConfiguracoesRouteImport } from './routes/_auth/administracao/configuracoes'
+import { Route as AuthMeIndexRouteImport } from './routes/_auth/me/index'
+import { Route as AuthMeDadosRouteImport } from './routes/_auth/me/dados'
+import { Route as AuthMeSenhaRouteImport } from './routes/_auth/me/senha'
+import { Route as ApiAuthCallbackRouteImport } from './routes/api/auth/callback'
+import { Route as ApiAuthLoginRouteImport } from './routes/api/auth/login'
+import { Route as ApiAuthLogoutRouteImport } from './routes/api/auth/logout'
+import { Route as AuthAdministracaoAcessoGruposRouteRouteImport } from './routes/_auth/administracao/acesso/grupos/route'
+import { Route as AuthAdministracaoAcessoUsuariosRouteRouteImport } from './routes/_auth/administracao/acesso/usuarios/route'
+import { Route as AuthAdministracaoSegurancaHistoricoLoginsRouteImport } from './routes/_auth/administracao/seguranca/historico-logins'
+import { Route as AuthAdministracaoSegurancaUsuariosOnlineRouteImport } from './routes/_auth/administracao/seguranca/usuarios-online'
+import { Route as AuthAdministracaoAcessoGruposIndexRouteImport } from './routes/_auth/administracao/acesso/grupos/index'
+import { Route as AuthAdministracaoAcessoGruposGrupoIdRouteImport } from './routes/_auth/administracao/acesso/grupos/$grupoId'
+import { Route as AuthAdministracaoAcessoGruposNovoRouteImport } from './routes/_auth/administracao/acesso/grupos/novo'
+import { Route as AuthAdministracaoAcessoUsuariosIndexRouteImport } from './routes/_auth/administracao/acesso/usuarios/index'
+import { Route as AuthAdministracaoAcessoUsuariosUsuarioIdRouteImport } from './routes/_auth/administracao/acesso/usuarios/$usuarioId'
+import { Route as AuthAdministracaoAcessoUsuariosNovoRouteImport } from './routes/_auth/administracao/acesso/usuarios/novo'
 
+const AuthRouteRoute = AuthRouteRouteImport.update({
+  id: '/_auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PublicRouteRoute = PublicRouteRouteImport.update({
+  id: '/_public',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HealthRoute = HealthRouteImport.update({
   id: '/health',
   path: '/health',
   getParentRoute: () => rootRouteImport,
 } as any)
-const unauthenticatedRouteRoute = unauthenticatedRouteRouteImport.update({
-  id: '/(unauthenticated)',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const commonRouteRoute = commonRouteRouteImport.update({
-  id: '/(common)',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const authenticatedRouteRoute = authenticatedRouteRouteImport.update({
-  id: '/(authenticated)',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const authenticatedIndexRoute = authenticatedIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => authenticatedRouteRoute,
-} as any)
-const unauthenticatedRegisterRoute = unauthenticatedRegisterRouteImport.update({
-  id: '/register',
-  path: '/register',
-  getParentRoute: () => unauthenticatedRouteRoute,
-} as any)
-const unauthenticatedLoginRoute = unauthenticatedLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => unauthenticatedRouteRoute,
-} as any)
-const commonUnauthorizedRoute = commonUnauthorizedRouteImport.update({
+const UnauthorizedRoute = UnauthorizedRouteImport.update({
   id: '/unauthorized',
   path: '/unauthorized',
-  getParentRoute: () => commonRouteRoute,
-} as any)
-const commonNotFoundRoute = commonNotFoundRouteImport.update({
-  id: '/not-found',
-  path: '/not-found',
-  getParentRoute: () => commonRouteRoute,
-} as any)
-const commonErrorRoute = commonErrorRouteImport.update({
-  id: '/error',
-  path: '/error',
-  getParentRoute: () => commonRouteRoute,
-} as any)
-const authenticatedMeIndexRoute = authenticatedMeIndexRouteImport.update({
-  id: '/me/',
-  path: '/me/',
-  getParentRoute: () => authenticatedRouteRoute,
-} as any)
-const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const authenticatedMeSenhaIndexRoute =
-  authenticatedMeSenhaIndexRouteImport.update({
-    id: '/me/senha/',
-    path: '/me/senha/',
-    getParentRoute: () => authenticatedRouteRoute,
+const AuthIndexRoute = AuthIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const PublicLoginRoute = PublicLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => PublicRouteRoute,
+} as any)
+const PublicRegisterRoute = PublicRegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => PublicRouteRoute,
+} as any)
+const AuthAdministracaoConfiguracoesRoute =
+  AuthAdministracaoConfiguracoesRouteImport.update({
+    id: '/administracao/configuracoes',
+    path: '/administracao/configuracoes',
+    getParentRoute: () => AuthRouteRoute,
   } as any)
-const authenticatedMeDadosIndexRoute =
-  authenticatedMeDadosIndexRouteImport.update({
-    id: '/me/dados/',
-    path: '/me/dados/',
-    getParentRoute: () => authenticatedRouteRoute,
+const AuthMeIndexRoute = AuthMeIndexRouteImport.update({
+  id: '/me/',
+  path: '/me/',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthMeDadosRoute = AuthMeDadosRouteImport.update({
+  id: '/me/dados',
+  path: '/me/dados',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthMeSenhaRoute = AuthMeSenhaRouteImport.update({
+  id: '/me/senha',
+  path: '/me/senha',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const ApiAuthCallbackRoute = ApiAuthCallbackRouteImport.update({
+  id: '/api/auth/callback',
+  path: '/api/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthLoginRoute = ApiAuthLoginRouteImport.update({
+  id: '/api/auth/login',
+  path: '/api/auth/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthLogoutRoute = ApiAuthLogoutRouteImport.update({
+  id: '/api/auth/logout',
+  path: '/api/auth/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthAdministracaoAcessoGruposRouteRoute =
+  AuthAdministracaoAcessoGruposRouteRouteImport.update({
+    id: '/administracao/acesso/grupos',
+    path: '/administracao/acesso/grupos',
+    getParentRoute: () => AuthRouteRoute,
   } as any)
-const authenticatedAdministracaoConfiguracoesIndexRoute =
-  authenticatedAdministracaoConfiguracoesIndexRouteImport.update({
-    id: '/administracao/configuracoes/',
-    path: '/administracao/configuracoes/',
-    getParentRoute: () => authenticatedRouteRoute,
+const AuthAdministracaoAcessoUsuariosRouteRoute =
+  AuthAdministracaoAcessoUsuariosRouteRouteImport.update({
+    id: '/administracao/acesso/usuarios',
+    path: '/administracao/acesso/usuarios',
+    getParentRoute: () => AuthRouteRoute,
   } as any)
-const authenticatedAdministracaoSegurancaUsuariosOnlineIndexRoute =
-  authenticatedAdministracaoSegurancaUsuariosOnlineIndexRouteImport.update({
-    id: '/administracao/seguranca/usuarios-online/',
-    path: '/administracao/seguranca/usuarios-online/',
-    getParentRoute: () => authenticatedRouteRoute,
+const AuthAdministracaoSegurancaHistoricoLoginsRoute =
+  AuthAdministracaoSegurancaHistoricoLoginsRouteImport.update({
+    id: '/administracao/seguranca/historico-logins',
+    path: '/administracao/seguranca/historico-logins',
+    getParentRoute: () => AuthRouteRoute,
   } as any)
-const authenticatedAdministracaoSegurancaHistoricoLoginsIndexRoute =
-  authenticatedAdministracaoSegurancaHistoricoLoginsIndexRouteImport.update({
-    id: '/administracao/seguranca/historico-logins/',
-    path: '/administracao/seguranca/historico-logins/',
-    getParentRoute: () => authenticatedRouteRoute,
+const AuthAdministracaoSegurancaUsuariosOnlineRoute =
+  AuthAdministracaoSegurancaUsuariosOnlineRouteImport.update({
+    id: '/administracao/seguranca/usuarios-online',
+    path: '/administracao/seguranca/usuarios-online',
+    getParentRoute: () => AuthRouteRoute,
   } as any)
-const authenticatedAdministracaoAcessoUsuariosIndexRoute =
-  authenticatedAdministracaoAcessoUsuariosIndexRouteImport.update({
-    id: '/administracao/acesso/usuarios/',
-    path: '/administracao/acesso/usuarios/',
-    getParentRoute: () => authenticatedRouteRoute,
+const AuthAdministracaoAcessoGruposIndexRoute =
+  AuthAdministracaoAcessoGruposIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthAdministracaoAcessoGruposRouteRoute,
   } as any)
-const authenticatedAdministracaoAcessoGruposIndexRoute =
-  authenticatedAdministracaoAcessoGruposIndexRouteImport.update({
-    id: '/administracao/acesso/grupos/',
-    path: '/administracao/acesso/grupos/',
-    getParentRoute: () => authenticatedRouteRoute,
+const AuthAdministracaoAcessoGruposGrupoIdRoute =
+  AuthAdministracaoAcessoGruposGrupoIdRouteImport.update({
+    id: '/$grupoId',
+    path: '/$grupoId',
+    getParentRoute: () => AuthAdministracaoAcessoGruposRouteRoute,
   } as any)
-const authenticatedAdministracaoAcessoUsuariosNovoIndexRoute =
-  authenticatedAdministracaoAcessoUsuariosNovoIndexRouteImport.update({
-    id: '/administracao/acesso/usuarios/novo/',
-    path: '/administracao/acesso/usuarios/novo/',
-    getParentRoute: () => authenticatedRouteRoute,
+const AuthAdministracaoAcessoGruposNovoRoute =
+  AuthAdministracaoAcessoGruposNovoRouteImport.update({
+    id: '/novo',
+    path: '/novo',
+    getParentRoute: () => AuthAdministracaoAcessoGruposRouteRoute,
   } as any)
-const authenticatedAdministracaoAcessoUsuariosUsuarioIdIndexRoute =
-  authenticatedAdministracaoAcessoUsuariosUsuarioIdIndexRouteImport.update({
-    id: '/administracao/acesso/usuarios/$usuarioId/',
-    path: '/administracao/acesso/usuarios/$usuarioId/',
-    getParentRoute: () => authenticatedRouteRoute,
+const AuthAdministracaoAcessoUsuariosIndexRoute =
+  AuthAdministracaoAcessoUsuariosIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthAdministracaoAcessoUsuariosRouteRoute,
   } as any)
-const authenticatedAdministracaoAcessoGruposNovoIndexRoute =
-  authenticatedAdministracaoAcessoGruposNovoIndexRouteImport.update({
-    id: '/administracao/acesso/grupos/novo/',
-    path: '/administracao/acesso/grupos/novo/',
-    getParentRoute: () => authenticatedRouteRoute,
+const AuthAdministracaoAcessoUsuariosUsuarioIdRoute =
+  AuthAdministracaoAcessoUsuariosUsuarioIdRouteImport.update({
+    id: '/$usuarioId',
+    path: '/$usuarioId',
+    getParentRoute: () => AuthAdministracaoAcessoUsuariosRouteRoute,
   } as any)
-const authenticatedAdministracaoAcessoGruposGrupoIdIndexRoute =
-  authenticatedAdministracaoAcessoGruposGrupoIdIndexRouteImport.update({
-    id: '/administracao/acesso/grupos/$grupoId/',
-    path: '/administracao/acesso/grupos/$grupoId/',
-    getParentRoute: () => authenticatedRouteRoute,
+const AuthAdministracaoAcessoUsuariosNovoRoute =
+  AuthAdministracaoAcessoUsuariosNovoRouteImport.update({
+    id: '/novo',
+    path: '/novo',
+    getParentRoute: () => AuthAdministracaoAcessoUsuariosRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof AuthIndexRoute
   '/health': typeof HealthRoute
-  '/error': typeof commonErrorRoute
-  '/not-found': typeof commonNotFoundRoute
-  '/unauthorized': typeof commonUnauthorizedRoute
-  '/login': typeof unauthenticatedLoginRoute
-  '/register': typeof unauthenticatedRegisterRoute
-  '/': typeof authenticatedIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/me/': typeof authenticatedMeIndexRoute
-  '/administracao/configuracoes/': typeof authenticatedAdministracaoConfiguracoesIndexRoute
-  '/me/dados/': typeof authenticatedMeDadosIndexRoute
-  '/me/senha/': typeof authenticatedMeSenhaIndexRoute
-  '/administracao/acesso/grupos/': typeof authenticatedAdministracaoAcessoGruposIndexRoute
-  '/administracao/acesso/usuarios/': typeof authenticatedAdministracaoAcessoUsuariosIndexRoute
-  '/administracao/seguranca/historico-logins/': typeof authenticatedAdministracaoSegurancaHistoricoLoginsIndexRoute
-  '/administracao/seguranca/usuarios-online/': typeof authenticatedAdministracaoSegurancaUsuariosOnlineIndexRoute
-  '/administracao/acesso/grupos/$grupoId/': typeof authenticatedAdministracaoAcessoGruposGrupoIdIndexRoute
-  '/administracao/acesso/grupos/novo/': typeof authenticatedAdministracaoAcessoGruposNovoIndexRoute
-  '/administracao/acesso/usuarios/$usuarioId/': typeof authenticatedAdministracaoAcessoUsuariosUsuarioIdIndexRoute
-  '/administracao/acesso/usuarios/novo/': typeof authenticatedAdministracaoAcessoUsuariosNovoIndexRoute
+  '/unauthorized': typeof UnauthorizedRoute
+  '/login': typeof PublicLoginRoute
+  '/register': typeof PublicRegisterRoute
+  '/administracao/configuracoes': typeof AuthAdministracaoConfiguracoesRoute
+  '/me/dados': typeof AuthMeDadosRoute
+  '/me/senha': typeof AuthMeSenhaRoute
+  '/api/auth/callback': typeof ApiAuthCallbackRoute
+  '/api/auth/login': typeof ApiAuthLoginRoute
+  '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/me/': typeof AuthMeIndexRoute
+  '/administracao/acesso/grupos': typeof AuthAdministracaoAcessoGruposRouteRouteWithChildren
+  '/administracao/acesso/usuarios': typeof AuthAdministracaoAcessoUsuariosRouteRouteWithChildren
+  '/administracao/seguranca/historico-logins': typeof AuthAdministracaoSegurancaHistoricoLoginsRoute
+  '/administracao/seguranca/usuarios-online': typeof AuthAdministracaoSegurancaUsuariosOnlineRoute
+  '/administracao/acesso/grupos/$grupoId': typeof AuthAdministracaoAcessoGruposGrupoIdRoute
+  '/administracao/acesso/grupos/novo': typeof AuthAdministracaoAcessoGruposNovoRoute
+  '/administracao/acesso/usuarios/$usuarioId': typeof AuthAdministracaoAcessoUsuariosUsuarioIdRoute
+  '/administracao/acesso/usuarios/novo': typeof AuthAdministracaoAcessoUsuariosNovoRoute
+  '/administracao/acesso/grupos/': typeof AuthAdministracaoAcessoGruposIndexRoute
+  '/administracao/acesso/usuarios/': typeof AuthAdministracaoAcessoUsuariosIndexRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof AuthIndexRoute
   '/health': typeof HealthRoute
-  '/error': typeof commonErrorRoute
-  '/not-found': typeof commonNotFoundRoute
-  '/unauthorized': typeof commonUnauthorizedRoute
-  '/login': typeof unauthenticatedLoginRoute
-  '/register': typeof unauthenticatedRegisterRoute
-  '/': typeof authenticatedIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/me': typeof authenticatedMeIndexRoute
-  '/administracao/configuracoes': typeof authenticatedAdministracaoConfiguracoesIndexRoute
-  '/me/dados': typeof authenticatedMeDadosIndexRoute
-  '/me/senha': typeof authenticatedMeSenhaIndexRoute
-  '/administracao/acesso/grupos': typeof authenticatedAdministracaoAcessoGruposIndexRoute
-  '/administracao/acesso/usuarios': typeof authenticatedAdministracaoAcessoUsuariosIndexRoute
-  '/administracao/seguranca/historico-logins': typeof authenticatedAdministracaoSegurancaHistoricoLoginsIndexRoute
-  '/administracao/seguranca/usuarios-online': typeof authenticatedAdministracaoSegurancaUsuariosOnlineIndexRoute
-  '/administracao/acesso/grupos/$grupoId': typeof authenticatedAdministracaoAcessoGruposGrupoIdIndexRoute
-  '/administracao/acesso/grupos/novo': typeof authenticatedAdministracaoAcessoGruposNovoIndexRoute
-  '/administracao/acesso/usuarios/$usuarioId': typeof authenticatedAdministracaoAcessoUsuariosUsuarioIdIndexRoute
-  '/administracao/acesso/usuarios/novo': typeof authenticatedAdministracaoAcessoUsuariosNovoIndexRoute
+  '/unauthorized': typeof UnauthorizedRoute
+  '/login': typeof PublicLoginRoute
+  '/register': typeof PublicRegisterRoute
+  '/administracao/configuracoes': typeof AuthAdministracaoConfiguracoesRoute
+  '/me/dados': typeof AuthMeDadosRoute
+  '/me/senha': typeof AuthMeSenhaRoute
+  '/api/auth/callback': typeof ApiAuthCallbackRoute
+  '/api/auth/login': typeof ApiAuthLoginRoute
+  '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/me': typeof AuthMeIndexRoute
+  '/administracao/seguranca/historico-logins': typeof AuthAdministracaoSegurancaHistoricoLoginsRoute
+  '/administracao/seguranca/usuarios-online': typeof AuthAdministracaoSegurancaUsuariosOnlineRoute
+  '/administracao/acesso/grupos/$grupoId': typeof AuthAdministracaoAcessoGruposGrupoIdRoute
+  '/administracao/acesso/grupos/novo': typeof AuthAdministracaoAcessoGruposNovoRoute
+  '/administracao/acesso/usuarios/$usuarioId': typeof AuthAdministracaoAcessoUsuariosUsuarioIdRoute
+  '/administracao/acesso/usuarios/novo': typeof AuthAdministracaoAcessoUsuariosNovoRoute
+  '/administracao/acesso/grupos': typeof AuthAdministracaoAcessoGruposIndexRoute
+  '/administracao/acesso/usuarios': typeof AuthAdministracaoAcessoUsuariosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/(authenticated)': typeof authenticatedRouteRouteWithChildren
-  '/(common)': typeof commonRouteRouteWithChildren
-  '/(unauthenticated)': typeof unauthenticatedRouteRouteWithChildren
+  '/_auth': typeof AuthRouteRouteWithChildren
+  '/_public': typeof PublicRouteRouteWithChildren
   '/health': typeof HealthRoute
-  '/(common)/error': typeof commonErrorRoute
-  '/(common)/not-found': typeof commonNotFoundRoute
-  '/(common)/unauthorized': typeof commonUnauthorizedRoute
-  '/(unauthenticated)/login': typeof unauthenticatedLoginRoute
-  '/(unauthenticated)/register': typeof unauthenticatedRegisterRoute
-  '/(authenticated)/': typeof authenticatedIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/(authenticated)/me/': typeof authenticatedMeIndexRoute
-  '/(authenticated)/administracao/configuracoes/': typeof authenticatedAdministracaoConfiguracoesIndexRoute
-  '/(authenticated)/me/dados/': typeof authenticatedMeDadosIndexRoute
-  '/(authenticated)/me/senha/': typeof authenticatedMeSenhaIndexRoute
-  '/(authenticated)/administracao/acesso/grupos/': typeof authenticatedAdministracaoAcessoGruposIndexRoute
-  '/(authenticated)/administracao/acesso/usuarios/': typeof authenticatedAdministracaoAcessoUsuariosIndexRoute
-  '/(authenticated)/administracao/seguranca/historico-logins/': typeof authenticatedAdministracaoSegurancaHistoricoLoginsIndexRoute
-  '/(authenticated)/administracao/seguranca/usuarios-online/': typeof authenticatedAdministracaoSegurancaUsuariosOnlineIndexRoute
-  '/(authenticated)/administracao/acesso/grupos/$grupoId/': typeof authenticatedAdministracaoAcessoGruposGrupoIdIndexRoute
-  '/(authenticated)/administracao/acesso/grupos/novo/': typeof authenticatedAdministracaoAcessoGruposNovoIndexRoute
-  '/(authenticated)/administracao/acesso/usuarios/$usuarioId/': typeof authenticatedAdministracaoAcessoUsuariosUsuarioIdIndexRoute
-  '/(authenticated)/administracao/acesso/usuarios/novo/': typeof authenticatedAdministracaoAcessoUsuariosNovoIndexRoute
+  '/unauthorized': typeof UnauthorizedRoute
+  '/_public/login': typeof PublicLoginRoute
+  '/_public/register': typeof PublicRegisterRoute
+  '/_auth/': typeof AuthIndexRoute
+  '/_auth/administracao/configuracoes': typeof AuthAdministracaoConfiguracoesRoute
+  '/_auth/me/dados': typeof AuthMeDadosRoute
+  '/_auth/me/senha': typeof AuthMeSenhaRoute
+  '/api/auth/callback': typeof ApiAuthCallbackRoute
+  '/api/auth/login': typeof ApiAuthLoginRoute
+  '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/_auth/me/': typeof AuthMeIndexRoute
+  '/_auth/administracao/acesso/grupos': typeof AuthAdministracaoAcessoGruposRouteRouteWithChildren
+  '/_auth/administracao/acesso/usuarios': typeof AuthAdministracaoAcessoUsuariosRouteRouteWithChildren
+  '/_auth/administracao/seguranca/historico-logins': typeof AuthAdministracaoSegurancaHistoricoLoginsRoute
+  '/_auth/administracao/seguranca/usuarios-online': typeof AuthAdministracaoSegurancaUsuariosOnlineRoute
+  '/_auth/administracao/acesso/grupos/$grupoId': typeof AuthAdministracaoAcessoGruposGrupoIdRoute
+  '/_auth/administracao/acesso/grupos/novo': typeof AuthAdministracaoAcessoGruposNovoRoute
+  '/_auth/administracao/acesso/usuarios/$usuarioId': typeof AuthAdministracaoAcessoUsuariosUsuarioIdRoute
+  '/_auth/administracao/acesso/usuarios/novo': typeof AuthAdministracaoAcessoUsuariosNovoRoute
+  '/_auth/administracao/acesso/grupos/': typeof AuthAdministracaoAcessoGruposIndexRoute
+  '/_auth/administracao/acesso/usuarios/': typeof AuthAdministracaoAcessoUsuariosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/'
     | '/health'
-    | '/error'
-    | '/not-found'
     | '/unauthorized'
     | '/login'
     | '/register'
-    | '/'
-    | '/api/auth/$'
-    | '/me/'
-    | '/administracao/configuracoes/'
-    | '/me/dados/'
-    | '/me/senha/'
-    | '/administracao/acesso/grupos/'
-    | '/administracao/acesso/usuarios/'
-    | '/administracao/seguranca/historico-logins/'
-    | '/administracao/seguranca/usuarios-online/'
-    | '/administracao/acesso/grupos/$grupoId/'
-    | '/administracao/acesso/grupos/novo/'
-    | '/administracao/acesso/usuarios/$usuarioId/'
-    | '/administracao/acesso/usuarios/novo/'
-  fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/health'
-    | '/error'
-    | '/not-found'
-    | '/unauthorized'
-    | '/login'
-    | '/register'
-    | '/'
-    | '/api/auth/$'
-    | '/me'
     | '/administracao/configuracoes'
     | '/me/dados'
     | '/me/senha'
+    | '/api/auth/callback'
+    | '/api/auth/login'
+    | '/api/auth/logout'
+    | '/me/'
     | '/administracao/acesso/grupos'
     | '/administracao/acesso/usuarios'
     | '/administracao/seguranca/historico-logins'
@@ -272,43 +260,84 @@ export interface FileRouteTypes {
     | '/administracao/acesso/grupos/novo'
     | '/administracao/acesso/usuarios/$usuarioId'
     | '/administracao/acesso/usuarios/novo'
+    | '/administracao/acesso/grupos/'
+    | '/administracao/acesso/usuarios/'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/health'
+    | '/unauthorized'
+    | '/login'
+    | '/register'
+    | '/administracao/configuracoes'
+    | '/me/dados'
+    | '/me/senha'
+    | '/api/auth/callback'
+    | '/api/auth/login'
+    | '/api/auth/logout'
+    | '/me'
+    | '/administracao/seguranca/historico-logins'
+    | '/administracao/seguranca/usuarios-online'
+    | '/administracao/acesso/grupos/$grupoId'
+    | '/administracao/acesso/grupos/novo'
+    | '/administracao/acesso/usuarios/$usuarioId'
+    | '/administracao/acesso/usuarios/novo'
+    | '/administracao/acesso/grupos'
+    | '/administracao/acesso/usuarios'
   id:
     | '__root__'
-    | '/(authenticated)'
-    | '/(common)'
-    | '/(unauthenticated)'
+    | '/_auth'
+    | '/_public'
     | '/health'
-    | '/(common)/error'
-    | '/(common)/not-found'
-    | '/(common)/unauthorized'
-    | '/(unauthenticated)/login'
-    | '/(unauthenticated)/register'
-    | '/(authenticated)/'
-    | '/api/auth/$'
-    | '/(authenticated)/me/'
-    | '/(authenticated)/administracao/configuracoes/'
-    | '/(authenticated)/me/dados/'
-    | '/(authenticated)/me/senha/'
-    | '/(authenticated)/administracao/acesso/grupos/'
-    | '/(authenticated)/administracao/acesso/usuarios/'
-    | '/(authenticated)/administracao/seguranca/historico-logins/'
-    | '/(authenticated)/administracao/seguranca/usuarios-online/'
-    | '/(authenticated)/administracao/acesso/grupos/$grupoId/'
-    | '/(authenticated)/administracao/acesso/grupos/novo/'
-    | '/(authenticated)/administracao/acesso/usuarios/$usuarioId/'
-    | '/(authenticated)/administracao/acesso/usuarios/novo/'
+    | '/unauthorized'
+    | '/_public/login'
+    | '/_public/register'
+    | '/_auth/'
+    | '/_auth/administracao/configuracoes'
+    | '/_auth/me/dados'
+    | '/_auth/me/senha'
+    | '/api/auth/callback'
+    | '/api/auth/login'
+    | '/api/auth/logout'
+    | '/_auth/me/'
+    | '/_auth/administracao/acesso/grupos'
+    | '/_auth/administracao/acesso/usuarios'
+    | '/_auth/administracao/seguranca/historico-logins'
+    | '/_auth/administracao/seguranca/usuarios-online'
+    | '/_auth/administracao/acesso/grupos/$grupoId'
+    | '/_auth/administracao/acesso/grupos/novo'
+    | '/_auth/administracao/acesso/usuarios/$usuarioId'
+    | '/_auth/administracao/acesso/usuarios/novo'
+    | '/_auth/administracao/acesso/grupos/'
+    | '/_auth/administracao/acesso/usuarios/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  authenticatedRouteRoute: typeof authenticatedRouteRouteWithChildren
-  commonRouteRoute: typeof commonRouteRouteWithChildren
-  unauthenticatedRouteRoute: typeof unauthenticatedRouteRouteWithChildren
+  AuthRouteRoute: typeof AuthRouteRouteWithChildren
+  PublicRouteRoute: typeof PublicRouteRouteWithChildren
   HealthRoute: typeof HealthRoute
-  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  UnauthorizedRoute: typeof UnauthorizedRoute
+  ApiAuthCallbackRoute: typeof ApiAuthCallbackRoute
+  ApiAuthLoginRoute: typeof ApiAuthLoginRoute
+  ApiAuthLogoutRoute: typeof ApiAuthLogoutRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/_auth': {
+      id: '/_auth'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_public': {
+      id: '/_public'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof PublicRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/health': {
       id: '/health'
       path: '/health'
@@ -316,252 +345,263 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HealthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(unauthenticated)': {
-      id: '/(unauthenticated)'
-      path: ''
-      fullPath: ''
-      preLoaderRoute: typeof unauthenticatedRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(common)': {
-      id: '/(common)'
-      path: ''
-      fullPath: ''
-      preLoaderRoute: typeof commonRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(authenticated)': {
-      id: '/(authenticated)'
-      path: ''
-      fullPath: ''
-      preLoaderRoute: typeof authenticatedRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(authenticated)/': {
-      id: '/(authenticated)/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof authenticatedIndexRouteImport
-      parentRoute: typeof authenticatedRouteRoute
-    }
-    '/(unauthenticated)/register': {
-      id: '/(unauthenticated)/register'
-      path: '/register'
-      fullPath: '/register'
-      preLoaderRoute: typeof unauthenticatedRegisterRouteImport
-      parentRoute: typeof unauthenticatedRouteRoute
-    }
-    '/(unauthenticated)/login': {
-      id: '/(unauthenticated)/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof unauthenticatedLoginRouteImport
-      parentRoute: typeof unauthenticatedRouteRoute
-    }
-    '/(common)/unauthorized': {
-      id: '/(common)/unauthorized'
+    '/unauthorized': {
+      id: '/unauthorized'
       path: '/unauthorized'
       fullPath: '/unauthorized'
-      preLoaderRoute: typeof commonUnauthorizedRouteImport
-      parentRoute: typeof commonRouteRoute
-    }
-    '/(common)/not-found': {
-      id: '/(common)/not-found'
-      path: '/not-found'
-      fullPath: '/not-found'
-      preLoaderRoute: typeof commonNotFoundRouteImport
-      parentRoute: typeof commonRouteRoute
-    }
-    '/(common)/error': {
-      id: '/(common)/error'
-      path: '/error'
-      fullPath: '/error'
-      preLoaderRoute: typeof commonErrorRouteImport
-      parentRoute: typeof commonRouteRoute
-    }
-    '/(authenticated)/me/': {
-      id: '/(authenticated)/me/'
-      path: '/me'
-      fullPath: '/me/'
-      preLoaderRoute: typeof authenticatedMeIndexRouteImport
-      parentRoute: typeof authenticatedRouteRoute
-    }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      preLoaderRoute: typeof UnauthorizedRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(authenticated)/me/senha/': {
-      id: '/(authenticated)/me/senha/'
-      path: '/me/senha'
-      fullPath: '/me/senha/'
-      preLoaderRoute: typeof authenticatedMeSenhaIndexRouteImport
-      parentRoute: typeof authenticatedRouteRoute
+    '/_auth/': {
+      id: '/_auth/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AuthIndexRouteImport
+      parentRoute: typeof AuthRouteRoute
     }
-    '/(authenticated)/me/dados/': {
-      id: '/(authenticated)/me/dados/'
-      path: '/me/dados'
-      fullPath: '/me/dados/'
-      preLoaderRoute: typeof authenticatedMeDadosIndexRouteImport
-      parentRoute: typeof authenticatedRouteRoute
+    '/_public/login': {
+      id: '/_public/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof PublicLoginRouteImport
+      parentRoute: typeof PublicRouteRoute
     }
-    '/(authenticated)/administracao/configuracoes/': {
-      id: '/(authenticated)/administracao/configuracoes/'
+    '/_public/register': {
+      id: '/_public/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof PublicRegisterRouteImport
+      parentRoute: typeof PublicRouteRoute
+    }
+    '/_auth/administracao/configuracoes': {
+      id: '/_auth/administracao/configuracoes'
       path: '/administracao/configuracoes'
-      fullPath: '/administracao/configuracoes/'
-      preLoaderRoute: typeof authenticatedAdministracaoConfiguracoesIndexRouteImport
-      parentRoute: typeof authenticatedRouteRoute
+      fullPath: '/administracao/configuracoes'
+      preLoaderRoute: typeof AuthAdministracaoConfiguracoesRouteImport
+      parentRoute: typeof AuthRouteRoute
     }
-    '/(authenticated)/administracao/seguranca/usuarios-online/': {
-      id: '/(authenticated)/administracao/seguranca/usuarios-online/'
-      path: '/administracao/seguranca/usuarios-online'
-      fullPath: '/administracao/seguranca/usuarios-online/'
-      preLoaderRoute: typeof authenticatedAdministracaoSegurancaUsuariosOnlineIndexRouteImport
-      parentRoute: typeof authenticatedRouteRoute
+    '/_auth/me/': {
+      id: '/_auth/me/'
+      path: '/me'
+      fullPath: '/me/'
+      preLoaderRoute: typeof AuthMeIndexRouteImport
+      parentRoute: typeof AuthRouteRoute
     }
-    '/(authenticated)/administracao/seguranca/historico-logins/': {
-      id: '/(authenticated)/administracao/seguranca/historico-logins/'
-      path: '/administracao/seguranca/historico-logins'
-      fullPath: '/administracao/seguranca/historico-logins/'
-      preLoaderRoute: typeof authenticatedAdministracaoSegurancaHistoricoLoginsIndexRouteImport
-      parentRoute: typeof authenticatedRouteRoute
+    '/_auth/me/dados': {
+      id: '/_auth/me/dados'
+      path: '/me/dados'
+      fullPath: '/me/dados'
+      preLoaderRoute: typeof AuthMeDadosRouteImport
+      parentRoute: typeof AuthRouteRoute
     }
-    '/(authenticated)/administracao/acesso/usuarios/': {
-      id: '/(authenticated)/administracao/acesso/usuarios/'
-      path: '/administracao/acesso/usuarios'
-      fullPath: '/administracao/acesso/usuarios/'
-      preLoaderRoute: typeof authenticatedAdministracaoAcessoUsuariosIndexRouteImport
-      parentRoute: typeof authenticatedRouteRoute
+    '/_auth/me/senha': {
+      id: '/_auth/me/senha'
+      path: '/me/senha'
+      fullPath: '/me/senha'
+      preLoaderRoute: typeof AuthMeSenhaRouteImport
+      parentRoute: typeof AuthRouteRoute
     }
-    '/(authenticated)/administracao/acesso/grupos/': {
-      id: '/(authenticated)/administracao/acesso/grupos/'
+    '/api/auth/callback': {
+      id: '/api/auth/callback'
+      path: '/api/auth/callback'
+      fullPath: '/api/auth/callback'
+      preLoaderRoute: typeof ApiAuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/login': {
+      id: '/api/auth/login'
+      path: '/api/auth/login'
+      fullPath: '/api/auth/login'
+      preLoaderRoute: typeof ApiAuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/logout': {
+      id: '/api/auth/logout'
+      path: '/api/auth/logout'
+      fullPath: '/api/auth/logout'
+      preLoaderRoute: typeof ApiAuthLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_auth/administracao/acesso/grupos': {
+      id: '/_auth/administracao/acesso/grupos'
       path: '/administracao/acesso/grupos'
+      fullPath: '/administracao/acesso/grupos'
+      preLoaderRoute: typeof AuthAdministracaoAcessoGruposRouteRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/_auth/administracao/acesso/usuarios': {
+      id: '/_auth/administracao/acesso/usuarios'
+      path: '/administracao/acesso/usuarios'
+      fullPath: '/administracao/acesso/usuarios'
+      preLoaderRoute: typeof AuthAdministracaoAcessoUsuariosRouteRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/_auth/administracao/seguranca/historico-logins': {
+      id: '/_auth/administracao/seguranca/historico-logins'
+      path: '/administracao/seguranca/historico-logins'
+      fullPath: '/administracao/seguranca/historico-logins'
+      preLoaderRoute: typeof AuthAdministracaoSegurancaHistoricoLoginsRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/_auth/administracao/seguranca/usuarios-online': {
+      id: '/_auth/administracao/seguranca/usuarios-online'
+      path: '/administracao/seguranca/usuarios-online'
+      fullPath: '/administracao/seguranca/usuarios-online'
+      preLoaderRoute: typeof AuthAdministracaoSegurancaUsuariosOnlineRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/_auth/administracao/acesso/grupos/': {
+      id: '/_auth/administracao/acesso/grupos/'
+      path: '/'
       fullPath: '/administracao/acesso/grupos/'
-      preLoaderRoute: typeof authenticatedAdministracaoAcessoGruposIndexRouteImport
-      parentRoute: typeof authenticatedRouteRoute
+      preLoaderRoute: typeof AuthAdministracaoAcessoGruposIndexRouteImport
+      parentRoute: typeof AuthAdministracaoAcessoGruposRouteRoute
     }
-    '/(authenticated)/administracao/acesso/usuarios/novo/': {
-      id: '/(authenticated)/administracao/acesso/usuarios/novo/'
-      path: '/administracao/acesso/usuarios/novo'
-      fullPath: '/administracao/acesso/usuarios/novo/'
-      preLoaderRoute: typeof authenticatedAdministracaoAcessoUsuariosNovoIndexRouteImport
-      parentRoute: typeof authenticatedRouteRoute
+    '/_auth/administracao/acesso/grupos/$grupoId': {
+      id: '/_auth/administracao/acesso/grupos/$grupoId'
+      path: '/$grupoId'
+      fullPath: '/administracao/acesso/grupos/$grupoId'
+      preLoaderRoute: typeof AuthAdministracaoAcessoGruposGrupoIdRouteImport
+      parentRoute: typeof AuthAdministracaoAcessoGruposRouteRoute
     }
-    '/(authenticated)/administracao/acesso/usuarios/$usuarioId/': {
-      id: '/(authenticated)/administracao/acesso/usuarios/$usuarioId/'
-      path: '/administracao/acesso/usuarios/$usuarioId'
-      fullPath: '/administracao/acesso/usuarios/$usuarioId/'
-      preLoaderRoute: typeof authenticatedAdministracaoAcessoUsuariosUsuarioIdIndexRouteImport
-      parentRoute: typeof authenticatedRouteRoute
+    '/_auth/administracao/acesso/grupos/novo': {
+      id: '/_auth/administracao/acesso/grupos/novo'
+      path: '/novo'
+      fullPath: '/administracao/acesso/grupos/novo'
+      preLoaderRoute: typeof AuthAdministracaoAcessoGruposNovoRouteImport
+      parentRoute: typeof AuthAdministracaoAcessoGruposRouteRoute
     }
-    '/(authenticated)/administracao/acesso/grupos/novo/': {
-      id: '/(authenticated)/administracao/acesso/grupos/novo/'
-      path: '/administracao/acesso/grupos/novo'
-      fullPath: '/administracao/acesso/grupos/novo/'
-      preLoaderRoute: typeof authenticatedAdministracaoAcessoGruposNovoIndexRouteImport
-      parentRoute: typeof authenticatedRouteRoute
+    '/_auth/administracao/acesso/usuarios/': {
+      id: '/_auth/administracao/acesso/usuarios/'
+      path: '/'
+      fullPath: '/administracao/acesso/usuarios/'
+      preLoaderRoute: typeof AuthAdministracaoAcessoUsuariosIndexRouteImport
+      parentRoute: typeof AuthAdministracaoAcessoUsuariosRouteRoute
     }
-    '/(authenticated)/administracao/acesso/grupos/$grupoId/': {
-      id: '/(authenticated)/administracao/acesso/grupos/$grupoId/'
-      path: '/administracao/acesso/grupos/$grupoId'
-      fullPath: '/administracao/acesso/grupos/$grupoId/'
-      preLoaderRoute: typeof authenticatedAdministracaoAcessoGruposGrupoIdIndexRouteImport
-      parentRoute: typeof authenticatedRouteRoute
+    '/_auth/administracao/acesso/usuarios/$usuarioId': {
+      id: '/_auth/administracao/acesso/usuarios/$usuarioId'
+      path: '/$usuarioId'
+      fullPath: '/administracao/acesso/usuarios/$usuarioId'
+      preLoaderRoute: typeof AuthAdministracaoAcessoUsuariosUsuarioIdRouteImport
+      parentRoute: typeof AuthAdministracaoAcessoUsuariosRouteRoute
+    }
+    '/_auth/administracao/acesso/usuarios/novo': {
+      id: '/_auth/administracao/acesso/usuarios/novo'
+      path: '/novo'
+      fullPath: '/administracao/acesso/usuarios/novo'
+      preLoaderRoute: typeof AuthAdministracaoAcessoUsuariosNovoRouteImport
+      parentRoute: typeof AuthAdministracaoAcessoUsuariosRouteRoute
     }
   }
 }
 
-interface authenticatedRouteRouteChildren {
-  authenticatedIndexRoute: typeof authenticatedIndexRoute
-  authenticatedMeIndexRoute: typeof authenticatedMeIndexRoute
-  authenticatedAdministracaoConfiguracoesIndexRoute: typeof authenticatedAdministracaoConfiguracoesIndexRoute
-  authenticatedMeDadosIndexRoute: typeof authenticatedMeDadosIndexRoute
-  authenticatedMeSenhaIndexRoute: typeof authenticatedMeSenhaIndexRoute
-  authenticatedAdministracaoAcessoGruposIndexRoute: typeof authenticatedAdministracaoAcessoGruposIndexRoute
-  authenticatedAdministracaoAcessoUsuariosIndexRoute: typeof authenticatedAdministracaoAcessoUsuariosIndexRoute
-  authenticatedAdministracaoSegurancaHistoricoLoginsIndexRoute: typeof authenticatedAdministracaoSegurancaHistoricoLoginsIndexRoute
-  authenticatedAdministracaoSegurancaUsuariosOnlineIndexRoute: typeof authenticatedAdministracaoSegurancaUsuariosOnlineIndexRoute
-  authenticatedAdministracaoAcessoGruposGrupoIdIndexRoute: typeof authenticatedAdministracaoAcessoGruposGrupoIdIndexRoute
-  authenticatedAdministracaoAcessoGruposNovoIndexRoute: typeof authenticatedAdministracaoAcessoGruposNovoIndexRoute
-  authenticatedAdministracaoAcessoUsuariosUsuarioIdIndexRoute: typeof authenticatedAdministracaoAcessoUsuariosUsuarioIdIndexRoute
-  authenticatedAdministracaoAcessoUsuariosNovoIndexRoute: typeof authenticatedAdministracaoAcessoUsuariosNovoIndexRoute
+interface AuthAdministracaoAcessoGruposRouteRouteChildren {
+  AuthAdministracaoAcessoGruposGrupoIdRoute: typeof AuthAdministracaoAcessoGruposGrupoIdRoute
+  AuthAdministracaoAcessoGruposNovoRoute: typeof AuthAdministracaoAcessoGruposNovoRoute
+  AuthAdministracaoAcessoGruposIndexRoute: typeof AuthAdministracaoAcessoGruposIndexRoute
 }
 
-const authenticatedRouteRouteChildren: authenticatedRouteRouteChildren = {
-  authenticatedIndexRoute: authenticatedIndexRoute,
-  authenticatedMeIndexRoute: authenticatedMeIndexRoute,
-  authenticatedAdministracaoConfiguracoesIndexRoute:
-    authenticatedAdministracaoConfiguracoesIndexRoute,
-  authenticatedMeDadosIndexRoute: authenticatedMeDadosIndexRoute,
-  authenticatedMeSenhaIndexRoute: authenticatedMeSenhaIndexRoute,
-  authenticatedAdministracaoAcessoGruposIndexRoute:
-    authenticatedAdministracaoAcessoGruposIndexRoute,
-  authenticatedAdministracaoAcessoUsuariosIndexRoute:
-    authenticatedAdministracaoAcessoUsuariosIndexRoute,
-  authenticatedAdministracaoSegurancaHistoricoLoginsIndexRoute:
-    authenticatedAdministracaoSegurancaHistoricoLoginsIndexRoute,
-  authenticatedAdministracaoSegurancaUsuariosOnlineIndexRoute:
-    authenticatedAdministracaoSegurancaUsuariosOnlineIndexRoute,
-  authenticatedAdministracaoAcessoGruposGrupoIdIndexRoute:
-    authenticatedAdministracaoAcessoGruposGrupoIdIndexRoute,
-  authenticatedAdministracaoAcessoGruposNovoIndexRoute:
-    authenticatedAdministracaoAcessoGruposNovoIndexRoute,
-  authenticatedAdministracaoAcessoUsuariosUsuarioIdIndexRoute:
-    authenticatedAdministracaoAcessoUsuariosUsuarioIdIndexRoute,
-  authenticatedAdministracaoAcessoUsuariosNovoIndexRoute:
-    authenticatedAdministracaoAcessoUsuariosNovoIndexRoute,
+const AuthAdministracaoAcessoGruposRouteRouteChildren: AuthAdministracaoAcessoGruposRouteRouteChildren =
+  {
+    AuthAdministracaoAcessoGruposGrupoIdRoute:
+      AuthAdministracaoAcessoGruposGrupoIdRoute,
+    AuthAdministracaoAcessoGruposNovoRoute:
+      AuthAdministracaoAcessoGruposNovoRoute,
+    AuthAdministracaoAcessoGruposIndexRoute:
+      AuthAdministracaoAcessoGruposIndexRoute,
+  }
+
+const AuthAdministracaoAcessoGruposRouteRouteWithChildren =
+  AuthAdministracaoAcessoGruposRouteRoute._addFileChildren(
+    AuthAdministracaoAcessoGruposRouteRouteChildren,
+  )
+
+interface AuthAdministracaoAcessoUsuariosRouteRouteChildren {
+  AuthAdministracaoAcessoUsuariosUsuarioIdRoute: typeof AuthAdministracaoAcessoUsuariosUsuarioIdRoute
+  AuthAdministracaoAcessoUsuariosNovoRoute: typeof AuthAdministracaoAcessoUsuariosNovoRoute
+  AuthAdministracaoAcessoUsuariosIndexRoute: typeof AuthAdministracaoAcessoUsuariosIndexRoute
 }
 
-const authenticatedRouteRouteWithChildren =
-  authenticatedRouteRoute._addFileChildren(authenticatedRouteRouteChildren)
+const AuthAdministracaoAcessoUsuariosRouteRouteChildren: AuthAdministracaoAcessoUsuariosRouteRouteChildren =
+  {
+    AuthAdministracaoAcessoUsuariosUsuarioIdRoute:
+      AuthAdministracaoAcessoUsuariosUsuarioIdRoute,
+    AuthAdministracaoAcessoUsuariosNovoRoute:
+      AuthAdministracaoAcessoUsuariosNovoRoute,
+    AuthAdministracaoAcessoUsuariosIndexRoute:
+      AuthAdministracaoAcessoUsuariosIndexRoute,
+  }
 
-interface commonRouteRouteChildren {
-  commonErrorRoute: typeof commonErrorRoute
-  commonNotFoundRoute: typeof commonNotFoundRoute
-  commonUnauthorizedRoute: typeof commonUnauthorizedRoute
+const AuthAdministracaoAcessoUsuariosRouteRouteWithChildren =
+  AuthAdministracaoAcessoUsuariosRouteRoute._addFileChildren(
+    AuthAdministracaoAcessoUsuariosRouteRouteChildren,
+  )
+
+interface AuthRouteRouteChildren {
+  AuthIndexRoute: typeof AuthIndexRoute
+  AuthAdministracaoConfiguracoesRoute: typeof AuthAdministracaoConfiguracoesRoute
+  AuthMeDadosRoute: typeof AuthMeDadosRoute
+  AuthMeSenhaRoute: typeof AuthMeSenhaRoute
+  AuthMeIndexRoute: typeof AuthMeIndexRoute
+  AuthAdministracaoAcessoGruposRouteRoute: typeof AuthAdministracaoAcessoGruposRouteRouteWithChildren
+  AuthAdministracaoAcessoUsuariosRouteRoute: typeof AuthAdministracaoAcessoUsuariosRouteRouteWithChildren
+  AuthAdministracaoSegurancaHistoricoLoginsRoute: typeof AuthAdministracaoSegurancaHistoricoLoginsRoute
+  AuthAdministracaoSegurancaUsuariosOnlineRoute: typeof AuthAdministracaoSegurancaUsuariosOnlineRoute
 }
 
-const commonRouteRouteChildren: commonRouteRouteChildren = {
-  commonErrorRoute: commonErrorRoute,
-  commonNotFoundRoute: commonNotFoundRoute,
-  commonUnauthorizedRoute: commonUnauthorizedRoute,
+const AuthRouteRouteChildren: AuthRouteRouteChildren = {
+  AuthIndexRoute: AuthIndexRoute,
+  AuthAdministracaoConfiguracoesRoute: AuthAdministracaoConfiguracoesRoute,
+  AuthMeDadosRoute: AuthMeDadosRoute,
+  AuthMeSenhaRoute: AuthMeSenhaRoute,
+  AuthMeIndexRoute: AuthMeIndexRoute,
+  AuthAdministracaoAcessoGruposRouteRoute:
+    AuthAdministracaoAcessoGruposRouteRouteWithChildren,
+  AuthAdministracaoAcessoUsuariosRouteRoute:
+    AuthAdministracaoAcessoUsuariosRouteRouteWithChildren,
+  AuthAdministracaoSegurancaHistoricoLoginsRoute:
+    AuthAdministracaoSegurancaHistoricoLoginsRoute,
+  AuthAdministracaoSegurancaUsuariosOnlineRoute:
+    AuthAdministracaoSegurancaUsuariosOnlineRoute,
 }
 
-const commonRouteRouteWithChildren = commonRouteRoute._addFileChildren(
-  commonRouteRouteChildren,
+const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
+  AuthRouteRouteChildren,
 )
 
-interface unauthenticatedRouteRouteChildren {
-  unauthenticatedLoginRoute: typeof unauthenticatedLoginRoute
-  unauthenticatedRegisterRoute: typeof unauthenticatedRegisterRoute
+interface PublicRouteRouteChildren {
+  PublicLoginRoute: typeof PublicLoginRoute
+  PublicRegisterRoute: typeof PublicRegisterRoute
 }
 
-const unauthenticatedRouteRouteChildren: unauthenticatedRouteRouteChildren = {
-  unauthenticatedLoginRoute: unauthenticatedLoginRoute,
-  unauthenticatedRegisterRoute: unauthenticatedRegisterRoute,
+const PublicRouteRouteChildren: PublicRouteRouteChildren = {
+  PublicLoginRoute: PublicLoginRoute,
+  PublicRegisterRoute: PublicRegisterRoute,
 }
 
-const unauthenticatedRouteRouteWithChildren =
-  unauthenticatedRouteRoute._addFileChildren(unauthenticatedRouteRouteChildren)
+const PublicRouteRouteWithChildren = PublicRouteRoute._addFileChildren(
+  PublicRouteRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
-  authenticatedRouteRoute: authenticatedRouteRouteWithChildren,
-  commonRouteRoute: commonRouteRouteWithChildren,
-  unauthenticatedRouteRoute: unauthenticatedRouteRouteWithChildren,
+  AuthRouteRoute: AuthRouteRouteWithChildren,
+  PublicRouteRoute: PublicRouteRouteWithChildren,
   HealthRoute: HealthRoute,
-  ApiAuthSplatRoute: ApiAuthSplatRoute,
+  UnauthorizedRoute: UnauthorizedRoute,
+  ApiAuthCallbackRoute: ApiAuthCallbackRoute,
+  ApiAuthLoginRoute: ApiAuthLoginRoute,
+  ApiAuthLogoutRoute: ApiAuthLogoutRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

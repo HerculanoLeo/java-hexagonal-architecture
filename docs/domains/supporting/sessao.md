@@ -8,7 +8,7 @@
 ## Responsabilidade
 
 Invalidar sessões SSO no Keycloak de forma **agnóstica** a tipo de usuário (`TipoAcesso`) e tenant. Usado pelo BFF em
-Usuários online após revogar sessão better-auth.
+Usuários Online ao revogar todas as sessões de um usuário.
 
 ## Regras de negócio
 
@@ -33,7 +33,7 @@ backend/domain-security/src/main/java/com/lodh8/starter/security/sessao/
 | Controller | `domain-security/.../sessao/api/controller/SessaoController.java` |
 | Service    | `domain-security/.../sessao/app/impl/SessaoServiceImpl.java`      |
 | Identity   | `UsuarioService.invalidateSessions` (`domain-identity`)           |
-| BFF        | `frontend/gestao/src/entities/session/api/keycloak-session.server.ts`    |
+| BFF        | `frontend/gestao/src/entities/session/api/session.functions.ts`   |
 
 ## Contratos
 
@@ -46,7 +46,7 @@ backend/domain-security/src/main/java/com/lodh8/starter/security/sessao/
 ## Dependências
 
 - `domain-identity` (`UsuarioService`)
-- BFF: Prisma `Account.accountId` + better-auth `Session`
+- BFF: Prisma `AuthSession.subject` (= `sub` do IdP)
 
 ## Testes
 
@@ -54,6 +54,6 @@ backend/domain-security/src/main/java/com/lodh8/starter/security/sessao/
 
 ## Relacionado
 
-- [bff/session.md](../bff/session.md) — listagem/revogação better-auth
+- [bff/session.md](../bff/session.md) — listagem/revogação das sessões do BFF
 - [historico-login.md](historico-login.md) — auditoria de logins
 - [core/iam/identity-keycloak.md](../core/iam/identity-keycloak.md)

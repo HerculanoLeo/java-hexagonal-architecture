@@ -1,30 +1,13 @@
+export { groupSessionsBySubject } from './model/session';
 export type {
-	UsuarioOnlineGroupDto,
-	UsuarioOnlineSessionDto,
-} from './model/usuario-online.dto';
-
-export type { SessionDistributedCacheStore } from './lib/session-cache-store.type';
-
-export { revokeAllSessionsSchema } from './model/revoke-all-sessions.schema';
-export { revokeSessionSchema } from './model/revoke-session.schema';
-
+	SessaoAtiva,
+	SessionRow,
+	UsuarioOnline,
+	UsuariosOnlineResult,
+} from './model/session';
 export {
-	getUsuariosOnline,
-	revokeAllUsuarioSessions,
-	revokeUsuarioSession,
-	USUARIOS_ONLINE_QUERY_KEY,
-} from './api/usuarios-online.server-fn';
-export {
-	loadUsuariosOnline,
-	revokeAllUsuarioSessions as revokeAllUsuarioSessionsInRepository,
-	revokeUsuarioSession as revokeUsuarioSessionInRepository,
-} from './api/usuarios-online.repository';
-
-export {
-	fetchUsuariosOnline,
-	getUsuariosOnlineErrorMessage,
-	getUsuariosOnlineQueryKey,
-	invalidateUsuariosOnline,
+	listUsuariosOnline,
 	revokeAllSessions,
 	revokeSession,
-} from './api/session.queries';
+} from './api/session.functions';
+export { sessionKeys, usuariosOnlineQueryOptions } from './api/session.queries';

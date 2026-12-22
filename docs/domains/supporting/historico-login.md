@@ -10,7 +10,7 @@
 Auditoria de **logins bem-sucedidos**: quem autenticou, quando, IP, user-agent, tipo de acesso e tenant (
 `relacionadoId`).
 
-O BFF (better-auth) detecta a criação da sessão após OAuth Keycloak e registra no backend Java. Persistência no schema
+O BFF registra o login no backend Java no callback OIDC, logo após criar a sessão (falha não bloqueia o login). Persistência no schema
 PostgreSQL `security`.
 
 ## Regras de negócio
@@ -32,8 +32,8 @@ backend/domain-security/src/main/java/com/lodh8/starter/security/historico/
   app/impl/HistoricoLoginServiceImpl.java
   infra/persistence/HistoricoLoginEntity.java
 backend/domain-security/src/main/resources/db/changelog/security/
-frontend/gestao/src/entities/historico-login/
-frontend/gestao/src/shared/auth/auth.configuration.ts  # databaseHooks.session.create.after
+frontend/gestao/src/entities/historico-login/   # registerLoginHistory (server) + listagem
+frontend/gestao/src/routes/api/auth/callback.ts  # chama registerLoginHistory
 ```
 
 ## Onde encontrar
@@ -44,8 +44,8 @@ frontend/gestao/src/shared/auth/auth.configuration.ts  # databaseHooks.session.c
 | Controller | `.../HistoricoLoginController.java`                                                    |
 | Liquibase  | `domain-security/.../db/changelog/security/` (schema `security`, `tb_historico_login`) |
 | Entity FE  | `frontend/gestao/src/entities/historico-login/`                                               |
-| Hook login | `auth.configuration.ts` → `databaseHooks.session.create.after`                         |
-| Page       | `HistoricoLoginsListPage`                                                              |
+| Hook login | `routes/api/auth/callback.ts` → `registerLoginHistory`                                 |
+| Page       | `pages/seguranca/ui/HistoricoLoginsPage.tsx`                                           |
 | Rota       | `/administracao/seguranca/historico-logins`                                            |
 | Role       | `seguranca-historico-login-sistemas` (`SISTEMAS.SEGURANCA_HISTORICO_LOGINS`)           |
 
@@ -71,7 +71,7 @@ Filtros GET: `dataEventoDe`, `dataEventoAte`, `email`, `tipo`, `relacionadoId`, 
 
 - `domain-authorize` (`OauthUserProviderPort`, `OAuthUser`)
 - `domain-backoffice` (`UsuarioSistemaService` — vínculo opcional `id_usuario`)
-- BFF: better-auth session + `getKeycloakAccessToken`
+- BFF: sessão OIDC própria (`AuthSession`), access token do usuário recém-autenticado
 
 ## Fora de escopo (v1)
 

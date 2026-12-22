@@ -1,7 +1,11 @@
 package com.lodh8.starter.identity.infra.attribute;
 
 import lombok.Data;
-import org.passay.*;
+import org.passay.data.EnglishCharacterData;
+import org.passay.rule.CharacterRule;
+import org.passay.rule.LengthRule;
+import org.passay.rule.Rule;
+import org.passay.rule.WhitespaceRule;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 

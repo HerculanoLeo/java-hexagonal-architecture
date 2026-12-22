@@ -48,11 +48,13 @@ Persistência local: schema PostgreSQL `backoffice`, tabela `tb_sistema_usuario`
 
 ```
 frontend/gestao/src/entities/usuario/
-  api/usuario.service.ts
+  api/usuario.functions.ts
   api/usuario.queries.ts
-  model/usuario*.schema.ts
-frontend/gestao/src/components/pages/administracao/usuarios/
-frontend/gestao/src/routes/(authenticated)/administracao/acesso/usuarios/
+  model/usuario.ts
+frontend/gestao/src/features/usuario-editor/
+frontend/gestao/src/features/usuario-status/
+frontend/gestao/src/pages/usuarios/
+frontend/gestao/src/routes/_auth/administracao/acesso/usuarios/
 ```
 
 ## Onde encontrar
@@ -62,7 +64,7 @@ frontend/gestao/src/routes/(authenticated)/administracao/acesso/usuarios/
 | Controller | `domain-backoffice/.../UsuarioSistemaController.java`              |
 | Service    | `domain-backoffice/.../UsuarioSistemaServiceImpl.java`             |
 | Listener   | `domain-backoffice/.../UsuarioSistemaListeners.java`               |
-| BFF proxy  | `frontend/gestao/src/entities/usuario/api/usuario.service.ts`             |
+| BFF proxy  | `frontend/gestao/src/entities/usuario/api/usuario.functions.ts`    |
 | Tests      | `domain-backoffice/src/test/.../UsuarioSistemaControllerTest.java` |
 
 ## Contratos

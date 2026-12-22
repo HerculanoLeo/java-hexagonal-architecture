@@ -32,8 +32,10 @@ backend/domain-backoffice/src/main/java/com/lodh8/starter/backoffice/grupos/
 
 ```
 frontend/gestao/src/entities/grupo/
-frontend/gestao/src/components/pages/administracao/grupos/
-frontend/gestao/src/routes/.../administracao/acesso/grupos/
+frontend/gestao/src/features/grupo-editor/
+frontend/gestao/src/features/grupo-delete/
+frontend/gestao/src/pages/grupos/
+frontend/gestao/src/routes/_auth/administracao/acesso/grupos/
 ```
 
 ## Onde encontrar
@@ -42,7 +44,7 @@ frontend/gestao/src/routes/.../administracao/acesso/grupos/
 |------------|------------------------------------------------------------------|
 | Controller | `domain-backoffice/.../GrupoSistemaController.java`              |
 | Service    | `domain-backoffice/.../GrupoSistemaServiceImpl.java`             |
-| BFF        | `frontend/gestao/src/entities/grupo/api/grupo.service.ts`               |
+| BFF        | `frontend/gestao/src/entities/grupo/api/grupo.functions.ts`      |
 | Tests      | `domain-backoffice/src/test/.../GrupoSistemaControllerTest.java` |
 
 ## Contratos

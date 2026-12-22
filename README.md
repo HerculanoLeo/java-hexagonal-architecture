@@ -33,7 +33,7 @@ AGENTS.md            # Guia para agentes de IA
 
 **Backend:** Java 25, Spring Boot 4.0.7, Spring Modulith 2.0, Keycloak, Liquibase, PostgreSQL 18+, OpenTelemetry
 
-**Frontend:** React 19, TanStack Start/Router/Query, Prisma, better-auth, Tailwind v4, shadcn/ui, Vitest
+**Frontend:** React 19, TanStack Start v1 (Router/Query/Form), FSD, Prisma, OIDC server-side (openid-client), Tailwind v4, shadcn/ui, Vitest, Playwright
 
 ## Desenvolvimento
 
@@ -45,8 +45,8 @@ cd spring-boot/backend && mvn -pl api-cadastros -am spring-boot:run
 
 # Frontend (BFF)
 cp frontend/gestao/.env.example frontend/gestao/.env.local
-cd frontend/gestao && pnpm install && pnpm dev
-cd frontend/gestao && pnpm test
+cd frontend/gestao && pnpm install && pnpm db:deploy && pnpm db:seed && pnpm dev
+cd frontend/gestao && pnpm lint && pnpm typecheck && pnpm test
 ```
 
 Variáveis: `spring-boot/.env.example` e `frontend/gestao/.env.example` (valores dummy).
@@ -54,6 +54,7 @@ Variáveis: `spring-boot/.env.example` e `frontend/gestao/.env.example` (valores
 ## Documentação
 
 - [Catálogo de domínios](docs/domains/README.md)
+- [Specs do frontend de gestão](docs/frontend/gestao/README.md)
 - [AGENTS.md](AGENTS.md)
 - [Backend AGENTS.md](spring-boot/backend/AGENTS.md)
 

@@ -33,11 +33,13 @@ backend/domain-authorize/src/main/java/com/lodh8/starter/authorize/
 ### Frontend
 
 ```
-frontend/gestao/src/entities/auth/
-  api/auth.service.ts
-  model/meus-dados-*.schema.ts
-frontend/gestao/src/routes/(authenticated)/me/
-frontend/gestao/src/components/pages/me/
+frontend/gestao/src/entities/viewer/
+  api/viewer.functions.ts   # getViewerProfile, updateMeusDados, trocarSenha
+  model/viewer.ts
+frontend/gestao/src/features/meus-dados/
+frontend/gestao/src/features/trocar-senha/
+frontend/gestao/src/pages/me/
+frontend/gestao/src/routes/_auth/me/
 ```
 
 ## Onde encontrar
@@ -45,7 +47,7 @@ frontend/gestao/src/components/pages/me/
 | Artefato   | Path                                                     |
 |------------|----------------------------------------------------------|
 | Controller | `domain-authorize/.../UsuarioAutenticadoController.java` |
-| BFF        | `frontend/gestao/src/entities/auth/api/auth.service.ts`         |
+| BFF        | `frontend/gestao/src/entities/viewer/api/viewer.functions.ts`   |
 | Auth infra | `frontend/gestao/src/shared/auth/`                              |
 | Tests      | `domain-authorize/src/test/.../`                         |
 

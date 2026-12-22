@@ -1,35 +1,23 @@
-import type {QueryClient} from '@tanstack/react-query';
+import { queryOptions } from '@tanstack/react-query';
 
-import grupoService, {GRUPOS_QUERY_KEY} from './grupo.service';
+import type { GrupoFilter } from '../model/grupo';
+import { getGrupo, listGrupos } from './grupo.functions';
 
-export function getGrupoEditQueryKey(grupoId: string) {
-	return [GRUPOS_QUERY_KEY, 'edit', grupoId] as const;
-}
+export const grupoKeys = {
+	all: ['grupos'] as const,
+	lists: () => [...grupoKeys.all, 'list'] as const,
+	list: (filter: GrupoFilter) => [...grupoKeys.lists(), filter] as const,
+	detail: (id: string) => [...grupoKeys.all, 'detail', id] as const,
+};
 
-export async function fetchGrupoForEdit(grupoId: string) {
-	return grupoService.findById(grupoId);
-}
-
-export async function invalidateGruposList(queryClient: QueryClient) {
-	await queryClient.invalidateQueries({
-		queryKey: [GRUPOS_QUERY_KEY, 'findAll'],
+export const gruposQueryOptions = (filter: GrupoFilter = {}) =>
+	queryOptions({
+		queryKey: grupoKeys.list(filter),
+		queryFn: () => listGrupos({ data: filter }),
 	});
-}
 
-export async function refetchGrupoForEdit(
-	queryClient: QueryClient,
-	grupoId: string,
-) {
-	await Promise.all([
-		invalidateGruposList(queryClient),
-		queryClient.refetchQueries({
-			queryKey: getGrupoEditQueryKey(grupoId),
-		}),
-	]);
-}
-
-export function getGrupoErrorMessage(error: unknown) {
-	return error instanceof Error
-		? error.message
-		: 'Não foi possível concluir a operação. Tente novamente.';
-}
+export const grupoQueryOptions = (id: string) =>
+	queryOptions({
+		queryKey: grupoKeys.detail(id),
+		queryFn: () => getGrupo({ data: { id } }),
+	});

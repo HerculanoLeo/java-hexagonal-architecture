@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.passay.DefaultPasswordValidator;
 import org.passay.PasswordValidator;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -22,7 +23,7 @@ class PasswordConstraintPassyAdapterTest {
     public void setUp() {
         var attributes = new PasswordConstraintAttributes();
 
-        this.passwordValidator = spy(new PasswordValidator(attributes.generateRules()));
+        this.passwordValidator = spy(new DefaultPasswordValidator(attributes.generateRules()));
 
         this.adapter = new PasswordConstraintPassyAdapter(
                 this.passwordValidator,

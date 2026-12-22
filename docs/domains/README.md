@@ -10,7 +10,8 @@ de implementação futura.
 2. Abra o `.md` do subdomínio para paths, contratos e dependências.
 3. Consulte as rules por camada para padrões de código:
     - Backend: [`spring-boot/backend/.cursor/rules/`](../../spring-boot/backend/.cursor/rules/)
-    - Frontend: [`frontend/gestao/.cursor/rules/`](../../frontend/gestao/.cursor/rules/)
+    - Frontend: [`frontend/gestao/.cursor/rules/`](../../frontend/gestao/.cursor/rules/) e specs em
+      [`docs/frontend/gestao/`](../frontend/gestao/README.md)
 
 ## Classificação DDD
 
@@ -33,7 +34,7 @@ de implementação futura.
 | Usuario Sistema     | [usuario-sistema.md](core/iam/usuario-sistema.md)         | `domain-backoffice` | `entities/usuario` |
 | Grupo Sistema       | [grupo-sistema.md](core/iam/grupo-sistema.md)             | `domain-backoffice` | `entities/grupo` |
 | Role Sistema        | [role-sistema.md](core/iam/role-sistema.md)               | `domain-backoffice` | `entities/role` |
-| Usuario Autenticado | [usuario-autenticado.md](core/iam/usuario-autenticado.md) | `domain-authorize`      | `entities/auth` |
+| Usuario Autenticado | [usuario-autenticado.md](core/iam/usuario-autenticado.md) | `domain-authorize`      | `entities/viewer` |
 
 Visão do bounded context: [core/iam/README.md](core/iam/README.md)
 
@@ -68,7 +69,7 @@ Visão do bounded context: [core/iam/README.md](core/iam/README.md)
 
 | Subdomínio                | Doc                                              |
 |---------------------------|--------------------------------------------------|
-| Auth (OAuth/guards)       | [auth.md](bff/auth.md)                           |
+| Auth (OIDC/middlewares)   | [auth.md](bff/auth.md)                           |
 | Menu                      | [menu.md](bff/menu.md)                           |
 | Platform Settings         | [platform-settings.md](bff/platform-settings.md) |
 | Session / Usuários online | [session.md](bff/session.md)                     |

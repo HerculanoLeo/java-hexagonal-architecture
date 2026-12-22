@@ -64,7 +64,7 @@ Troca de senha (`authorize`) publica `NotificacaoTrocaSenhaEvent` via jar de eve
 | Backend Java | BFF (Prisma) |
 |--------------|--------------|
 | CRUD usuario/grupo/role, perfil, senha | menu, platform-settings, sessões online |
-| Keycloak via `bc-identity` | OAuth login (better-auth) |
+| Keycloak via `bc-identity` | Login OIDC server-side (openid-client + `AuthSession`) |
 
 ## Checklist — novo BC
 

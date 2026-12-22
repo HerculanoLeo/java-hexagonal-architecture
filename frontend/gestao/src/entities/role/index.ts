@@ -1,3 +1,9 @@
-export type { default as RoleDto } from './model/role.dto';
-export { default as rolesService, ROLES_QUERY_KEY } from './api/role.service';
-export { filterAssignableSistemaRoles } from './lib/filter-assignable-roles';
+export {
+	filterAssignableRoles,
+	roleLabel,
+	roleLabelByName,
+	roleSchema,
+} from './model/role';
+export type { Role } from './model/role';
+export { listRoles } from './api/role.functions';
+export { roleKeys, rolesQueryOptions } from './api/role.queries';
