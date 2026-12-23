@@ -21,7 +21,7 @@ describe('grupo', () => {
 		expect(
 			grupoFormSchema.parse({
 				nome: '  Suporte ',
-				roles: ['usuarios-sistemas'],
+				roles: ['usuarios'],
 			}).nome,
 		).toBe('Suporte');
 	});

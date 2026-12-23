@@ -12,9 +12,17 @@ IdP aos demais módulos.
 
 ## Regras de negócio
 
-- Usuários criados/atualizados no Keycloak com atributos de tipo de acesso e grupo.
-- Flag `main` (persistida em `domain-backoffice`) → `UsuarioProviderPort.updateAdminRole` atribui/remove a realm role
-  `admin-sistemas` **diretamente no usuário** (não no grupo).
+- Roles de negócio são **client roles** do resource client (`api.oauth.keycloak.resource-client-id`, padrão
+  `starter`). `KeycloakResourceClient` resolve e cacheia o UUID do client (descartado em `RefreshScopeRefreshedEvent`);
+  roles, grupos e admin role do usuário usam `roles().clientLevel(uuid)` — nunca realm roles.
+- Usuários **não** recebem mais atributos `application.*`: tipo de acesso e tenant ficam nas tabelas locais de cada tipo
+  (`plataforma.tb_sistema_usuario`, `identity.tb_client_api`). Grupos mantêm `application.type`/`relacionadoId` como
+  metadado de catálogo; client roles mantêm `application.type` para filtrar roles por tipo.
+- Flag `main` (persistida em `bc-plataforma`) → `UsuarioProviderPort.updateAdminRole` atribui/remove a client role
+  `admin` **diretamente no usuário** (não no grupo).
+- Client API (service account): client no Keycloak + linha em `identity.tb_client_api` (`id_client`, `client_id`,
+  `id_service_account`, `tipo`, `id_relacionado`), criada na mesma operação com compensação (remove o client se a
+  gravação local falhar). `updateRelacionadoId`/`inativar`/`delete` publicam `ClientApiAcessoAlteradoEvent`.
 - Senhas validadas via Passay (`PasswordConstraintPassyAdapter`).
 - Sem controllers REST públicos — consumido por `domain-backoffice`, `domain-authorize` e `domain-security` (invalidação
   de sessões).
@@ -27,7 +35,8 @@ backend/domain-identity/src/main/java/com/lodh8/starter/identity/
   usuario/app/impl/UsuarioServiceImpl.java
   grupos/app/GrupoService.java
   roles/app/RoleProviderPort.java
-  clientapi/
+  clientapi/                # Keycloak + identity.tb_client_api (JPA/Liquibase)
+  infra/keycloak/KeycloakResourceClient.java  # UUID do resource client (cache + refresh)
   infra/                    # Keycloak Admin Client, mappers, cache
   infra/attribute/          # Named interface: infra-attributes
 ```
@@ -51,6 +60,12 @@ backend/domain-identity/src/main/java/com/lodh8/starter/identity/
 - `identity::grupos`, `identity::grupos-domain`
 - `identity::roles`, `identity::roles-domain`
 - `identity::infra-attributes`
+- `identity::clientapi-app`, `identity::clientapi-domain`, `identity::clientapi-events`
+
+### Liquibase
+
+- `bc-identity/src/main/resources/db/changelog/identity/` — schema `identity` + `identity.tb_client_api`
+  (incluído no master antes de `plataforma`).
 
 ### Domain records
 
@@ -63,7 +78,8 @@ backend/domain-identity/src/main/java/com/lodh8/starter/identity/
 
 ## Testes
 
-- `UsuarioServiceImplTest`, testes de mappers/adapters em `domain-identity/src/test/`
+- `UsuarioServiceImplTest`, testes de mappers/adapters em `bc-identity/src/test/`
+- `KeycloakResourceClientTest`, `ClientApiRepositoryAdapterTest`, `ClientApiServiceImplTest` (compensação, eventos)
 
 ## Implementação futura
 

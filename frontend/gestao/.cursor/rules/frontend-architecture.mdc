@@ -54,7 +54,7 @@ export const TIPO_ACESSO_LABEL: Record<TipoAcesso, string> = { ... }; // Record 
 
 - Arquivos `*.functions.ts` (server fns, importáveis no cliente) e `*.server.ts` (só servidor). Imports estáticos;
   o compilador remove o handler do bundle cliente.
-- Toda server fn privada: `.middleware([authMiddleware])` ou `roleMiddleware(SISTEMAS.X)` (a checagem de rota é só UX).
+- Toda server fn privada: `.middleware([authMiddleware])` ou `roleMiddleware(ROLES.X)` (a checagem de rota é só UX).
 - Entrada: `.validator(schema)`; mutações com form usam `.validator(sentinelValidator(schema))` (400 no formato SentinelFlow).
 - Backend Java: `backend(context.accessToken).get/post/put/delete` → erros viram `ApiHttpError` (serializado para o cliente).
 - Env só via `getServerEnv()` (lazy), nunca em module scope.
@@ -64,7 +64,7 @@ export const TIPO_ACESSO_LABEL: Record<TipoAcesso, string> = { ... }; // Record 
 
 - Listas: search params validados por Zod (`validateSearch`), `loaderDeps` com o filtro, `ensureQueryData` no loader e
   `useSuspenseQuery` na page. Ordenação/paginação client-side com `sortRows`/`paginate` e `DataTable`.
-- Área autenticada sob `_auth` (`beforeLoad` → `getViewer`); permissão de rota com `beforeLoad: requireRoles(SISTEMAS.X)`.
+- Área autenticada sob `_auth` (`beforeLoad` → `getViewer`); permissão de rota com `beforeLoad: requireRoles(ROLES.X)`.
 - Títulos: `head: pageHead('Título')`. Breadcrumbs via `ContentLayout`.
 - Após mutação: `invalidateQueries` com as keys da entity; `router.invalidate()` quando o loader raiz/layout muda.
 

@@ -47,7 +47,7 @@ public class SecurityConfiguration {
                                         "/v3/api-docs/*",
                                         "/actuator/health"
                                 ).permitAll()
-                                .requestMatchers("/actuator/refresh").hasAuthority("admin-sistemas")
+                                .requestMatchers("/actuator/refresh").hasAuthority("admin")
                                 .requestMatchers(HttpMethod.OPTIONS).permitAll()
                                 .anyRequest().authenticated()
                 )

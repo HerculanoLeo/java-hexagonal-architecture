@@ -39,7 +39,7 @@ public class UsuarioSistemaEntity implements Serializable {
     @Column(name = "nome", nullable = false)
     private String nome;
 
-    /** Usuário principal: espelha a role admin-sistemas no Keycloak. */
+    /** Usuário principal: espelha a client role admin do resource client no Keycloak. */
     @Column(name = "main", nullable = false)
     private boolean main;
 

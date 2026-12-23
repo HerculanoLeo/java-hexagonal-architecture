@@ -36,8 +36,8 @@ public class UsuarioAutenticadoServiceImpl implements UsuarioAutenticadoService 
     public OAuthUser oauthUser() {
         log.info("usuarioAutenticado oauthUser inicio");
         var user = oauthUserProviderPort.oauthUser();
-        log.debug("usuarioAutenticado oauthUser fim userId={} tipo={}", user != null ? user.userId() : null, user != null ? user.type() : null);
-        log.info("usuarioAutenticado oauthUser fim tipo={}", user != null ? user.type() : null);
+        log.debug("usuarioAutenticado oauthUser fim userId={} interno={}", user != null ? user.userId() : null, user != null && user.interno());
+        log.info("usuarioAutenticado oauthUser fim interno={}", user != null && user.interno());
         return user;
     }
 

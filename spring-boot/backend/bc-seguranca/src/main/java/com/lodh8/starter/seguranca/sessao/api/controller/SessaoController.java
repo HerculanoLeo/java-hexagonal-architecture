@@ -17,7 +17,7 @@ public class SessaoController {
     private final SessaoService service;
 
     @DeleteMapping("{identityId}")
-    @PreAuthorize("hasAnyAuthority('admin-sistemas', 'seguranca-usuarios-ativos-sistemas')")
+    @PreAuthorize("hasAnyAuthority('admin', 'seguranca-usuarios-ativos')")
     public ResponseEntity<Void> invalidateByIdentityId(
             @PathVariable("identityId") String identityId
     ) {

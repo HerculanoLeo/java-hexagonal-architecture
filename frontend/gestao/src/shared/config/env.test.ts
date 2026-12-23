@@ -16,7 +16,7 @@ describe('env do servidor', () => {
 	it('aplica defaults', () => {
 		const env = parseServerEnvForTest({ ...base, OIDC_CLIENT_SECRET: '' });
 		expect(env.OIDC_SCOPES).toBe('openid profile email');
-		expect(env.OIDC_ROLES_CLAIMS).toBe('realm_access.roles,groups');
+		expect(env.OIDC_ROLES_CLAIMS).toBe('resource_access.starter.roles');
 		expect(env.SESSION_MAX_AGE_SECONDS).toBe(28_800);
 		expect(env.APP_TIME_ZONE).toBe('America/Sao_Paulo');
 		expect(env.OIDC_CLIENT_SECRET).toBeUndefined();

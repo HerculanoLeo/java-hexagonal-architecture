@@ -1,5 +1,5 @@
-export { SISTEMAS, hasRole, isPlatformAdmin } from './roles';
-export type { SistemaRole, RoleRequirement, RoleSubject } from './roles';
+export { ROLES, hasRole, isPlatformAdmin } from './roles';
+export type { AppRole, RoleRequirement, RoleSubject } from './roles';
 export type { Viewer } from './viewer';
 export { sanitizeRedirect } from './redirect';
 export { getViewer } from './auth.functions';

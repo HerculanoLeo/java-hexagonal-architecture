@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 
 import { backend } from '@/shared/api/backend-client.server';
-import { SISTEMAS, roleMiddleware } from '@/shared/auth';
+import { ROLES, roleMiddleware } from '@/shared/auth';
 import { getServerEnv } from '@/shared/config/env.server';
 import { endOfDayIso, startOfDayIso } from '@/shared/lib/date-range';
 
@@ -13,7 +13,7 @@ import {
 import type { HistoricoLogin } from '../model/historico-login';
 
 export const listHistoricoLogins = createServerFn({ method: 'GET' })
-	.middleware([roleMiddleware(SISTEMAS.SEGURANCA_HISTORICO_LOGINS)])
+	.middleware([roleMiddleware(ROLES.SEGURANCA_HISTORICO_LOGINS)])
 	.validator(historicoLoginFilterSchema)
 	.handler(async ({ data, context }): Promise<Array<HistoricoLogin>> => {
 		const timeZone = getServerEnv().APP_TIME_ZONE;

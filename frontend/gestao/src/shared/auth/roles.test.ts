@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { SISTEMAS, hasRole, isPlatformAdmin } from './roles';
+import { ROLES, hasRole, isPlatformAdmin } from './roles';
 import { TipoAcesso } from './tipo-acesso';
 
 describe('hasRole', () => {
 	const usuario = {
-		roles: [SISTEMAS.USUARIOS],
+		roles: [ROLES.USUARIOS],
 		applicationType: TipoAcesso.SISTEMA,
 	};
 	const admin = {
-		roles: [SISTEMAS.ADMIN],
+		roles: [ROLES.ADMIN],
 		applicationType: TipoAcesso.SISTEMA,
 	};
 
@@ -19,14 +19,14 @@ describe('hasRole', () => {
 
 	it('exige qualquer uma das roles', () => {
 		expect(
-			hasRole(usuario, { roles: [SISTEMAS.GRUPOS, SISTEMAS.USUARIOS] }),
+			hasRole(usuario, { roles: [ROLES.GRUPOS, ROLES.USUARIOS] }),
 		).toBe(true);
-		expect(hasRole(usuario, { roles: [SISTEMAS.GRUPOS] })).toBe(false);
+		expect(hasRole(usuario, { roles: [ROLES.GRUPOS] })).toBe(false);
 	});
 
-	it('admin-sistemas dispensa roles, mas não o tipo de aplicação', () => {
+	it('admin dispensa roles, mas não o tipo de aplicação', () => {
 		expect(isPlatformAdmin(admin)).toBe(true);
-		expect(hasRole(admin, { roles: [SISTEMAS.CONFIGURACAO] })).toBe(true);
+		expect(hasRole(admin, { roles: [ROLES.CONFIGURACAO] })).toBe(true);
 		expect(hasRole(admin, { applicationTypes: [TipoAcesso.CLIENTE] })).toBe(
 			false,
 		);

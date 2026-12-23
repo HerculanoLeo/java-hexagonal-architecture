@@ -1,7 +1,5 @@
 export type TokenClaims = Record<string, unknown>;
 
-export const APPLICATION_TYPE_CLAIM = 'application.type';
-
 /** Decodifica o payload de um JWT sem verificar assinatura (token obtido via back-channel). */
 export function decodeJwtPayload(token: string | null | undefined) {
 	if (!token) return undefined;
@@ -37,7 +35,7 @@ export function parseClaimPaths(value: string) {
 		.filter(Boolean);
 }
 
-/** Une as roles encontradas em cada path (`realm_access.roles`, `groups`, `resource_access.app.roles`...). */
+/** Une as roles encontradas em cada path (ex.: `resource_access.starter.roles`). */
 export function extractRoles(
 	claims: TokenClaims | undefined,
 	paths: ReadonlyArray<string>,
@@ -54,9 +52,4 @@ export function extractRoles(
 		}
 	}
 	return [...roles];
-}
-
-export function extractString(claims: TokenClaims | undefined, path: string) {
-	const value = readClaimPath(claims, path);
-	return typeof value === 'string' && value.trim() ? value : undefined;
 }

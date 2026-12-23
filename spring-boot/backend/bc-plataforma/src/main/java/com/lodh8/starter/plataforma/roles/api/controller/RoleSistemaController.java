@@ -22,7 +22,7 @@ public class RoleSistemaController {
     private final RoleSistemaDTOMapper mapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('admin-sistemas', 'grupos-sistemas')")
+    @PreAuthorize("hasAnyAuthority('admin', 'grupos')")
     public ResponseEntity<Collection<RoleSistemaDTO>> roles() {
         var roles = service.roles().stream().map(mapper::dto).toList();
         return ResponseEntity.ok(roles);

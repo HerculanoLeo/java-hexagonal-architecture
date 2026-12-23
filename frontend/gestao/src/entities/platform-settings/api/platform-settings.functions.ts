@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 
-import { SISTEMAS, roleMiddleware } from '@/shared/auth';
+import { ROLES, roleMiddleware } from '@/shared/auth';
 import { sentinelValidator } from '@/shared/api/validation';
 
 import { platformSettingsSchema, toBranding } from '../model/platform-settings';
@@ -27,10 +27,10 @@ export const getBranding = createServerFn({ method: 'GET' }).handler(
 );
 
 export const getPlatformSettings = createServerFn({ method: 'GET' })
-	.middleware([roleMiddleware(SISTEMAS.CONFIGURACAO)])
+	.middleware([roleMiddleware(ROLES.CONFIGURACAO)])
 	.handler((): Promise<PlatformSettings> => loadPlatformSettings());
 
 export const updatePlatformSettings = createServerFn({ method: 'POST' })
-	.middleware([roleMiddleware(SISTEMAS.CONFIGURACAO)])
+	.middleware([roleMiddleware(ROLES.CONFIGURACAO)])
 	.validator(sentinelValidator(platformSettingsSchema))
 	.handler(({ data }): Promise<PlatformSettings> => savePlatformSettings(data));

@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-	APPLICATION_TYPE_CLAIM,
-	decodeJwtPayload,
-	extractRoles,
-	extractString,
-	parseClaimPaths,
-} from './claims';
-import { TipoAcesso } from './tipo-acesso';
+import { decodeJwtPayload, extractRoles, parseClaimPaths } from './claims';
 
 function jwt(payload: object) {
 	const encode = (value: object) =>
@@ -23,36 +16,29 @@ describe('claims', () => {
 		expect(decodeJwtPayload(undefined)).toBeUndefined();
 	});
 
+	it('lê só as client roles do client configurado', () => {
+		const claims = {
+			realm_access: { roles: ['usuarios', 'offline_access'] },
+			resource_access: {
+				starter: { roles: ['configuracao'] },
+				outro: { roles: ['grupos'] },
+			},
+		};
+		expect(
+			extractRoles(claims, parseClaimPaths('resource_access.starter.roles')),
+		).toEqual(['configuracao']);
+	});
+
 	it('une roles de vários paths e remove "/" inicial de grupos', () => {
 		const claims = {
-			realm_access: { roles: ['usuarios-sistemas', 'offline_access'] },
-			groups: ['/grupos-sistemas', 'usuarios-sistemas'],
-			resource_access: { webapp: { roles: ['configuracao-sistemas'] } },
+			groups: ['/grupos', 'usuarios'],
+			resource_access: { starter: { roles: ['configuracao', 'usuarios'] } },
 		};
 		expect(
 			extractRoles(
 				claims,
-				parseClaimPaths(
-					' realm_access.roles, groups ,resource_access.webapp.roles,',
-				),
+				parseClaimPaths(' resource_access.starter.roles, groups ,'),
 			),
-		).toEqual([
-			'usuarios-sistemas',
-			'offline_access',
-			'grupos-sistemas',
-			'configuracao-sistemas',
-		]);
-	});
-
-	it('lê strings por path com ponto literal na chave ausente', () => {
-		expect(
-			extractString(
-				{ application: { type: TipoAcesso.SISTEMA } },
-				APPLICATION_TYPE_CLAIM,
-			),
-		).toBe(TipoAcesso.SISTEMA);
-		expect(
-			extractString({ application: { type: '  ' } }, APPLICATION_TYPE_CLAIM),
-		).toBeUndefined();
+		).toEqual(['configuracao', 'usuarios', 'grupos']);
 	});
 });

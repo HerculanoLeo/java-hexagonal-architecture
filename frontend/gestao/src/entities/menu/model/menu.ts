@@ -1,4 +1,4 @@
-import { SISTEMAS, hasRole } from '@/shared/auth/roles';
+import { ROLES, hasRole } from '@/shared/auth/roles';
 import type { RoleSubject } from '@/shared/auth/roles';
 
 /** Linha da tabela `menus` (ou default). */
@@ -53,7 +53,7 @@ const defaults: Array<DefaultNode> = [
 		description: 'Gerencie usuários com acesso ao sistema',
 		icon: 'Users',
 		sortOrder: 0,
-		roles: [SISTEMAS.USUARIOS],
+		roles: [ROLES.USUARIOS],
 		route: '/administracao/acesso/usuarios',
 	},
 	{
@@ -63,7 +63,7 @@ const defaults: Array<DefaultNode> = [
 		description: 'Organize perfis, grupos e permissões',
 		icon: 'UserRound',
 		sortOrder: 1,
-		roles: [SISTEMAS.GRUPOS],
+		roles: [ROLES.GRUPOS],
 		route: '/administracao/acesso/grupos',
 	},
 	{
@@ -81,7 +81,7 @@ const defaults: Array<DefaultNode> = [
 		description: 'Visualize e revogue sessões ativas',
 		icon: 'Activity',
 		sortOrder: 0,
-		roles: [SISTEMAS.SEGURANCA_USUARIOS_ONLINE],
+		roles: [ROLES.SEGURANCA_USUARIOS_ONLINE],
 		route: '/administracao/seguranca/usuarios-online',
 	},
 	{
@@ -91,7 +91,7 @@ const defaults: Array<DefaultNode> = [
 		description: 'Auditoria de logins bem-sucedidos',
 		icon: 'History',
 		sortOrder: 1,
-		roles: [SISTEMAS.SEGURANCA_HISTORICO_LOGINS],
+		roles: [ROLES.SEGURANCA_HISTORICO_LOGINS],
 		route: '/administracao/seguranca/historico-logins',
 	},
 	{
@@ -101,7 +101,7 @@ const defaults: Array<DefaultNode> = [
 		description: 'Parâmetros gerais da área administrativa',
 		icon: 'Settings',
 		sortOrder: 2,
-		roles: [SISTEMAS.CONFIGURACAO],
+		roles: [ROLES.CONFIGURACAO],
 		route: '/administracao/configuracoes',
 	},
 ];

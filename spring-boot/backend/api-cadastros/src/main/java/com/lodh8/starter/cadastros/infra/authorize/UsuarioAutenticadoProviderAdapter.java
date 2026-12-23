@@ -1,9 +1,11 @@
 package com.lodh8.starter.cadastros.infra.authorize;
 
+import com.lodh8.starter.authorize.app.TipoAcessoResolverService;
 import com.lodh8.starter.authorize.app.UsuarioAutenticadoProviderService;
 import com.lodh8.starter.authorize.domain.GrupoAutenticado;
 import com.lodh8.starter.authorize.domain.OAuthUser;
 import com.lodh8.starter.authorize.domain.UsuarioAutenticado;
+import com.lodh8.starter.authorize.domain.VinculoAcesso;
 import com.lodh8.starter.identity.grupos.app.GrupoService;
 import com.lodh8.starter.plataforma.usuarios.app.UsuarioSistemaService;
 import com.lodh8.starter.plataforma.usuarios.domain.UsuarioSistema;
@@ -16,6 +18,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.cache.CacheManager;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -32,6 +35,8 @@ public class UsuarioAutenticadoProviderAdapter implements UsuarioAutenticadoProv
 
     private final CacheManager cacheManager;
 
+    private final List<TipoAcessoResolverService> resolvers;
+
     @Override
     public UsuarioAutenticado usuarioAutenticado(OAuthUser user) {
         log.info(
@@ -41,7 +46,7 @@ public class UsuarioAutenticadoProviderAdapter implements UsuarioAutenticadoProv
         log.debug("usuarioAutenticadoProvider usuarioAutenticado inicio userId={}", user != null ? user.userId() : null);
         var cache = cacheManager.getCache(USER_CACHE_KEY);
 
-        var cacheKey = getCacheKey(user);
+        var cacheKey = user != null ? getCacheKey(user) : null;
 
         if (null != cache && StringUtils.isNotBlank(cacheKey)) {
             var authenticatedUserCache = cache.get(cacheKey, UsuarioAutenticado.class);
@@ -53,7 +58,10 @@ public class UsuarioAutenticadoProviderAdapter implements UsuarioAutenticadoProv
 
             var authenticatedUser = getUsuarioAutenticado(user);
 
-            cache.put(cacheKey, authenticatedUser);
+            // ANONYMOUS não é cacheado: o vínculo pode ser criado logo depois (cadastro em andamento).
+            if (!TipoAcesso.ANONYMOUS.equals(authenticatedUser.tipo())) {
+                cache.put(cacheKey, authenticatedUser);
+            }
 
             log.info("usuarioAutenticadoProvider usuarioAutenticado fim origem=provedor tipo={}", authenticatedUser.tipo());
             return authenticatedUser;
@@ -71,7 +79,8 @@ public class UsuarioAutenticadoProviderAdapter implements UsuarioAutenticadoProv
                 IdentificadorLog.mascarar(user != null ? user.userId() : null)
         );
         log.debug("usuarioAutenticadoProvider grupo inicio userId={}", user != null ? user.userId() : null);
-        var grupo = switch (user.type()) {
+        var tipo = usuarioAutenticado(user).tipo();
+        var grupo = switch (tipo) {
             case USUARIO_SISTEMA -> this.grupoService.findByIdentityId(user.userId())
                     .map(g -> new GrupoAutenticado(g.id(), g.nome(), g.roles()))
                     .orElseGet(() -> {
@@ -98,30 +107,58 @@ public class UsuarioAutenticadoProviderAdapter implements UsuarioAutenticadoProv
     }
 
     protected UsuarioAutenticado getUsuarioAutenticado(OAuthUser user) {
-        return switch (user.type()) {
-            case USUARIO_SISTEMA -> usuarioSistemaService.findByIdentityId(user.userId())
-                    .map(usuario -> new UsuarioAutenticado(
-                            usuario.id(),
-                            usuario.identityId(),
-                            null,
-                            usuario.nome(),
-                            usuario.email(),
-                            user.type(),
-                            usuario.status(),
-                            usuario.versao()
-                    )).orElseThrow();
-            case CLIENTE_SISTEMA -> new UsuarioAutenticado(
-                    null,
-                    user.userId(),
-                    user.details().relacionadoId(),
-                    null,
-                    null,
-                    user.type(),
-                    Status.ATIVO,
-                    0
+        if (user == null) {
+            return new UsuarioAutenticado(TipoAcesso.ANONYMOUS);
+        }
+
+        if (user.interno()) {
+            return new UsuarioAutenticado(null, user.clientId(), null, null, null, TipoAcesso.CLIENTE_SISTEMA, Status.ATIVO, 0);
+        }
+
+        if (StringUtils.isBlank(user.userId())) {
+            return new UsuarioAutenticado(TipoAcesso.ANONYMOUS);
+        }
+
+        var vinculos = resolvers.stream()
+                .map(resolver -> resolver.resolver(user))
+                .flatMap(Optional::stream)
+                .toList();
+
+        if (vinculos.isEmpty()) {
+            log.warn(
+                    "usuarioAutenticadoProvider resolverTipoAcesso userId={} resultado=sem_vinculo tipo=ANONYMOUS",
+                    IdentificadorLog.mascarar(user.userId())
             );
-            default -> new UsuarioAutenticado(TipoAcesso.ANONYMOUS);
-        };
+            return new UsuarioAutenticado(TipoAcesso.ANONYMOUS);
+        }
+
+        if (vinculos.size() > 1) {
+            var tipos = vinculos.stream().map(VinculoAcesso::tipo).toList();
+            log.error(
+                    "usuarioAutenticadoProvider resolverTipoAcesso userId={} resultado=multiplos_vinculos tipos={}",
+                    IdentificadorLog.mascarar(user.userId()),
+                    tipos
+            );
+            throw new IllegalStateException("identidade vinculada a mais de um tipo de acesso: " + tipos);
+        }
+
+        var vinculo = vinculos.getFirst();
+        log.debug(
+                "usuarioAutenticadoProvider resolverTipoAcesso userId={} tipo={} relacionadoId={}",
+                user.userId(),
+                vinculo.tipo(),
+                vinculo.relacionadoId()
+        );
+        return new UsuarioAutenticado(
+                vinculo.localId(),
+                user.userId(),
+                vinculo.relacionadoId(),
+                vinculo.nome(),
+                vinculo.email(),
+                vinculo.tipo(),
+                vinculo.status(),
+                vinculo.versao()
+        );
     }
 
     @Override
@@ -133,15 +170,20 @@ public class UsuarioAutenticadoProviderAdapter implements UsuarioAutenticadoProv
         log.debug("usuarioAutenticadoProvider atualizarNome inicio id={}", usuarioId);
         usuarioSistemaService.updateNome(usuarioId, nome);
 
-        var cache = cacheManager.getCache(USER_CACHE_KEY);
-        var cacheKey = getCacheKey(oauthUser);
-        if (null != cache && StringUtils.isNotBlank(cacheKey)) {
-            cache.evict(cacheKey);
-        }
+        evict(getCacheKey(oauthUser));
         log.info(
                 "usuarioAutenticadoProvider atualizarNome fim id={}",
                 IdentificadorLog.mascarar(usuarioId)
         );
+    }
+
+    @Override
+    public void evict(String identityId) {
+        var cache = cacheManager.getCache(USER_CACHE_KEY);
+        if (null != cache && StringUtils.isNotBlank(identityId)) {
+            cache.evict(identityId);
+            log.info("usuarioAutenticadoProvider evict identityId={}", IdentificadorLog.mascarar(identityId));
+        }
     }
 
     protected String getCacheKey(OAuthUser oauthUser) {

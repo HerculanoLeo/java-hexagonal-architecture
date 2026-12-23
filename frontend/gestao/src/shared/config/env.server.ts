@@ -13,7 +13,7 @@ const schema = {
 	OIDC_CLIENT_ID: z.string().min(1),
 	OIDC_CLIENT_SECRET: z.string().optional(),
 	OIDC_SCOPES: z.string().default('openid profile email'),
-	OIDC_ROLES_CLAIMS: z.string().default('realm_access.roles,groups'),
+	OIDC_ROLES_CLAIMS: z.string().default('resource_access.starter.roles'),
 	SESSION_SECRET: z.string().min(32),
 	SESSION_COOKIE_NAME: z.string().optional(),
 	SESSION_MAX_AGE_SECONDS: z.coerce.number().int().positive().default(28_800),

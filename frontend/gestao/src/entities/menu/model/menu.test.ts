@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { SISTEMAS } from '@/shared/auth/roles';
+import { ROLES } from '@/shared/auth/roles';
 
 import {
 	DEFAULT_MENU_NODES,
@@ -37,7 +37,7 @@ describe('menu', () => {
 	});
 
 	it('filtra por roles e remove grupos vazios', () => {
-		const filtered = filterMenuByRoles(tree, { roles: [SISTEMAS.GRUPOS] });
+		const filtered = filterMenuByRoles(tree, { roles: [ROLES.GRUPOS] });
 		expect(flattenMenuLeaves(filtered).map((item) => item.id)).toEqual([
 			'grupos',
 		]);
@@ -47,7 +47,7 @@ describe('menu', () => {
 
 	it('admin vê todos os itens', () => {
 		const leaves = flattenMenuLeaves(
-			filterMenuByRoles(tree, { roles: [SISTEMAS.ADMIN] }),
+			filterMenuByRoles(tree, { roles: [ROLES.ADMIN] }),
 		);
 		expect(leaves).toHaveLength(5);
 	});

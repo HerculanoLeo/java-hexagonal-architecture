@@ -3,7 +3,6 @@ package com.lodh8.starter.authorize.infra.oauth;
 import com.lodh8.starter.authorize.app.port.OauthUserProviderPort;
 import com.lodh8.starter.authorize.domain.OAuthUser;
 import com.lodh8.starter.authorize.infra.authentication.OAuthUserDecorator;
-import com.lodh8.starter.shared.models.enums.TipoAcesso;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.ScopedProxyMode;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -22,6 +21,6 @@ public class OAuthUserRequestContextProviderAdapter implements OauthUserProvider
             return decorator.getUser();
         }
 
-        return new OAuthUser(null, null, TipoAcesso.ANONYMOUS);
+        return OAuthUser.anonimo();
     }
 }

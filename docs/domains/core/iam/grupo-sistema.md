@@ -67,7 +67,7 @@ frontend/gestao/src/routes/_auth/administracao/acesso/grupos/
 
 - `domain-identity` (grupos, roles), `domain-backoffice/roles` (catálogo)
 - Consumido por: usuario-sistema, usuario-autenticado
-- Guard: `SISTEMAS.GRUPOS`
+- Guard: `ROLES.GRUPOS`
 
 ## Testes
 

@@ -31,7 +31,7 @@ export const authMiddleware = createMiddleware({ type: 'function' }).server(
 	},
 );
 
-/** Exige ao menos uma das roles (admin-sistemas dispensa). Falha → 403. */
+/** Exige ao menos uma das roles (admin dispensa). Falha → 403. */
 export function roleMiddleware(...roles: Array<string>) {
 	return requirementMiddleware({ roles });
 }

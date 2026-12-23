@@ -2,7 +2,7 @@ package com.lodh8.starter.authorize.infra.oauth;
 
 import com.lodh8.starter.authorize.domain.OAuthUser;
 import com.lodh8.starter.identity.domain.attributes.KeycloakAttributes;
-import com.lodh8.starter.shared.models.enums.TipoAcesso;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -11,6 +11,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -37,6 +38,6 @@ class OAuthUserSingletonProviderAdapterTest {
         assertNotNull(result);
         assertEquals(expectedClientId, result.clientId());
         assertEquals(expectedRealm, result.realm());
-        assertEquals(TipoAcesso.CLIENTE_SISTEMA, result.type());
+        assertTrue(result.interno());
     }
 }

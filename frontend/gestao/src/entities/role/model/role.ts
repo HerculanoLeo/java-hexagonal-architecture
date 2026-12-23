@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { SISTEMAS } from '@/shared/auth/roles';
+import { ROLES } from '@/shared/auth/roles';
 import { tipoAcessoDtoSchema } from '@/shared/auth/tipo-acesso';
 
 export const roleSchema = z.object({
@@ -12,9 +12,9 @@ export const roleSchema = z.object({
 
 export type Role = z.infer<typeof roleSchema>;
 
-/** `admin-sistemas` é exclusiva do usuário principal e não pode ser concedida via grupo. */
+/** `admin` é exclusiva do usuário principal e não pode ser concedida via grupo. */
 export function filterAssignableRoles(roles: ReadonlyArray<Role>) {
-	return roles.filter((role) => role.nome !== SISTEMAS.ADMIN);
+	return roles.filter((role) => role.nome !== ROLES.ADMIN);
 }
 
 export function roleLabel(role: Pick<Role, 'nome' | 'descricao'>) {

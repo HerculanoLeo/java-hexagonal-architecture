@@ -1,6 +1,6 @@
 # Usuários Online (`/administracao/seguranca/usuarios-online`)
 
-Entity: `session` (Prisma `AuthSession`). Permissão: `seguranca-usuarios-ativos-sistemas` (rota e server fns).
+Entity: `session` (Prisma `AuthSession`). Permissão: `seguranca-usuarios-ativos` (rota e server fns).
 
 - **Dados:** sessões não expiradas agrupadas por `subject`: `{ subject, name, email, sessionCount, lastActivityAt, sessions[{ id, ipAddress, userAgent, createdAt, expiresAt, lastSeenAt }] }`, ordenadas por última atividade desc. `refetchInterval` 30 s.
 - **Tabela** (`DataTable` com linhas expansíveis — *correção*: antes `<table>` manual):

@@ -1,6 +1,7 @@
 package com.lodh8.starter.identity.usuario.infra.keycloak;
 
 import com.lodh8.starter.identity.domain.attributes.KeycloakAttributes;
+import com.lodh8.starter.identity.infra.keycloak.KeycloakResourceClient;
 import com.lodh8.starter.identity.usuario.app.port.UsuarioProviderPort;
 import com.lodh8.starter.identity.usuario.domain.*;
 import com.lodh8.starter.identity.usuario.infra.keycloak.dtos.RevokeTokenRequest;
@@ -16,7 +17,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Strings;
 import org.keycloak.admin.client.resource.RealmResource;
-import org.keycloak.admin.client.resource.RolesResource;
 import org.keycloak.admin.client.resource.UsersResource;
 import org.keycloak.representations.idm.CredentialRepresentation;
 import org.springframework.http.HttpStatus;
@@ -38,7 +38,7 @@ public class UsuarioKeycloakAdapter implements UsuarioProviderPort {
 
     private final UsuarioMapper usuarioMapper;
 
-    private final RolesResource rolesResource;
+    private final KeycloakResourceClient resourceClient;
 
     private final KeycloakAuthClient keycloakAuthClient;
 
@@ -195,16 +195,22 @@ public class UsuarioKeycloakAdapter implements UsuarioProviderPort {
     @Override
     public void updateAdminRole(String id, TipoAcesso tipo, boolean main) {
         log.info("usuarioKeycloak updateAdminRole inicio id={} tipo={} main={}", IdentificadorLog.mascarar(id), tipo, main);
-        var userResource = this.usersResource.get(id);
+        if (tipo == null || tipo.getAdminRole() == null) {
+            log.warn("usuarioKeycloak updateAdminRole id={} resultado=tipo_sem_admin_role tipo={}", IdentificadorLog.mascarar(id), tipo);
+            return;
+        }
+        var clientRoles = this.usersResource.get(id).roles().clientLevel(resourceClient.uuid());
 
-        var rolesToRemove = userResource.roles().realmLevel().listAll().stream()
+        var rolesToRemove = clientRoles.listAll().stream()
                 .filter(roles -> Strings.CI.equals(roles.getName(), tipo.getAdminRole()))
                 .toList();
-        userResource.roles().realmLevel().remove(rolesToRemove);
+        if (!rolesToRemove.isEmpty()) {
+            clientRoles.remove(rolesToRemove);
+        }
 
         if (main) {
-            var rolesToAdd = this.rolesResource.get(tipo.getAdminRole()).toRepresentation();
-            userResource.roles().realmLevel().add(Collections.singletonList(rolesToAdd));
+            var rolesToAdd = resourceClient.role(tipo.getAdminRole());
+            clientRoles.add(Collections.singletonList(rolesToAdd));
         }
         log.info("usuarioKeycloak updateAdminRole fim id={}", IdentificadorLog.mascarar(id));
     }
@@ -217,7 +223,7 @@ public class UsuarioKeycloakAdapter implements UsuarioProviderPort {
             return false;
         }
 
-        var has = this.usersResource.get(id).roles().realmLevel().listAll().stream()
+        var has = this.usersResource.get(id).roles().clientLevel(resourceClient.uuid()).listAll().stream()
                 .anyMatch(role -> Strings.CI.equals(role.getName(), tipo.getAdminRole()));
         log.info("usuarioKeycloak hasAdminRole fim id={} resultado={}", IdentificadorLog.mascarar(id), has);
         return has;

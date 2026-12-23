@@ -562,7 +562,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"nome\": \"Operadores\",\n  \"roles\": [\n    \"usuarios-sistemas\"\n  ]\n}",
+                  "raw": "{\n  \"nome\": \"Operadores\",\n  \"roles\": [\n    \"usuarios\"\n  ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -599,7 +599,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"nome\": \"Operadores\",\n  \"roles\": [\n    \"usuarios-sistemas\",\n    \"grupos-sistemas\"\n  ]\n}",
+                  "raw": "{\n  \"nome\": \"Operadores\",\n  \"roles\": [\n    \"usuarios\",\n    \"grupos\"\n  ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1221,7 +1221,7 @@
                 "refresh"
               ]
             },
-            "description": "Refresh de config runtime (Modelo C). Requer JWT com authority `admin-sistemas`. Caminho feliz em deploy: FileWatcher no tmpfs OpenBao; este endpoint é fallback manual."
+            "description": "Refresh de config runtime (Modelo C). Requer JWT com authority `admin`. Caminho feliz em deploy: FileWatcher no tmpfs OpenBao; este endpoint é fallback manual."
           },
           "response": []
         }

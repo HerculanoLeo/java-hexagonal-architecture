@@ -135,7 +135,7 @@ class UsuarioServiceImplTest {
 
         Usuario mockUsuario = mock(Usuario.class);
         when(mockUsuario.id()).thenReturn(userId);
-        when(mockUsuario.tipo()).thenReturn(tipo);
+        when(mockRequest.tipo()).thenReturn(tipo);
 
         when(this.usuarioProvider.existsByEmail(email)).thenReturn(false);
         doNothing().when(this.passwordConstraintService).validate(validPassword);
@@ -172,7 +172,7 @@ class UsuarioServiceImplTest {
 
         Usuario mockUsuario = mock(Usuario.class);
         when(mockUsuario.id()).thenReturn(userId);
-        when(mockUsuario.tipo()).thenReturn(tipo);
+        when(mockRequest.tipo()).thenReturn(tipo);
 
         when(this.usuarioProvider.existsByEmail(email)).thenReturn(false);
         when(this.usuarioProvider.register(mockRequest)).thenReturn(mockUsuario);
@@ -202,7 +202,7 @@ class UsuarioServiceImplTest {
 
         Usuario mockUsuario = mock(Usuario.class);
         when(mockUsuario.id()).thenReturn(userId);
-        when(mockUsuario.tipo()).thenReturn(tipo);
+        when(mockRequest.tipo()).thenReturn(tipo);
 
         when(this.usuarioProvider.findById(userId)).thenReturn(Optional.of(mockUsuario));
 

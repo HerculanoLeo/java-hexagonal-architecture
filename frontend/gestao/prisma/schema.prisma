@@ -18,6 +18,8 @@ model AuthSession {
   accessToken           String
   refreshToken          String?
   idToken               String?
+  /// TipoAcesso (`ST`/`CL`/`AN`) resolvido pelo backend (`GET /auth/me`) no login e a cada refresh.
+  applicationType       String?
   accessTokenExpiresAt  DateTime
   refreshTokenExpiresAt DateTime?
   expiresAt             DateTime

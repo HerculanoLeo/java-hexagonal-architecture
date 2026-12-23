@@ -18,7 +18,7 @@ Listar sessões ativas do BFF agrupadas por usuário e revogar uma sessão ou to
 - **Revogar todas:** `DELETE /seguranca/sessoes/{subject}` (logout global no IdP via `domain-security`) + apaga todas as
   `AuthSession` do subject.
 - Se a sessão atual for afetada, o usuário é desconectado e levado ao login.
-- Acesso exige `SISTEMAS.SEGURANCA_USUARIOS_ONLINE` (rota e server fns).
+- Acesso exige `ROLES.SEGURANCA_USUARIOS_ONLINE` (rota e server fns).
 
 ## Onde encontrar
 
@@ -35,8 +35,8 @@ Listar sessões ativas do BFF agrupadas por usuário e revogar uma sessão ou to
 ## Contratos
 
 - `UsuarioOnline`, `SessaoAtiva`, `UsuariosOnlineResult`
-- Backend: `DELETE /api/v1/seguranca/sessoes/{identityId}` (roles: `admin-sistemas`,
-  `seguranca-usuarios-ativos-sistemas`)
+- Backend: `DELETE /api/v1/seguranca/sessoes/{identityId}` (roles: `admin`,
+  `seguranca-usuarios-ativos`)
 
 ## Testes
 

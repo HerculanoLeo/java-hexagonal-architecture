@@ -15,7 +15,7 @@ Usuários Online ao revogar todas as sessões de um usuário.
 - Identifica o usuário apenas pelo **identity id** do IdP (Keycloak user id).
 - Remove **todas** as sessões Keycloak desse usuário (logout global no IdP).
 - Não depende de `UsuarioSistema` / backoffice nem de tenant.
-- Acesso: `admin-sistemas` ou `seguranca-usuarios-ativos-sistemas`.
+- Acesso: `admin` ou `seguranca-usuarios-ativos`.
 
 ## Estrutura de código
 
@@ -41,7 +41,7 @@ backend/domain-security/src/main/java/com/lodh8/starter/security/sessao/
 
 | Método   | Path                              | Auth                                                     | Descrição              |
 |----------|-----------------------------------|----------------------------------------------------------|------------------------|
-| `DELETE` | `/seguranca/sessoes/{identityId}` | `admin-sistemas` ou `seguranca-usuarios-ativos-sistemas` | Logout global Keycloak |
+| `DELETE` | `/seguranca/sessoes/{identityId}` | `admin` ou `seguranca-usuarios-ativos` | Logout global Keycloak |
 
 ## Dependências
 

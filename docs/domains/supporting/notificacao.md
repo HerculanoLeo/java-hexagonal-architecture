@@ -53,10 +53,10 @@ backend/domain-notification/src/main/resources/db/changelog/notification/
 
 | Método | Path                              | Authority                                | Descrição                                                                                                                        |
 |--------|-----------------------------------|------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------|
-| GET    | `/notificacao`                    | `admin-sistemas`, `notificacao-sistemas` | Listar notificações                                                                                                              |
-| GET    | `/notificacao/{id}`               | `admin-sistemas`, `notificacao-sistemas` | Detalhe                                                                                                                          |
-| POST   | `/notificacao/email/teste`        | `admin-sistemas`                         | Envia e-mail de teste (template genérico) ao usuário autenticado                                                                 |
-| POST   | `/notificacao/teste/email/{tipo}` | `admin-sistemas`                         | Envia preview de template (`TESTE`, `BOAS_VINDAS`, `TROCA_SENHA`, `USUARIO_ATIVADO`, `USUARIO_INATIVADO`) ao usuário autenticado |
+| GET    | `/notificacao`                    | `admin`, `notificacao` | Listar notificações                                                                                                              |
+| GET    | `/notificacao/{id}`               | `admin`, `notificacao` | Detalhe                                                                                                                          |
+| POST   | `/notificacao/email/teste`        | `admin`                         | Envia e-mail de teste (template genérico) ao usuário autenticado                                                                 |
+| POST   | `/notificacao/teste/email/{tipo}` | `admin`                         | Envia preview de template (`TESTE`, `BOAS_VINDAS`, `TROCA_SENHA`, `USUARIO_ATIVADO`, `USUARIO_INATIVADO`) ao usuário autenticado |
 
 Sem UI no frontend — uso via Swagger/curl.
 

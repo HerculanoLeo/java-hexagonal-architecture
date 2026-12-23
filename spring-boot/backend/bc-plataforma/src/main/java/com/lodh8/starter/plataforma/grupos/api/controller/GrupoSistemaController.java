@@ -25,7 +25,7 @@ public class GrupoSistemaController {
     private final GrupoSistemaDTOMapper mapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('admin-sistemas', 'usuarios-sistemas', 'grupos-sistemas')")
+    @PreAuthorize("hasAnyAuthority('admin', 'usuarios', 'grupos')")
     public ResponseEntity<Collection<GrupoSistemaDTO>> findAll(GrupoSistemaSearchRequest requestEntity) {
         var grupos = this.service.findAll(mapper.search(requestEntity))
                 .stream().map(mapper::dto).toList();
@@ -33,28 +33,28 @@ public class GrupoSistemaController {
     }
 
     @GetMapping("{id}")
-    @PreAuthorize("hasAnyAuthority('admin-sistemas', 'usuarios-sistemas', 'grupos-sistemas')")
+    @PreAuthorize("hasAnyAuthority('admin', 'usuarios', 'grupos')")
     public ResponseEntity<GrupoSistemaDTO> findById(@PathVariable("id") String id) {
         var grupo = this.service.findById(id).map(mapper::dto);
         return ResponseEntity.of(grupo);
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyAuthority('admin-sistemas', 'grupos-sistemas')")
+    @PreAuthorize("hasAnyAuthority('admin', 'grupos')")
     public ResponseEntity<GrupoSistemaDTO> register(@RequestBody GrupoSistemaRegisterRequest requestEntity) throws ValidatorException {
         var grupo = this.service.register(mapper.register(requestEntity));
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.dto(grupo));
     }
 
     @PutMapping("{id}")
-    @PreAuthorize("hasAnyAuthority('admin-sistemas', 'grupos-sistemas')")
+    @PreAuthorize("hasAnyAuthority('admin', 'grupos')")
     public ResponseEntity<Void> update(@PathVariable("id") String id, @RequestBody GrupoSistemaUpdateRequest requestEntity) throws ValidatorException {
         this.service.update(id, mapper.update(requestEntity));
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("{id}")
-    @PreAuthorize("hasAnyAuthority('admin-sistemas', 'grupos-sistemas')")
+    @PreAuthorize("hasAnyAuthority('admin', 'grupos')")
     public ResponseEntity<Void> delete(@PathVariable("id") String id) {
         this.service.delete(id);
         return ResponseEntity.noContent().build();

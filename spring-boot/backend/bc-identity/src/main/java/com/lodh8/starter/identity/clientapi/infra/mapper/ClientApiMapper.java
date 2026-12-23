@@ -1,16 +1,10 @@
 package com.lodh8.starter.identity.clientapi.infra.mapper;
 
-import com.herculanoleo.spring.me.models.enums.MapperEnum;
 import com.lodh8.starter.identity.clientapi.domain.ClientApiRegister;
-import com.lodh8.starter.shared.models.enums.TipoAcesso;
 import org.keycloak.representations.idm.ClientRepresentation;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
-import org.mapstruct.Named;
-
-import java.util.List;
-import java.util.Map;
 
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface ClientApiMapper {
@@ -56,15 +50,5 @@ public interface ClientApiMapper {
     @Mapping(target = "access", ignore = true)
     @Mapping(target = "origin", ignore = true)
     ClientRepresentation representation(ClientApiRegister requestEntity);
-
-    @Named("mapAttributesToTipo")
-    default TipoAcesso mapAttributesToTipo(Map<String, List<String>> attributes) {
-        var values = attributes.get(TipoAcesso.APPLICATION_TYPE_KEY);
-        if (values == null || values.isEmpty()) {
-            return null;
-        }
-        return MapperEnum.fromValue(values.getFirst(), TipoAcesso.class);
-    }
-
 
 }

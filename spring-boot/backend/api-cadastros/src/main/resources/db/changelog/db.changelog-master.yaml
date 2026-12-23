@@ -4,6 +4,8 @@ databaseChangeLog:
   - include:
       file: db/changelog/modulith/migrations/20260710-holiveira.yaml
   - include:
+      file: db/changelog/identity/migrations/20261223-holiveira.yaml
+  - include:
       file: db/changelog/plataforma/migrations/20260710-holiveira.yaml
   - include:
       file: db/changelog/notificacao/migrations/20260710-holiveira.yaml

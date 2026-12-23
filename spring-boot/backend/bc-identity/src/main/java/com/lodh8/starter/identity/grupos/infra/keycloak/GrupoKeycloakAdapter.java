@@ -6,8 +6,9 @@ import com.lodh8.starter.identity.grupos.domain.GrupoRegister;
 import com.lodh8.starter.identity.grupos.domain.GrupoSearch;
 import com.lodh8.starter.identity.grupos.domain.GrupoUpdate;
 import com.lodh8.starter.identity.grupos.infra.mapper.GrupoMapper;
+import com.lodh8.starter.identity.infra.keycloak.KeycloakResourceClient;
 import com.lodh8.starter.identity.roles.app.port.RoleProviderPort;
-import com.lodh8.starter.identity.roles.infra.mapper.RoleMapper;
+import com.lodh8.starter.identity.roles.domain.Role;
 import com.lodh8.starter.shared.models.enums.TipoAcesso;
 import com.lodh8.starter.shared.utils.IdentificadorLog;
 import com.lodh8.starter.shared.utils.TakeLastPathSegment;
@@ -17,13 +18,16 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
 import org.keycloak.admin.client.resource.GroupsResource;
 import org.keycloak.admin.client.resource.UsersResource;
+import org.keycloak.representations.idm.GroupRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -38,7 +42,7 @@ public class GrupoKeycloakAdapter implements GrupoProviderPort {
 
     private final RoleProviderPort roleProvider;
 
-    private final RoleMapper roleMapper;
+    private final KeycloakResourceClient resourceClient;
 
     @Override
     public Collection<Grupo> findAll(GrupoSearch requestEntity) {
@@ -54,9 +58,10 @@ public class GrupoKeycloakAdapter implements GrupoProviderPort {
             query.append("%s:%s ".formatted(TipoAcesso.APPLICATION_RELACIONADO_ID_KEY, requestEntity.getRelacionadoId()));
         }
 
+        var clientId = this.resourceClient.clientId();
         var grupos = this.groupsResource.query(query.toString().trim(), true, null, null, false)
                 .stream()
-                .map(grupoMapper::dto)
+                .map(group -> grupoMapper.dto(group, extractClientRoles(group, clientId)))
                 .toList();
 
         var search = requestEntity.getNome();
@@ -78,11 +83,9 @@ public class GrupoKeycloakAdapter implements GrupoProviderPort {
         try {
             var groupResource = this.groupsResource.group(id);
             var representation = groupResource.toRepresentation();
-            representation.setRealmRoles(
-                    groupResource.roles().realmLevel().listAll().stream().map(RoleRepresentation::getName).toList()
-            );
+            var roles = clientRoleNames(id);
             log.info("grupoKeycloak findById fim id={}", IdentificadorLog.mascarar(id));
-            return Optional.ofNullable(grupoMapper.dto(representation));
+            return Optional.ofNullable(grupoMapper.dto(representation, roles));
         } catch (HttpClientErrorException ex) {
             if (ex.getStatusCode().equals(HttpStatus.NOT_FOUND)) {
                 log.warn("grupoKeycloak findById id={} resultado=nao_encontrado", IdentificadorLog.mascarar(id));
@@ -101,7 +104,7 @@ public class GrupoKeycloakAdapter implements GrupoProviderPort {
             var result = this.usersResource.get(identityId).groups(0, 1, false)
                     .stream()
                     .findFirst()
-                    .map(grupoMapper::dto);
+                    .map(group -> grupoMapper.dto(group, clientRoleNames(group.getId())));
             if (result.isEmpty()) {
                 log.warn("grupoKeycloak findByIdentityId identityId={} resultado=nao_encontrado", IdentificadorLog.mascarar(identityId));
             } else {
@@ -165,24 +168,47 @@ public class GrupoKeycloakAdapter implements GrupoProviderPort {
     public void updateRoles(String id, TipoAcesso tipo, Collection<String> newRoles) {
         log.info("grupoKeycloak updateRoles inicio id={} tipo={}", IdentificadorLog.mascarar(id), tipo);
         log.debug("grupoKeycloak updateRoles inicio id={} tipo={} roles={}", id, tipo, newRoles);
-        var realmRoles = this.roleProvider.findAllByTipo(tipo)
+        var nomesDoTipo = this.roleProvider.findAllByTipo(tipo)
                 .stream()
-                .map(roleMapper::representation)
+                .map(Role::nome)
+                .collect(Collectors.toSet());
+
+        var clientRoles = this.resourceClient.roles().list(false)
+                .stream()
+                .filter(role -> nomesDoTipo.contains(role.getName()))
                 .toList();
 
-        var rolesToRemove = realmRoles.stream()
+        var rolesToRemove = clientRoles.stream()
                 .filter(actual -> newRoles.stream().noneMatch(roleName -> actual.getName().equals(roleName)))
                 .toList();
 
-        var rolesToSave = realmRoles.stream()
+        var rolesToSave = clientRoles.stream()
                 .filter(actual -> newRoles.stream().anyMatch(roleName -> actual.getName().equals(roleName)))
                 .toList();
 
-        var groupResource = this.groupsResource.group(id);
+        var roleMapping = this.groupsResource.group(id).roles().clientLevel(this.resourceClient.uuid());
 
-        groupResource.roles().realmLevel().remove(rolesToRemove);
-        groupResource.roles().realmLevel().add(rolesToSave);
+        if (!rolesToRemove.isEmpty()) {
+            roleMapping.remove(rolesToRemove);
+        }
+        if (!rolesToSave.isEmpty()) {
+            roleMapping.add(rolesToSave);
+        }
         log.info("grupoKeycloak updateRoles fim id={}", IdentificadorLog.mascarar(id));
+    }
+
+    protected Collection<String> clientRoleNames(String groupId) {
+        return this.groupsResource.group(groupId).roles().clientLevel(this.resourceClient.uuid()).listAll()
+                .stream()
+                .map(RoleRepresentation::getName)
+                .toList();
+    }
+
+    private Collection<String> extractClientRoles(GroupRepresentation group, String clientId) {
+        if (group.getClientRoles() == null) {
+            return List.of();
+        }
+        return group.getClientRoles().getOrDefault(clientId, List.of());
     }
 
     @Override

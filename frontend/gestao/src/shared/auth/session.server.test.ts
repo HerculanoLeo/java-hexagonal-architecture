@@ -10,6 +10,11 @@ const mocks = vi.hoisted(() => ({
 		deleteMany: vi.fn(),
 	},
 	refreshTokenGrant: vi.fn(),
+	backendFetch: vi.fn(),
+}));
+
+vi.mock('@/shared/api/backend-client.server', () => ({
+	backendFetch: mocks.backendFetch,
 }));
 
 vi.mock('@tanstack/react-start/server', () => ({
@@ -27,7 +32,7 @@ vi.mock('@/shared/db/prisma.server', () => ({
 vi.mock('@/shared/config/env.server', () => ({
 	getServerEnv: () => ({
 		SESSION_SECRET: 'test-secret',
-		OIDC_ROLES_CLAIMS: 'realm_access.roles',
+		OIDC_ROLES_CLAIMS: 'resource_access.starter.roles',
 	}),
 	getSessionCookieName: () => 'gestao_session',
 	isProduction: () => false,
@@ -53,6 +58,7 @@ function sessionRow(
 	id: string,
 	overrides: Partial<{
 		subject: string;
+		applicationType: string | null;
 		accessTokenExpiresAt: Date;
 		expiresAt: Date;
 	}> = {},
@@ -65,6 +71,7 @@ function sessionRow(
 		accessToken: `access-${id}`,
 		refreshToken: `refresh-${id}`,
 		idToken: null,
+		applicationType: 'ST',
 		accessTokenExpiresAt: new Date(Date.now() + HOUR),
 		expiresAt: new Date(Date.now() + 8 * HOUR),
 		lastSeenAt: new Date(Date.now()),
@@ -94,6 +101,8 @@ beforeEach(() => {
 	mocks.authSession.findMany.mockResolvedValue([]);
 	mocks.authSession.update.mockResolvedValue({});
 	mocks.authSession.deleteMany.mockResolvedValue({ count: 0 });
+	mocks.backendFetch.mockReset();
+	mocks.refreshTokenGrant.mockReset();
 });
 
 afterEach(() => {
@@ -222,5 +231,87 @@ describe('cache de sessão', () => {
 		mocks.cookie = 's0';
 		await getCurrentSession();
 		expect(mocks.authSession.findUnique).toHaveBeenCalledTimes(5_002);
+	});
+});
+
+describe('tipo de acesso da sessão', () => {
+	function jwt(payload: object) {
+		const encode = (value: object) =>
+			Buffer.from(JSON.stringify(value)).toString('base64url');
+		return `${encode({ alg: 'none' })}.${encode(payload)}.sig`;
+	}
+
+	function expiringRow(id: string) {
+		return sessionRow(id, {
+			applicationType: 'ST',
+			accessTokenExpiresAt: new Date(Date.now() + 1_000),
+		});
+	}
+
+	it('lê o tipo persistido na sessão sem consultar o backend', async () => {
+		mocks.authSession.findUnique.mockResolvedValueOnce(
+			sessionRow('s1', { applicationType: 'CL' }),
+		);
+
+		const session = await sessionFor('s1');
+
+		expect(session?.viewer.applicationType).toBe('CL');
+		expect(mocks.backendFetch).not.toHaveBeenCalled();
+	});
+
+	it('tipo ausente ou inválido na coluna vira null', async () => {
+		mocks.authSession.findUnique.mockResolvedValueOnce(
+			sessionRow('s1', { applicationType: 'XX' }),
+		);
+		expect((await sessionFor('s1'))?.viewer.applicationType).toBeNull();
+	});
+
+	it('no refresh consulta /auth/me e persiste o tipo', async () => {
+		mocks.authSession.findUnique.mockResolvedValueOnce(expiringRow('s1'));
+		const accessToken = jwt({
+			resource_access: {
+				starter: { roles: ['usuarios'] },
+				outro: { roles: ['grupos'] },
+			},
+			realm_access: { roles: ['grupos'] },
+		});
+		mocks.refreshTokenGrant.mockResolvedValueOnce({
+			access_token: accessToken,
+			expires_in: 300,
+		});
+		mocks.backendFetch.mockResolvedValueOnce({ tipo: 'CL' });
+
+		const session = await sessionFor('s1');
+
+		expect(mocks.backendFetch).toHaveBeenCalledWith(accessToken, '/auth/me');
+		expect(mocks.authSession.update).toHaveBeenCalledWith(
+			expect.objectContaining({
+				where: { id: 's1' },
+				data: expect.objectContaining({ applicationType: 'CL' }),
+			}),
+		);
+		expect(session?.viewer.applicationType).toBe('CL');
+		expect(session?.viewer.roles).toEqual(['usuarios']);
+	});
+
+	it('falha em /auth/me no refresh persiste null sem derrubar a sessão', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		mocks.authSession.findUnique.mockResolvedValueOnce(expiringRow('s1'));
+		mocks.refreshTokenGrant.mockResolvedValueOnce({
+			access_token: jwt({}),
+			expires_in: 300,
+		});
+		mocks.backendFetch.mockRejectedValueOnce(new Error('indisponível'));
+
+		const session = await sessionFor('s1');
+
+		expect(session?.viewer.applicationType).toBeNull();
+		expect(mocks.authSession.update).toHaveBeenCalledWith(
+			expect.objectContaining({
+				data: expect.objectContaining({ applicationType: null }),
+			}),
+		);
+		expect(warn).toHaveBeenCalled();
+		warn.mockRestore();
 	});
 });

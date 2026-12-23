@@ -2,7 +2,7 @@ package com.lodh8.starter.authorize.infra.oauth;
 
 import com.lodh8.starter.authorize.domain.OAuthUser;
 import com.lodh8.starter.authorize.infra.authentication.BearerTokenAuthenticationTokenDecorator;
-import com.lodh8.starter.shared.models.enums.TipoAcesso;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,7 +16,9 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -68,7 +70,8 @@ class OAuthUserRequestContextProviderAdapterTest {
 
         // Assert
         assertNotNull(result);
-        assertEquals(TipoAcesso.ANONYMOUS, result.type());
+        assertNull(result.userId());
+        assertFalse(result.interno());
     }
 
     @Test
@@ -81,6 +84,7 @@ class OAuthUserRequestContextProviderAdapterTest {
 
         // Assert
         assertNotNull(result);
-        assertEquals(TipoAcesso.ANONYMOUS, result.type());
+        assertNull(result.userId());
+        assertFalse(result.interno());
     }
 }

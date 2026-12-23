@@ -5,9 +5,8 @@ import com.lodh8.starter.identity.clientapi.domain.ClientApi;
 import com.lodh8.starter.identity.clientapi.domain.ClientApiRegister;
 import com.lodh8.starter.identity.clientapi.domain.ClientApiUpdate;
 import com.lodh8.starter.identity.clientapi.infra.mapper.ClientApiMapper;
+import com.lodh8.starter.identity.infra.keycloak.KeycloakResourceClient;
 import com.lodh8.starter.identity.roles.app.port.RoleProviderPort;
-import com.lodh8.starter.identity.roles.infra.mapper.RoleMapper;
-import com.lodh8.starter.shared.models.enums.TipoAcesso;
 import com.lodh8.starter.shared.utils.IdentificadorLog;
 import com.lodh8.starter.shared.utils.TakeLastPathSegment;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +34,7 @@ public class ClientApiProviderAdapter implements ClientApiProviderPort {
 
     private final RoleProviderPort roleProvider;
 
-    private final RoleMapper roleMapper;
+    private final KeycloakResourceClient resourceClient;
 
     @Override
     public Optional<ClientApi> findById(String id) {
@@ -46,16 +45,15 @@ public class ClientApiProviderAdapter implements ClientApiProviderPort {
             var representation = clientResource.toRepresentation();
 
             var serviceAccountUser = clientResource.getServiceAccountUser();
-            var userResource = this.usersResource.get(serviceAccountUser.getId());
-            var userKeycloak = userResource.toRepresentation();
-            var tipoAcesso = clientApiMapper.mapAttributesToTipo(userKeycloak.getAttributes());
 
             log.info("clientApiKeycloak findById fim id={}", IdentificadorLog.mascarar(id));
             return Optional.of(new ClientApi(
                     representation.getId(),
                     representation.getClientId(),
                     representation.getName(),
-                    tipoAcesso,
+                    serviceAccountUser != null ? serviceAccountUser.getId() : null,
+                    null,
+                    null,
                     representation.isEnabled()
             ));
         } catch (HttpClientErrorException ex) {
@@ -94,42 +92,19 @@ public class ClientApiProviderAdapter implements ClientApiProviderPort {
 
             var serviceAccountUser = resource.getServiceAccountUser();
             var userResource = this.usersResource.get(serviceAccountUser.getId());
-            var userRepresentation = userResource.toRepresentation();
-            userRepresentation.setAttributes(requestEntity.attributes());
-            userResource.update(userRepresentation);
 
             roleProvider.findAllByTipo(requestEntity.tipo())
                     .stream().filter(r -> Strings.CS.equals(r.nome(), requestEntity.nome()))
                     .findFirst()
-                    .ifPresent((role) -> userResource.roles().realmLevel()
-                            .add(Collections.singletonList(roleMapper.representation(role))));
+                    .ifPresent(role -> userResource.roles()
+                            .clientLevel(resourceClient.uuid())
+                            .add(Collections.singletonList(resourceClient.role(role.nome()))));
 
             var client = findById(id).orElseThrow();
             log.info("clientApiKeycloak register fim id={}", IdentificadorLog.mascarar(id));
             log.debug("clientApiKeycloak register fim id={}", id);
             return client;
         }
-    }
-
-    @Override
-    public void updateRelacionadoId(String id, String relacionadoId) {
-        log.info(
-                "clientApiKeycloak updateRelacionadoId inicio id={} relacionadoId={}",
-                IdentificadorLog.mascarar(id),
-                IdentificadorLog.mascarar(relacionadoId)
-        );
-        log.debug("clientApiKeycloak updateRelacionadoId inicio id={} relacionadoId={}", id, relacionadoId);
-        var resource = this.clientsResource.get(id);
-
-        var serviceAccountUser = resource.getServiceAccountUser();
-        var userResource = this.usersResource.get(serviceAccountUser.getId());
-        var userRepresentation = userResource.toRepresentation();
-        var attributes = userRepresentation.getAttributes();
-        attributes.put(TipoAcesso.APPLICATION_RELACIONADO_ID_KEY, Collections.singletonList(relacionadoId));
-
-        userRepresentation.setAttributes(attributes);
-        userResource.update(userRepresentation);
-        log.info("clientApiKeycloak updateRelacionadoId fim id={}", IdentificadorLog.mascarar(id));
     }
 
     @Override

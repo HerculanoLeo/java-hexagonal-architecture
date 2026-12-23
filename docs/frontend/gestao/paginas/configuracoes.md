@@ -1,6 +1,6 @@
 # Configurações (`/administracao/configuracoes`)
 
-Entity: `platform-settings` (Prisma, BFF). Permissão: `configuracao-sistemas` (rota **e** server fn de escrita).
+Entity: `platform-settings` (Prisma, BFF). Permissão: `configuracao` (rota **e** server fn de escrita).
 
 ## Modelo
 

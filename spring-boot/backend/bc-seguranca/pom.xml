@@ -34,11 +34,6 @@
             <artifactId>bc-identity</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.lodh8.starter</groupId>
-            <artifactId>bc-plataforma</artifactId>
-        </dependency>
-
-        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>

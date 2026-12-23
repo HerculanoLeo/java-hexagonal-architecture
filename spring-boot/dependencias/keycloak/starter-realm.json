@@ -67,65 +67,10 @@
   "adminEventsDetailsEnabled": true,
   "attributes": {
     "adminEventsExpiration": "7776000",
-    "customRegistrationUrl": "http://localhost:5137/register"
+    "customRegistrationUrl": "http://localhost:3000/register"
   },
   "roles": {
     "realm": [
-      {
-        "name": "notificacao-sistemas",
-        "description": "Notificações",
-        "composite": false,
-        "clientRole": false,
-        "attributes": {
-          "application.type": [
-            "CL"
-          ]
-        }
-      },
-      {
-        "name": "admin-sistemas",
-        "description": "Acesso Total (usuário principal — atribuído direto no usuário, não via grupo)",
-        "composite": false,
-        "clientRole": false,
-        "attributes": {
-          "application.type": [
-            "CL"
-          ]
-        }
-      },
-      {
-        "name": "usuarios-sistemas",
-        "description": "Gestão de Usuários",
-        "composite": false,
-        "clientRole": false,
-        "attributes": {
-          "application.type": [
-            "ST"
-          ]
-        }
-      },
-      {
-        "name": "grupos-sistemas",
-        "description": "Gestão de Grupos",
-        "composite": false,
-        "clientRole": false,
-        "attributes": {
-          "application.type": [
-            "ST"
-          ]
-        }
-      },
-      {
-        "name": "seguranca-historico-login-sistemas",
-        "description": "Histórico de logins",
-        "composite": false,
-        "clientRole": false,
-        "attributes": {
-          "application.type": [
-            "ST"
-          ]
-        }
-      },
       {
         "name": "offline_access",
         "description": "${role_offline-access}",
@@ -158,6 +103,85 @@
       }
     ],
     "client": {
+      "starter": [
+        {
+          "name": "admin",
+          "description": "Acesso Total (usuário principal — atribuído direto no usuário, não via grupo)",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "application.type": [
+              "CL"
+            ]
+          }
+        },
+        {
+          "name": "usuarios",
+          "description": "Gestão de Usuários",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "application.type": [
+              "ST"
+            ]
+          }
+        },
+        {
+          "name": "grupos",
+          "description": "Gestão de Grupos",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "application.type": [
+              "ST"
+            ]
+          }
+        },
+        {
+          "name": "seguranca-usuarios-ativos",
+          "description": "Usuários online",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "application.type": [
+              "ST"
+            ]
+          }
+        },
+        {
+          "name": "seguranca-historico-login",
+          "description": "Histórico de logins",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "application.type": [
+              "ST"
+            ]
+          }
+        },
+        {
+          "name": "configuracao",
+          "description": "Configurações da plataforma",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "application.type": [
+              "ST"
+            ]
+          }
+        },
+        {
+          "name": "notificacao",
+          "description": "Notificações",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "application.type": [
+              "CL"
+            ]
+          }
+        }
+      ],
       "account": [
         {
           "name": "manage-account",
@@ -374,11 +398,13 @@
           "ST"
         ]
       },
-      "realmRoles": [
-        "usuarios-sistemas",
-        "grupos-sistemas"
-      ],
-      "clientRoles": {},
+      "realmRoles": [],
+      "clientRoles": {
+        "starter": [
+          "usuarios",
+          "grupos"
+        ]
+      },
       "subGroups": []
     }
   ],
@@ -396,49 +422,6 @@
   "otpPolicyLookAheadWindow": 1,
   "otpPolicyPeriod": 30,
   "clientScopes": [
-    {
-      "name": "application",
-      "description": "application",
-      "protocol": "openid-connect",
-      "attributes": {
-        "include.in.token.scope": "true",
-        "display.on.consent.screen": "false"
-      },
-      "protocolMappers": [
-        {
-          "name": "application.type",
-          "protocol": "openid-connect",
-          "protocolMapper": "oidc-usermodel-attribute-mapper",
-          "consentRequired": false,
-          "config": {
-            "user.attribute": "application.type",
-            "claim.name": "application.type",
-            "jsonType.label": "String",
-            "id.token.claim": "true",
-            "access.token.claim": "true",
-            "userinfo.token.claim": "true",
-            "introspection.token.claim": "true",
-            "multivalued": "false"
-          }
-        },
-        {
-          "name": "application.relacionadoId",
-          "protocol": "openid-connect",
-          "protocolMapper": "oidc-usermodel-attribute-mapper",
-          "consentRequired": false,
-          "config": {
-            "user.attribute": "application.relacionadoId",
-            "claim.name": "application.relacionadoId",
-            "jsonType.label": "String",
-            "id.token.claim": "true",
-            "access.token.claim": "true",
-            "userinfo.token.claim": "true",
-            "introspection.token.claim": "true",
-            "multivalued": "false"
-          }
-        }
-      ]
-    },
     {
       "name": "groups",
       "description": "groups",
@@ -695,6 +678,16 @@
           }
         }
       ]
+    },
+    {
+      "name": "kc-admin-api",
+      "description": "OpenID Connect scope for Keycloak Admin REST API access",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false",
+        "consent.screen.text": ""
+      }
     }
   ],
   "defaultDefaultClientScopes": [
@@ -703,9 +696,7 @@
     "roles",
     "web-origins",
     "acr",
-    "basic",
-    "application",
-    "groups"
+    "basic"
   ],
   "defaultOptionalClientScopes": [
     "offline_access"
@@ -718,16 +709,16 @@
       "enabled": true,
       "publicClient": false,
       "protocol": "openid-connect",
-      "rootUrl": "http://localhost:5137",
-      "baseUrl": "http://localhost:5137",
+      "rootUrl": "http://localhost:3000",
+      "baseUrl": "http://localhost:3000",
       "redirectUris": [
-        "http://localhost:5137/*",
+        "http://localhost:3000/*",
         "http://127.0.0.1:5137/*",
         "https://oauth.pstmn.io/v1/callback",
         "https://oauth.pstmn.io/v1/browser-callback"
       ],
       "webOrigins": [
-        "http://localhost:5137",
+        "http://localhost:3000",
         "http://127.0.0.1:5137",
         "https://oauth.pstmn.io",
         "+"
@@ -740,7 +731,7 @@
         "backchannel.logout.session.required": "true"
       },
       "authenticationFlowBindingOverrides": {},
-      "fullScopeAllowed": true,
+      "fullScopeAllowed": false,
       "frontchannelLogout": true,
       "standardFlowEnabled": true,
       "implicitFlowEnabled": false,
@@ -748,15 +739,27 @@
       "serviceAccountsEnabled": false,
       "authorizationServicesEnabled": false,
       "consentRequired": false,
+      "protocolMappers": [
+        {
+          "name": "audience starter",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "starter",
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
       "defaultClientScopes": [
         "profile",
         "email",
         "roles",
         "web-origins",
         "acr",
-        "basic",
-        "application",
-        "groups"
+        "basic"
       ],
       "optionalClientScopes": [
         "offline_access"
@@ -764,6 +767,34 @@
       "clientAuthenticatorType": "client-secret",
       "secret": "change-me-webapp",
       "bearerOnly": false
+    },
+    {
+      "clientId": "starter",
+      "name": "STARTER",
+      "description": "Client de audiência do sistema: dono das roles de negócio (sem login)",
+      "enabled": true,
+      "publicClient": false,
+      "bearerOnly": true,
+      "protocol": "openid-connect",
+      "rootUrl": "",
+      "baseUrl": "",
+      "redirectUris": [],
+      "webOrigins": [],
+      "attributes": {
+        "oauth2.device.authorization.grant.enabled": "false",
+        "oidc.ciba.grant.enabled": "false"
+      },
+      "authenticationFlowBindingOverrides": {},
+      "fullScopeAllowed": false,
+      "frontchannelLogout": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "authorizationServicesEnabled": false,
+      "consentRequired": false,
+      "defaultClientScopes": [],
+      "optionalClientScopes": []
     },
     {
       "clientId": "starter-api-cadastros",
@@ -799,8 +830,6 @@
         "web-origins",
         "acr",
         "basic",
-        "application",
-        "groups",
         "kc-admin-api"
       ],
       "optionalClientScopes": [
@@ -932,11 +961,6 @@
       "enabled": true,
       "firstName": "Sistemas",
       "lastName": ".",
-      "attributes": {
-        "application.type": [
-          "ST"
-        ]
-      },
       "credentials": [
         {
           "type": "password",
@@ -945,9 +969,13 @@
         }
       ],
       "realmRoles": [
-        "admin-sistemas",
         "default-roles-starter"
       ],
+      "clientRoles": {
+        "starter": [
+          "admin"
+        ]
+      },
       "groups": [
         "/Administradores"
       ],
@@ -958,11 +986,6 @@
       "enabled": true,
       "emailVerified": false,
       "serviceAccountClientId": "starter-api-cadastros",
-      "attributes": {
-        "application.type": [
-          "CL"
-        ]
-      },
       "realmRoles": [
         "default-roles-starter"
       ],
@@ -984,8 +1007,30 @@
       }
     }
   ],
-  "scopeMappings": [],
-  "clientScopeMappings": {},
+  "scopeMappings": [
+    {
+      "client": "webapp",
+      "roles": [
+        "offline_access"
+      ]
+    }
+  ],
+  "clientScopeMappings": {
+    "starter": [
+      {
+        "client": "webapp",
+        "roles": [
+          "admin",
+          "usuarios",
+          "grupos",
+          "seguranca-usuarios-ativos",
+          "seguranca-historico-login",
+          "configuracao",
+          "notificacao"
+        ]
+      }
+    ]
+  },
   "keycloakVersion": "26.0.0",
   "components": {
     "org.keycloak.userprofile.UserProfileProvider": [
@@ -994,20 +1039,10 @@
         "subComponents": {},
         "config": {
           "kc.user.profile.config": [
-            "{\"unmanagedAttributePolicy\":\"ADMIN_EDIT\",\"attributes\":[{\"name\":\"username\",\"displayName\":\"${username}\",\"validations\":{\"length\":{\"min\":3,\"max\":255},\"username-prohibited-characters\":{},\"up-username-not-idn-homograph\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"email\",\"displayName\":\"${email}\",\"validations\":{\"email\":{},\"length\":{\"max\":255}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"firstName\",\"displayName\":\"${firstName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"lastName\",\"displayName\":\"${lastName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"annotations\":{},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"application.type\",\"displayName\":\"${profile.attributes.application.type}\",\"validations\":{},\"annotations\":{},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\"]},\"multivalued\":false},{\"name\":\"application.relacionadoId\",\"displayName\":\"${profile.attributes.application.relacionadoId}\",\"validations\":{},\"annotations\":{},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\"]},\"multivalued\":false}],\"groups\":[]}"
+            "{\"unmanagedAttributePolicy\":\"ADMIN_EDIT\",\"attributes\":[{\"name\":\"username\",\"displayName\":\"${username}\",\"validations\":{\"length\":{\"min\":3,\"max\":255},\"username-prohibited-characters\":{},\"up-username-not-idn-homograph\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"email\",\"displayName\":\"${email}\",\"validations\":{\"email\":{},\"length\":{\"max\":255}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"firstName\",\"displayName\":\"${firstName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"lastName\",\"displayName\":\"${lastName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"annotations\":{},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false}],\"groups\":[]}"
           ]
         }
       }
     ]
-  },
-  "localizationTexts": {
-    "en": {
-      "profile.attributes.application.type": "Access Type",
-      "profile.attributes.application.relacionadoId": "Related ID"
-    },
-    "pt-BR": {
-      "profile.attributes.application.type": "Tipo de Acesso",
-      "profile.attributes.application.relacionadoId": "ID Relacionado"
-    }
   }
 }

@@ -1,11 +1,14 @@
 package com.lodh8.starter.authorize.domain;
 
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.lodh8.starter.shared.models.enums.TipoAcesso;
-
 import java.util.Collection;
 
+/**
+ * Identidade vinda do token: só {@code sub}, client e permissões (client roles do resource client).
+ * Tipo de acesso e tenant são resolvidos pelo backend ({@link VinculoAcesso}).
+ *
+ * @param interno {@code true} para a identidade da própria API fora de request (jobs), sem token.
+ */
 public record OAuthUser(
         String userId,
         String tokenType,
@@ -13,19 +16,15 @@ public record OAuthUser(
         String realm,
         String clientId,
         Collection<String> roles,
-        OAuthUserDetails details
+        boolean interno
 ) {
 
-    public OAuthUser(String clientId, String realm, TipoAcesso tipoAcesso) {
-        this(null, null, null, realm, clientId, null, new OAuthUserDetails(tipoAcesso, null));
+    public static OAuthUser anonimo() {
+        return new OAuthUser(null, null, null, null, null, null, false);
     }
 
-    @JsonIgnore
-    public TipoAcesso type() {
-        if (null != details) {
-            return details.type();
-        }
-        return TipoAcesso.ANONYMOUS;
+    public static OAuthUser sistemaInterno(String clientId, String realm) {
+        return new OAuthUser(null, null, null, realm, clientId, null, true);
     }
 
 }

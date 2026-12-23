@@ -83,6 +83,7 @@ Visão BFF: [bff/README.md](bff/README.md)
 | Multi-tenant          | [multi-tenant.md](roadmap/multi-tenant.md)                 |
 | Observabilidade admin | [observabilidade.md](roadmap/observabilidade.md)           |
 | Notificação admin UI  | [notificacao-admin-ui.md](roadmap/notificacao-admin-ui.md) |
+| Integração client API | [integracao-client-api.md](roadmap/integracao-client-api.md) |
 
 ## Endpoints REST (backend)
 

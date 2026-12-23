@@ -108,8 +108,5 @@ openbao:
 api:
   oauth:
     keycloak:
-      role-map-keys:
-        - "resource_access"
-        - "realm_access"
-        - "groups"
+      resource-client-id: ${KEYCLOAK_RESOURCE_CLIENT_ID:starter}
       gran-type: client_credentials

@@ -7,13 +7,14 @@ import com.lodh8.starter.identity.clientapi.domain.ClientApiUpdate;
 import java.util.Optional;
 
 public interface ClientApiProviderPort {
+    /**
+     * Client no Keycloak, sem {@code tipo}/{@code relacionadoId} (vêm da tabela local).
+     */
     Optional<ClientApi> findById(String id);
 
     boolean existsByClientId(String clientId);
 
     ClientApi register(ClientApiRegister requestEntity);
-
-    void updateRelacionadoId(String id, String relacionadoId);
 
     void update(String id, ClientApiUpdate requestEntity);
 

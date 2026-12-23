@@ -50,7 +50,7 @@ Regra de import (ESLint `boundaries`, erro):
 - Cada slice expõe `index.ts` (public API). Imports externos ao slice só via `index.ts` (exceção: `@/<camada>/<slice>/server`).
 - Dentro do slice, imports relativos.
 - Código server-only fica em arquivos `*.server.ts` e só é usado dentro de handlers de `createServerFn`/server routes (o compilador do Start remove esses imports do bundle cliente; o build é verificado). Nada de `await import()` defensivo.
-- `shared` não conhece entidades de negócio. Exceção deliberada: `shared/auth/roles.ts` (`SISTEMAS`), porque middlewares e guards de `shared/auth` dependem das roles.
+- `shared` não conhece entidades de negócio. Exceção deliberada: `shared/auth/roles.ts` (`ROLES`), porque middlewares e guards de `shared/auth` dependem das roles.
 - Componentes genéricos de listagem (`DataTable`, `FilterBar`, `ConfirmDialog`) ficam em `shared/ui`.
 
 ## Padrões TanStack

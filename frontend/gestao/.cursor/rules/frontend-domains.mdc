@@ -37,7 +37,9 @@ entities/<nome>/
 
 ## Regras transversais
 
-- `admin-sistemas` passa em qualquer `hasRole`, mas não é atribuível via grupo (`filterAssignableRoles`).
+- Roles = client roles do `starter` (`ROLES` em `shared/auth/roles.ts`, lidas de `OIDC_ROLES_CLAIMS`).
+- `viewer.applicationType` vem do backend (`GET /auth/me` → `AuthSession.applicationType`), nunca de claim do token.
+- `admin` passa em qualquer `hasRole`, mas não é atribuível via grupo (`filterAssignableRoles`).
 - Usuário principal (`main`) pode ficar sem grupo (`USUARIO_SEM_GRUPO_VALUE`); na edição envia `grupoId: ""`.
 - Ações sobre o próprio usuário (inativar, redefinir senha) ficam ocultas (`viewer.id === usuario.id`).
 - Revogar sessão apaga `AuthSession`; revogar todas também chama `DELETE /seguranca/sessoes/{subject}`.

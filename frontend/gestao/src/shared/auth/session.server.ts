@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-start/server';
 import { LRUCache } from 'lru-cache';
 
+import { backendFetch } from '@/shared/api/backend-client.server';
 import { getPrisma } from '@/shared/db/prisma.server';
 import {
 	getServerEnv,
@@ -14,13 +15,7 @@ import {
 	isProduction,
 } from '@/shared/config/env.server';
 
-import {
-	APPLICATION_TYPE_CLAIM,
-	decodeJwtPayload,
-	extractRoles,
-	extractString,
-	parseClaimPaths,
-} from './claims';
+import { decodeJwtPayload, extractRoles, parseClaimPaths } from './claims';
 import {
 	decrypt,
 	deriveKey,
@@ -30,6 +25,7 @@ import {
 } from './crypto.server';
 import { client, getOidcConfig } from './oidc.server';
 import { parseTipoAcesso } from './tipo-acesso';
+import type { TipoAcesso } from './tipo-acesso';
 import type { Viewer } from './viewer';
 
 const CACHE_TTL_MS = 5_000;
@@ -97,10 +93,33 @@ interface TokenSet {
 	refresh_expires_in?: unknown;
 }
 
+/**
+ * Tipo de acesso decidido pelo backend (`GET /auth/me` → `tipo`); o token não carrega tipo/tenant.
+ * Nunca lança: falha vira `null` (sem tipo, `hasRole` com `applicationTypes` nega).
+ */
+async function fetchApplicationType(
+	accessToken: string,
+): Promise<TipoAcesso | null> {
+	try {
+		const me = await backendFetch<{ tipo?: string | null } | undefined>(
+			accessToken,
+			'/auth/me',
+		);
+		return parseTipoAcesso(me?.tipo) ?? null;
+	} catch (error) {
+		console.warn(
+			'[auth] falha ao obter tipo de acesso em /auth/me:',
+			error instanceof Error ? error.message : error,
+		);
+		return null;
+	}
+}
+
 function buildViewer(
 	sessionId: string,
 	tokens: { accessToken: string; idToken?: string | null },
 	fallback: { subject: string; name: string; email: string | null },
+	applicationType: string | null,
 ): Viewer {
 	const env = getServerEnv();
 	const accessClaims = decodeJwtPayload(tokens.accessToken);
@@ -113,11 +132,7 @@ function buildViewer(
 		name: fallback.name,
 		email: fallback.email,
 		roles: roles.length ? roles : extractRoles(idClaims, paths),
-		applicationType:
-			parseTipoAcesso(
-				extractString(accessClaims, APPLICATION_TYPE_CLAIM) ??
-					extractString(idClaims, APPLICATION_TYPE_CLAIM),
-			) ?? null,
+		applicationType: parseTipoAcesso(applicationType) ?? null,
 	};
 }
 
@@ -148,6 +163,7 @@ export async function createSession(
 		email ||
 		subject;
 	const key = tokenKey();
+	const applicationType = await fetchApplicationType(tokens.access_token);
 
 	await getPrisma().authSession.create({
 		data: {
@@ -162,6 +178,7 @@ export async function createSession(
 				? encrypt(tokens.refresh_token, key)
 				: null,
 			idToken: tokens.id_token ? encrypt(tokens.id_token, key) : null,
+			applicationType,
 			accessTokenExpiresAt: new Date(now + (tokens.expires_in ?? 300) * 1000),
 			refreshTokenExpiresAt: refreshTtl
 				? new Date(now + refreshTtl * 1000)
@@ -180,6 +197,7 @@ export async function createSession(
 		id,
 		{ accessToken: tokens.access_token, idToken: tokens.id_token },
 		{ subject, name, email },
+		applicationType,
 	);
 }
 
@@ -206,6 +224,7 @@ async function refreshSession(
 				? tokens.refresh_expires_in
 				: undefined;
 		const accessTokenExpiresAt = now + (tokens.expires_in ?? 300) * 1000;
+		const applicationType = await fetchApplicationType(tokens.access_token);
 		await getPrisma().authSession.update({
 			where: { id },
 			data: {
@@ -214,6 +233,7 @@ async function refreshSession(
 					? encrypt(tokens.refresh_token, key)
 					: encryptedRefreshToken,
 				idToken: tokens.id_token ? encrypt(tokens.id_token, key) : undefined,
+				applicationType,
 				accessTokenExpiresAt: new Date(accessTokenExpiresAt),
 				...(refreshTtl
 					? { refreshTokenExpiresAt: new Date(now + refreshTtl * 1000) }
@@ -230,6 +250,7 @@ async function refreshSession(
 					idToken: tokens.id_token ?? base.idToken,
 				},
 				base,
+				applicationType,
 			),
 		};
 		cacheSession(id, { session, accessTokenExpiresAt, lastSeenAt: now });
@@ -274,7 +295,12 @@ async function loadSession(id: string): Promise<ResolvedSession | null> {
 
 	const session: ResolvedSession = {
 		accessToken,
-		viewer: buildViewer(id, { accessToken, idToken }, base),
+		viewer: buildViewer(
+			id,
+			{ accessToken, idToken },
+			base,
+			row.applicationType ?? null,
+		),
 	};
 	let lastSeenAt = row.lastSeenAt.getTime();
 	if (now - lastSeenAt > LAST_SEEN_THROTTLE_MS) {

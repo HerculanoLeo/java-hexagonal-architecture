@@ -16,7 +16,7 @@ e layout do menu (sidebar/hybrid).
   flash no SSR). Banco indisponível → defaults (login continua acessível).
 - Leitura não cria registro; sem linha → defaults em memória. Escrita faz upsert.
 - `buttonColors` e `themeColors` são colunas JSON validadas pelo mesmo `platformSettingsSchema` do formulário.
-- Atualização exige `SISTEMAS.CONFIGURACAO` (rota e server fn).
+- Atualização exige `ROLES.CONFIGURACAO` (rota e server fn).
 - Logo: estática ou URL externa http(s).
 
 ## Onde encontrar

@@ -1,264 +1,210 @@
 package com.lodh8.starter.cadastros.infra.authorize;
 
+import com.lodh8.starter.authorize.app.TipoAcessoResolverService;
 import com.lodh8.starter.authorize.domain.OAuthUser;
-import com.lodh8.starter.authorize.domain.OAuthUserDetails;
 import com.lodh8.starter.authorize.domain.UsuarioAutenticado;
+import com.lodh8.starter.authorize.domain.VinculoAcesso;
 import com.lodh8.starter.identity.grupos.app.GrupoService;
 import com.lodh8.starter.plataforma.usuarios.app.UsuarioSistemaService;
-import com.lodh8.starter.plataforma.usuarios.domain.UsuarioSistema;
 import com.lodh8.starter.shared.models.enums.Status;
 import com.lodh8.starter.shared.models.enums.TipoAcesso;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 
-import java.time.OffsetDateTime;
-import java.util.NoSuchElementException;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-@ExtendWith(MockitoExtension.class)
 class UsuarioAutenticadoProviderAdapterTest {
 
+    private static final String SUB = "user-identity-id";
+
     private UsuarioSistemaService usuarioSistemaService;
-    private GrupoService grupoService;
     private CacheManager cacheManager;
     private Cache cache;
+    private TipoAcessoResolverService usuarioResolver;
+    private TipoAcessoResolverService clienteResolver;
     private UsuarioAutenticadoProviderAdapter adapter;
 
     @BeforeEach
     void setUp() {
         usuarioSistemaService = mock(UsuarioSistemaService.class);
-        grupoService = mock(GrupoService.class);
         cacheManager = mock(CacheManager.class);
         cache = mock(Cache.class);
-        adapter = new UsuarioAutenticadoProviderAdapter(usuarioSistemaService, grupoService, cacheManager);
-    }
-
-    @Test
-    void usuarioAutenticado_whenCacheIsNull_shouldBypassCache() {
-        // Arrange
-        when(cacheManager.getCache(anyString())).thenReturn(null);
-
-        String identityId = "user-identity-id";
-        OAuthUser oAuthUser = mock(OAuthUser.class);
-        when(oAuthUser.type()).thenReturn(TipoAcesso.USUARIO_SISTEMA);
-        when(oAuthUser.userId()).thenReturn(identityId);
-
-        UUID usuarioId = UUID.randomUUID();
-        UsuarioSistema usuarioSistema = new UsuarioSistema(
-                usuarioId,
-                identityId,
-                false,
-                "test@example.com",
-                "Test User",
-                Status.ATIVO,
-                1,
-                OffsetDateTime.now(),
-                OffsetDateTime.now()
+        usuarioResolver = mock(TipoAcessoResolverService.class);
+        clienteResolver = mock(TipoAcessoResolverService.class);
+        when(usuarioResolver.resolver(any())).thenReturn(Optional.empty());
+        when(clienteResolver.resolver(any())).thenReturn(Optional.empty());
+        adapter = new UsuarioAutenticadoProviderAdapter(
+                usuarioSistemaService,
+                mock(GrupoService.class),
+                cacheManager,
+                List.of(usuarioResolver, clienteResolver)
         );
-        when(usuarioSistemaService.findByIdentityId(identityId)).thenReturn(Optional.of(usuarioSistema));
+    }
 
-        // Act
-        UsuarioAutenticado result = adapter.usuarioAutenticado(oAuthUser);
+    private static OAuthUser user(String sub) {
+        return new OAuthUser(sub, "Bearer", "token", "starter", "webapp", List.of("usuarios"), false);
+    }
 
-        // Assert
-        assertNotNull(result);
-        assertEquals(usuarioId, result.id());
-        verify(cache, never()).get(any(), eq(UsuarioAutenticado.class));
-        verify(cache, never()).put(any(), any());
+    private static VinculoAcesso vinculoUsuario(UUID id) {
+        return new VinculoAcesso(TipoAcesso.USUARIO_SISTEMA, null, id, "Test User", "test@example.com", Status.ATIVO, 1);
     }
 
     @Test
-    void usuarioAutenticado_whenCacheKeyIsBlank_shouldBypassCache() {
-        // Arrange
-        when(cacheManager.getCache(anyString())).thenReturn(cache);
+    void getUsuarioAutenticado_umVinculo_montaUsuarioComDadosDoResolver() {
+        var id = UUID.randomUUID();
+        var oauthUser = user(SUB);
+        when(usuarioResolver.resolver(oauthUser)).thenReturn(Optional.of(vinculoUsuario(id)));
 
-        OAuthUser oAuthUser = mock(OAuthUser.class);
-        when(oAuthUser.type()).thenReturn(TipoAcesso.USUARIO_SISTEMA);
-        when(oAuthUser.userId()).thenReturn(""); // Blank cache key
+        var result = adapter.getUsuarioAutenticado(oauthUser);
 
-        String identityId = "user-identity-id";
-        when(oAuthUser.userId()).thenReturn(identityId); // for getAuthenticatedUser call
-
-        UUID usuarioId = UUID.randomUUID();
-        UsuarioSistema usuarioSistema = new UsuarioSistema(
-                usuarioId,
-                identityId,
-                false,
-                "test@example.com",
-                "Test User",
-                Status.ATIVO,
-                1,
-                OffsetDateTime.now(),
-                OffsetDateTime.now()
-        );
-        when(usuarioSistemaService.findByIdentityId(identityId)).thenReturn(Optional.of(usuarioSistema));
-
-        UsuarioAutenticadoProviderAdapter spyAdapter = spy(adapter);
-        doReturn("").when(spyAdapter).getCacheKey(oAuthUser);
-
-
-        // Act
-        UsuarioAutenticado result = spyAdapter.usuarioAutenticado(oAuthUser);
-
-        // Assert
-        assertNotNull(result);
-        assertEquals(usuarioId, result.id());
-        verify(cache, never()).get(any(), eq(UsuarioAutenticado.class));
-        verify(cache, never()).put(any(), any());
-    }
-
-    @Test
-    void usuarioAutenticado_whenInCache_shouldReturnCachedUser() {
-        when(cacheManager.getCache(anyString())).thenReturn(cache);
-        OAuthUser oAuthUser = mock(OAuthUser.class);
-        when(oAuthUser.userId()).thenReturn("cached-user");
-        UsuarioAutenticado cachedUser = new UsuarioAutenticado(TipoAcesso.USUARIO_SISTEMA);
-        when(cache.get("cached-user", UsuarioAutenticado.class)).thenReturn(cachedUser);
-
-        UsuarioAutenticado result = adapter.usuarioAutenticado(oAuthUser);
-
-        assertEquals(cachedUser, result);
-        verify(usuarioSistemaService, never()).findByIdentityId(any());
-    }
-
-    @Test
-    void usuarioAutenticado_whenNotInCache_shouldFetchAndCacheUser() {
-        when(cacheManager.getCache(anyString())).thenReturn(cache);
-        String identityId = "user-identity-id";
-        OAuthUser oAuthUser = mock(OAuthUser.class);
-        when(oAuthUser.type()).thenReturn(TipoAcesso.USUARIO_SISTEMA);
-        when(oAuthUser.userId()).thenReturn(identityId);
-
-        UUID usuarioId = UUID.randomUUID();
-        UsuarioSistema usuarioSistema = new UsuarioSistema(
-                usuarioId,
-                identityId,
-                false,
-                "test@example.com",
-                "Test User",
-                Status.ATIVO,
-                1,
-                OffsetDateTime.now(),
-                OffsetDateTime.now()
-        );
-        when(usuarioSistemaService.findByIdentityId(identityId)).thenReturn(Optional.of(usuarioSistema));
-        when(cache.get(identityId, UsuarioAutenticado.class)).thenReturn(null);
-
-        UsuarioAutenticado result = adapter.usuarioAutenticado(oAuthUser);
-
-        assertNotNull(result);
-        assertEquals(usuarioId, result.id());
-        verify(cache).put(identityId, result);
-    }
-
-    @Test
-    void getAuthenticatedUser_whenTipoIsUsuarioSistema_andUserExists_shouldReturnUsuarioAutenticado() {
-        String identityId = "user-identity-id";
-        OAuthUser oAuthUser = mock(OAuthUser.class);
-        when(oAuthUser.type()).thenReturn(TipoAcesso.USUARIO_SISTEMA);
-        when(oAuthUser.userId()).thenReturn(identityId);
-
-        UUID usuarioId = UUID.randomUUID();
-        UsuarioSistema usuarioSistema = new UsuarioSistema(
-                usuarioId,
-                identityId,
-                false,
-                "test@example.com",
-                "Test User",
-                Status.ATIVO,
-                1,
-                OffsetDateTime.now(),
-                OffsetDateTime.now()
-        );
-        when(usuarioSistemaService.findByIdentityId(identityId)).thenReturn(Optional.of(usuarioSistema));
-
-        UsuarioAutenticado result = adapter.getUsuarioAutenticado(oAuthUser);
-
-        assertNotNull(result);
-        assertEquals(usuarioId, result.id());
-        assertEquals(identityId, result.identityId());
+        assertEquals(id, result.id());
+        assertEquals(SUB, result.identityId());
         assertEquals("Test User", result.nome());
         assertEquals("test@example.com", result.email());
+        assertEquals(TipoAcesso.USUARIO_SISTEMA, result.tipo());
+        assertEquals(Status.ATIVO, result.status());
+        assertEquals(1, result.versao());
     }
 
     @Test
-    void getUsuarioAutenticadoDoesNotExist_shouldThrowException() {
-        String identityId = "non-existent-user";
-        OAuthUser oAuthUser = mock(OAuthUser.class);
-        when(oAuthUser.type()).thenReturn(TipoAcesso.USUARIO_SISTEMA);
-        when(oAuthUser.userId()).thenReturn(identityId);
+    void getUsuarioAutenticado_vinculoCliente_carregaTenantDoBackend() {
+        var id = UUID.randomUUID();
+        var oauthUser = user("sa-user-id");
+        when(clienteResolver.resolver(oauthUser))
+                .thenReturn(Optional.of(new VinculoAcesso(TipoAcesso.CLIENTE_SISTEMA, "tenant-1", id)));
 
-        when(usuarioSistemaService.findByIdentityId(identityId)).thenReturn(Optional.empty());
+        var result = adapter.getUsuarioAutenticado(oauthUser);
 
-        assertThrows(NoSuchElementException.class, () -> adapter.getUsuarioAutenticado(oAuthUser));
+        assertEquals(TipoAcesso.CLIENTE_SISTEMA, result.tipo());
+        assertEquals("tenant-1", result.relacionadoId());
+        assertEquals("sa-user-id", result.identityId());
+        assertEquals(id, result.id());
     }
 
     @Test
-    void getUsuarioAutenticado_whenTipoIsClienteSistema_shouldReturnUsuarioAutenticado() {
-        String userId = "client-user-id";
-        String relacionadoId = UUID.randomUUID().toString();
-        OAuthUser oAuthUser = mock(OAuthUser.class);
-        OAuthUserDetails details = mock(OAuthUserDetails.class);
-
-        when(oAuthUser.type()).thenReturn(TipoAcesso.CLIENTE_SISTEMA);
-        when(oAuthUser.userId()).thenReturn(userId);
-        when(oAuthUser.details()).thenReturn(details);
-        when(details.relacionadoId()).thenReturn(relacionadoId);
-
-        UsuarioAutenticado result = adapter.getUsuarioAutenticado(oAuthUser);
-
-        assertNotNull(result);
-        assertEquals(userId, result.identityId());
-        assertEquals(relacionadoId, result.relacionadoId());
-    }
-
-    @Test
-    void getUsuarioAutenticado() {
-        OAuthUser oAuthUser = mock(OAuthUser.class);
-        when(oAuthUser.type()).thenReturn(TipoAcesso.ANONYMOUS);
-
-        UsuarioAutenticado result = adapter.getUsuarioAutenticado(oAuthUser);
+    void getUsuarioAutenticado_semRegistroEmNenhumaTabela_retornaAnonymous() {
+        var result = adapter.getUsuarioAutenticado(user(SUB));
 
         assertEquals(TipoAcesso.ANONYMOUS, result.tipo());
+        assertNull(result.relacionadoId());
+    }
+
+    @Test
+    void getUsuarioAutenticado_maisDeUmVinculo_lancaErroExplicito() {
+        var oauthUser = user(SUB);
+        when(usuarioResolver.resolver(oauthUser)).thenReturn(Optional.of(vinculoUsuario(UUID.randomUUID())));
+        when(clienteResolver.resolver(oauthUser))
+                .thenReturn(Optional.of(new VinculoAcesso(TipoAcesso.CLIENTE_SISTEMA, null, UUID.randomUUID())));
+
+        var ex = assertThrows(IllegalStateException.class, () -> adapter.getUsuarioAutenticado(oauthUser));
+        assertTrue(ex.getMessage().contains("USUARIO_SISTEMA"));
+        assertTrue(ex.getMessage().contains("CLIENTE_SISTEMA"));
+    }
+
+    @Test
+    void getUsuarioAutenticado_userNulo_retornaAnonymous() {
+        assertEquals(TipoAcesso.ANONYMOUS, adapter.getUsuarioAutenticado(null).tipo());
+    }
+
+    @Test
+    void getUsuarioAutenticado_subVazio_retornaAnonymousSemConsultarResolvers() {
+        var result = adapter.getUsuarioAutenticado(user(" "));
+
+        assertEquals(TipoAcesso.ANONYMOUS, result.tipo());
+        verify(usuarioResolver, never()).resolver(any());
+        verify(clienteResolver, never()).resolver(any());
+    }
+
+    @Test
+    void getUsuarioAutenticado_sistemaInterno_retornaClienteSistemaSemConsultarResolvers() {
+        var result = adapter.getUsuarioAutenticado(OAuthUser.sistemaInterno("starter-api-cadastros", "starter"));
+
+        assertEquals(TipoAcesso.CLIENTE_SISTEMA, result.tipo());
+        assertEquals("starter-api-cadastros", result.identityId());
+        verify(usuarioResolver, never()).resolver(any());
+    }
+
+    @Test
+    void usuarioAutenticado_emCache_naoConsultaResolvers() {
+        when(cacheManager.getCache(UsuarioAutenticadoProviderAdapter.USER_CACHE_KEY)).thenReturn(cache);
+        var cached = new UsuarioAutenticado(TipoAcesso.USUARIO_SISTEMA);
+        when(cache.get(SUB, UsuarioAutenticado.class)).thenReturn(cached);
+
+        assertSame(cached, adapter.usuarioAutenticado(user(SUB)));
+        verify(usuarioResolver, never()).resolver(any());
+    }
+
+    @Test
+    void usuarioAutenticado_foraDoCache_resolveECacheia() {
+        when(cacheManager.getCache(UsuarioAutenticadoProviderAdapter.USER_CACHE_KEY)).thenReturn(cache);
+        var oauthUser = user(SUB);
+        when(usuarioResolver.resolver(oauthUser)).thenReturn(Optional.of(vinculoUsuario(UUID.randomUUID())));
+
+        var result = adapter.usuarioAutenticado(oauthUser);
+
+        verify(cache).put(SUB, result);
+    }
+
+    @Test
+    void usuarioAutenticado_anonymous_naoECacheado() {
+        when(cacheManager.getCache(UsuarioAutenticadoProviderAdapter.USER_CACHE_KEY)).thenReturn(cache);
+
+        var result = adapter.usuarioAutenticado(user(SUB));
+
+        assertEquals(TipoAcesso.ANONYMOUS, result.tipo());
+        verify(cache, never()).put(any(), any());
+    }
+
+    @Test
+    void usuarioAutenticado_semCache_resolveDireto() {
+        when(cacheManager.getCache(anyString())).thenReturn(null);
+        var oauthUser = user(SUB);
+        when(usuarioResolver.resolver(oauthUser)).thenReturn(Optional.of(vinculoUsuario(UUID.randomUUID())));
+
+        assertEquals(TipoAcesso.USUARIO_SISTEMA, adapter.usuarioAutenticado(oauthUser).tipo());
     }
 
     @Test
     void getCacheKey_withUserId_shouldReturnUserId() {
-        OAuthUser oAuthUser = mock(OAuthUser.class);
-        when(oAuthUser.userId()).thenReturn("user-id");
-
-        String key = adapter.getCacheKey(oAuthUser);
-
-        assertEquals("user-id", key);
+        assertEquals(SUB, adapter.getCacheKey(user(SUB)));
     }
 
     @Test
     void getCacheKey_withoutUserId_shouldReturnClientId() {
-        OAuthUser oAuthUser = mock(OAuthUser.class);
-        when(oAuthUser.userId()).thenReturn(null);
-        when(oAuthUser.clientId()).thenReturn("client-id");
+        assertEquals("client-id", adapter.getCacheKey(OAuthUser.sistemaInterno("client-id", "starter")));
+    }
 
-        String key = adapter.getCacheKey(oAuthUser);
+    @Test
+    void evict_removeDoCache() {
+        when(cacheManager.getCache(UsuarioAutenticadoProviderAdapter.USER_CACHE_KEY)).thenReturn(cache);
 
-        assertEquals("client-id", key);
+        adapter.evict(SUB);
+
+        verify(cache).evict(SUB);
+    }
+
+    @Test
+    void evict_chaveVazia_naoFazNada() {
+        when(cacheManager.getCache(UsuarioAutenticadoProviderAdapter.USER_CACHE_KEY)).thenReturn(cache);
+
+        adapter.evict(" ");
+
+        verify(cache, never()).evict(any());
     }
 
     @Test
     void atualizarNome_shouldUpdateRepositoryAndEvictCache() {
         UUID usuarioId = UUID.randomUUID();
-        OAuthUser oAuthUser = mock(OAuthUser.class);
-        when(oAuthUser.userId()).thenReturn("user-id");
-        when(cacheManager.getCache("authenticated-user-cache")).thenReturn(cache);
+        when(cacheManager.getCache(UsuarioAutenticadoProviderAdapter.USER_CACHE_KEY)).thenReturn(cache);
 
-        adapter.atualizarNome(usuarioId, "New Name", oAuthUser);
+        adapter.atualizarNome(usuarioId, "New Name", user("user-id"));
 
         verify(usuarioSistemaService).updateNome(usuarioId, "New Name");
         verify(cache).evict("user-id");

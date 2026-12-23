@@ -15,4 +15,9 @@ public interface UsuarioAutenticadoProviderService {
      * Persiste nome local e invalida cache do usuário autenticado.
      */
     void atualizarNome(UUID usuarioId, String nome, OAuthUser oauthUser);
+
+    /**
+     * Invalida o cache do usuário autenticado (chave = {@code sub} ou clientId) quando o vínculo muda.
+     */
+    void evict(String identityId);
 }

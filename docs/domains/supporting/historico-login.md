@@ -47,7 +47,7 @@ frontend/gestao/src/routes/api/auth/callback.ts  # chama registerLoginHistory
 | Hook login | `routes/api/auth/callback.ts` → `registerLoginHistory`                                 |
 | Page       | `pages/seguranca/ui/HistoricoLoginsPage.tsx`                                           |
 | Rota       | `/administracao/seguranca/historico-logins`                                            |
-| Role       | `seguranca-historico-login-sistemas` (`SISTEMAS.SEGURANCA_HISTORICO_LOGINS`)           |
+| Role       | `seguranca-historico-login` (`ROLES.SEGURANCA_HISTORICO_LOGINS`)           |
 
 ## Contratos
 
@@ -56,21 +56,24 @@ frontend/gestao/src/routes/api/auth/callback.ts  # chama registerLoginHistory
 | Método | Auth                                                     | Uso                |
 |--------|----------------------------------------------------------|--------------------|
 | `POST` | JWT autenticado                                          | BFF registra login |
-| `GET`  | `admin-sistemas` ou `seguranca-historico-login-sistemas` | Listagem admin     |
+| `GET`  | `admin` ou `seguranca-historico-login` | Listagem admin     |
 
 Filtros GET: `dataEventoDe`, `dataEventoAte`, `email`, `tipo`, `relacionadoId`, `usuarioId`.
 
-### Claims (snapshot no login)
+### Snapshot no login (resolvido no backend)
 
-| Claim                       | Coluna           | Exemplo                      |
-|-----------------------------|------------------|------------------------------|
-| `application.type`          | `tipo`           | `ST`, `CL`                   |
-| `application.relacionadoId` | `id_relacionado` | UUID da transportadora / org |
+Tipo e tenant **não** vêm de claims do token: vêm de `UsuarioAutenticadoService.usuarioAutenticado()`, resolvido a
+partir das tabelas locais (`TipoAcessoResolverService`).
+
+| Origem                               | Coluna           | Exemplo                                  |
+|--------------------------------------|------------------|------------------------------------------|
+| `UsuarioAutenticado.tipo`            | `tipo`           | `ST`, `CL`, `AN` (sem vínculo)           |
+| `UsuarioAutenticado.relacionadoId`   | `id_relacionado` | UUID da transportadora / org             |
+| `UsuarioAutenticado.id` (só `ST`)    | `id_usuario`     | id em `plataforma.tb_sistema_usuario`    |
 
 ## Dependências
 
-- `domain-authorize` (`OauthUserProviderPort`, `OAuthUser`)
-- `domain-backoffice` (`UsuarioSistemaService` — vínculo opcional `id_usuario`)
+- `bc-authorize` (`UsuarioAutenticadoService`: `OAuthUser` + usuário autenticado resolvido no backend)
 - BFF: sessão OIDC própria (`AuthSession`), access token do usuário recém-autenticado
 
 ## Fora de escopo (v1)

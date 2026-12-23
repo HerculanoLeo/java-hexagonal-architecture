@@ -11,7 +11,7 @@ Tokens **nunca** chegam ao browser; o browser só recebe um cookie httpOnly com 
 | `OIDC_CLIENT_ID` | sim | Client confidencial |
 | `OIDC_CLIENT_SECRET` | não | Secret (omitido = client público + PKCE) |
 | `OIDC_SCOPES` | não | Padrão `openid profile email` |
-| `OIDC_ROLES_CLAIMS` | não | Paths de claims de role, separados por vírgula. Padrão `realm_access.roles,groups` |
+| `OIDC_ROLES_CLAIMS` | não | Paths de claims de role, separados por vírgula. Padrão `resource_access.starter.roles` (client roles do client de audiência; alinhar com `api.oauth.keycloak.resource-client-id` do backend) |
 | `APP_URL` | sim | Origem pública do app (redirect_uri = `${APP_URL}/api/auth/callback`) |
 | `SESSION_SECRET` | sim (≥ 32) | Chave de criptografia de tokens (AES-256-GCM) e do cookie de transação |
 | `SESSION_COOKIE_NAME` | não | Padrão `__Host-gestao.sid` em produção (exige HTTPS) e `gestao.sid` fora dela |
@@ -22,6 +22,8 @@ Tokens **nunca** chegam ao browser; o browser só recebe um cookie httpOnly com 
 | `VERSION` | não | Exibida no rodapé |
 
 No Keycloak: registrar `${APP_URL}/api/auth/callback` como redirect URI e `${APP_URL}/login` como post-logout redirect URI.
+O client `webapp` usa `fullScopeAllowed: false`, scope mapping para as client roles do `starter` e audience mapper
+`starter` — o access token só carrega `resource_access.starter.roles` (+ `offline_access`).
 
 ## Fluxo
 
@@ -40,7 +42,8 @@ sequenceDiagram
     S->>I: "token endpoint (code + verifier)"
     I-->>S: "id_token, access_token, refresh_token"
     S->>S: "valida id_token (assinatura, iss, aud, nonce)"
-    S->>S: "cria AuthSession (tokens AES-GCM) + cookie gestao.sid"
+    S->>A: "GET /auth/me (tipo de acesso; falha = null)"
+    S->>S: "cria AuthSession (tokens AES-GCM, applicationType) + cookie gestao.sid"
     S->>A: "POST /seguranca/historico-logins (nao bloqueia)"
     S-->>B: "302 redirect (somente path relativo)"
 ```
@@ -48,9 +51,10 @@ sequenceDiagram
 ## Sessão por request
 
 1. `authMiddleware` lê `gestao.sid` → busca `AuthSession` (cache por processo de 5 s; revogação apaga a linha → no máximo 5 s de atraso na mesma instância).
-2. Se o access token expira em < 30 s, faz refresh (lock por sessão para requisições concorrentes). Falha de refresh = sessão inválida → apaga linha + cookie.
+2. Se o access token expira em < 30 s, faz refresh (lock por sessão para requisições concorrentes) e reconsulta `GET /auth/me` para atualizar `applicationType`. Falha de refresh = sessão inválida → apaga linha + cookie.
 3. Roles extraídas dos claims do access token (fallback id_token) via `OIDC_ROLES_CLAIMS`. O token é emitido pelo IdP e obtido no back-channel; claims do access token são lidos sem nova verificação de assinatura (o id_token é verificado no callback).
-4. `lastSeenAt` atualizado no máximo 1x/min (atividade em Usuários Online).
+4. `applicationType` (`ST`/`CL`/`AN`) vem da coluna `AuthSession.applicationType` — o tipo de acesso e o tenant são decididos pelo backend a partir das tabelas locais, nunca por claim do token.
+5. `lastSeenAt` atualizado no máximo 1x/min (atividade em Usuários Online).
 
 `Viewer` exposto ao app: `{ sessionId, subject, name, email, roles, applicationType }`.
 

@@ -9,8 +9,6 @@
                 "shared::utils",
                 "authorize::authenticated-user",
                 "authorize::domain",
-                "plataforma::usuarios",
-                "plataforma::usuarios-domain",
                 "identity::usuarios",
         }
 )

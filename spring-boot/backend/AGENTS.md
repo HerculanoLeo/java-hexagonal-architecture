@@ -48,7 +48,7 @@ api-cadastros (composition root)
 ## Persistência / Liquibase
 
 - Changelogs por módulo; master em `api-cadastros`.
-- Schemas DB: alinhar aos BCs (`plataforma`, `notificacao`, `localizacao`, `seguranca`).
+- Schemas DB: alinhar aos BCs (`identity`, `plataforma`, `notificacao`, `localizacao`, `seguranca`).
 - UUID via DB `uuidv7()` + `@Generated(INSERT)`.
 
 ## Classificação DDD

@@ -23,7 +23,7 @@ public class HistoricoLoginController {
     private final HistoricoLoginDTOMapper mapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('admin-sistemas', 'seguranca-historico-login-sistemas')")
+    @PreAuthorize("hasAnyAuthority('admin', 'seguranca-historico-login')")
     public ResponseEntity<Collection<HistoricoLoginDTO>> findAll(HistoricoLoginSearchDTO requestEntity) {
         var historicos = this.service.findAll(this.mapper.domain(requestEntity));
         return ResponseEntity.ok(historicos.stream().map(this.mapper::dto).toList());

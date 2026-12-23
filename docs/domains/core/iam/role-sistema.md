@@ -11,9 +11,11 @@ Catálogo read-only de permissões (roles) disponíveis para composição de gru
 
 ## Regras de negócio
 
-- Listagem sincronizada com roles do Keycloak/realm.
+- Listagem = **client roles** do resource client (`api.oauth.keycloak.resource-client-id`, padrão `starter`), com
+  atributo `application.type` para filtrar por tipo de acesso. Realm roles não fazem parte do catálogo.
 - Sem CRUD administrativo no starter atual — roles gerenciadas no IdP ou configuração de realm.
-- Nomes de roles alinhados ao enum `SISTEMAS` no frontend.
+- Nomes de roles alinhados ao enum `ROLES` no frontend (`admin`, `usuarios`, `grupos`, `seguranca-usuarios-ativos`,
+  `seguranca-historico-login`, `configuracao`, `notificacao`).
 
 ## Estrutura de código
 

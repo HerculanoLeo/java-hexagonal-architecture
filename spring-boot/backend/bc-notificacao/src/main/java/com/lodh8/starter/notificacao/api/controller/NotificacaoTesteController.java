@@ -18,7 +18,7 @@ public class NotificacaoTesteController {
     private final NotificacaoTesteService service;
 
     @PostMapping("email/{tipo}")
-    @PreAuthorize("hasAuthority('admin-sistemas')")
+    @PreAuthorize("hasAuthority('admin')")
     public ResponseEntity<Void> testarEmail(@PathVariable NotificacaoTesteTipo tipo) {
         service.enviarEmailTeste(tipo);
         return ResponseEntity.accepted().build();

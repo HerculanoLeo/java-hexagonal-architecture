@@ -1,9 +1,7 @@
 package com.lodh8.starter.authorize.infra.authentication;
 
 import com.lodh8.starter.authorize.domain.OAuthUser;
-import com.lodh8.starter.authorize.domain.OAuthUserDetails;
 import com.lodh8.starter.identity.domain.attributes.KeycloakAttributes;
-import com.lodh8.starter.shared.models.enums.TipoAcesso;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -19,20 +17,23 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthenticationToken;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.json.JsonMapper;
 
-import java.util.*;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 @Slf4j
 @Component("authenticationManagerDecorator")
 @RequiredArgsConstructor
 public class AuthenticationManagerDecorator implements AuthenticationManager {
 
-    protected static final String KEYCLOAK_APPLICATION_KEY = "application";
+    protected static final String RESOURCE_ACCESS_CLAIM = "resource_access";
+
+    protected static final String ROLES_CLAIM = "roles";
 
     private final KeycloakAttributes attributes;
-
-    private final JsonMapper objectMapper;
 
     private final JwtDecoder jwtDecoder;
 
@@ -113,60 +114,37 @@ public class AuthenticationManagerDecorator implements AuthenticationManager {
         return new OidcUserInfo(jwt.getClaims());
     }
 
-    @SneakyThrows
-    protected OAuthUserDetails oauthUserDetails(OidcUserInfo userInfo, JsonMapper objectMapper) {
-        if (userInfo.getClaims().get(KEYCLOAK_APPLICATION_KEY) instanceof Map<?, ?> claim) {
-            String claimAsString = objectMapper.writeValueAsString(claim);
-            return objectMapper.readValue(claimAsString, OAuthUserDetails.class);
-        }
-        return new OAuthUserDetails(TipoAcesso.ANONYMOUS, null);
-    }
-
     protected String realm(Jwt jwt) {
         String issuer = (String) jwt.getClaims().get("iss");
         String[] split = issuer.split("/");
         return split[split.length - 1];
     }
 
-    protected Collection<String> roles(Object obj, String[] keys) {
-        return switch (obj) {
-            case OidcUserInfo userInfo -> roles(userInfo, keys);
-            case Map<?, ?> map -> roles(map, keys);
-            case List<?> list -> roles(list);
-            case null, default -> Collections.emptyList();
-        };
-    }
-
-    protected Collection<String> roles(OidcUserInfo userInfo, String[] keys) {
-        Set<String> roles = new HashSet<>();
-        for (String key : keys) {
-            roles.addAll(roles(userInfo.getClaims().get(key), keys));
+    /**
+     * Permissões = somente {@code resource_access.<resource-client-id>.roles}. Roles de outros clients
+     * (mesmo com nome igual) e realm roles são ignoradas.
+     */
+    protected Collection<String> roles(OidcUserInfo userInfo, String resourceClientId) {
+        if (resourceClientId == null
+                || !(userInfo.getClaims().get(RESOURCE_ACCESS_CLAIM) instanceof Map<?, ?> resourceAccess)
+                || !(resourceAccess.get(resourceClientId) instanceof Map<?, ?> client)
+                || !(client.get(ROLES_CLAIM) instanceof Collection<?> roles)) {
+            return Collections.emptySet();
         }
-        return roles;
-    }
-
-    protected Collection<String> roles(Map<?, ?> map, String[] keys) {
-        Set<String> roles = new HashSet<>();
-        for (Object value : map.values()) {
-            roles.addAll(roles(value, keys));
+        Set<String> result = new HashSet<>();
+        for (Object role : roles) {
+            if (role != null) {
+                result.add(role.toString());
+            }
         }
-        return roles;
-    }
-
-    protected Collection<String> roles(List<?> list) {
-        Set<String> roles = new HashSet<>();
-        for (Object item : list) {
-            roles.add(item.toString());
-        }
-        return roles;
+        return result;
     }
 
     protected OAuthUser oauthUser(String token, String logoutRedirectUri) {
         var jwt = jwtDecoder.decode(token);
 
         var userInfo = this.getUserInfo(jwt);
-        var roles = roles(userInfo, attributes.getRoleMapKeys());
-        var details = oauthUserDetails(userInfo, objectMapper);
+        var roles = roles(userInfo, attributes.getResourceClientId());
 
         return new OAuthUser(
                 userInfo.getSubject(),
@@ -175,7 +153,7 @@ public class AuthenticationManagerDecorator implements AuthenticationManager {
                 realm(jwt),
                 clientId(jwt),
                 roles,
-                details
+                false
         );
     }
 

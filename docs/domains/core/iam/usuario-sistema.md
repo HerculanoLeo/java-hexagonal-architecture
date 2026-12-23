@@ -18,8 +18,10 @@ Orquestra `domain-identity` (Keycloak) com persistência local de metadados.
 - E-mail único por usuário sistema.
 - Cadastro delega criação de identidade ao `UsuarioService` (Keycloak) com `TipoAcesso.USUARIO_SISTEMA`.
 - Usuário normalmente vinculado a um **grupo** de permissão (roles do grupo).
-- Flag **`main` (Usuário principal)** persistida em `tb_sistema_usuario.main` e sincronizada com a realm role Keycloak
-  `admin-sistemas` (atribuída **diretamente no usuário**, não via grupo). Super user da plataforma: acesso total mesmo
+- O registro em `tb_sistema_usuario` (por `id_identity` = `sub`) é o que define o tipo `USUARIO_SISTEMA` no backend
+  (`UsuarioSistemaTipoAcessoResolverAdapter`); o Keycloak não guarda mais atributos `application.*` no usuário.
+- Flag **`main` (Usuário principal)** persistida em `tb_sistema_usuario.main` e sincronizada com a client role
+  `admin` do resource client `starter` (atribuída **diretamente no usuário**, não via grupo). Super user da plataforma: acesso total mesmo
   sem grupo.
 - Em leituras (`GET`), `main` vem do banco via domínio/DTO — sem consulta extra ao Keycloak.
 - Grupo é **obrigatório** apenas quando `main=false`; com `main=true` o grupo é opcional.
@@ -94,7 +96,7 @@ frontend/gestao/src/routes/_auth/administracao/acesso/usuarios/
 ## Dependências
 
 - `domain-identity` (usuarios), `domain-backoffice/grupos`, `notification::events`, `shared-kernel`
-- Guard frontend: `SISTEMAS.USUARIOS`
+- Guard frontend: `ROLES.USUARIOS`
 
 ## Testes
 

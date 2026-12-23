@@ -1,6 +1,6 @@
 # Grupos
 
-Entity: `grupo` + `role`. Permissão: `grupos-sistemas`. Breadcrumb base: Administração → Acesso → Grupos.
+Entity: `grupo` + `role`. Permissão: `grupos`. Breadcrumb base: Administração → Acesso → Grupos.
 
 ## Lista `/administracao/acesso/grupos`
 
@@ -16,6 +16,6 @@ Entity: `grupo` + `role`. Permissão: `grupos-sistemas`. Breadcrumb base: Admini
 | `nome` | `trim().min(1,'nome é obrigatório').min(2,'nome deve ter ao menos 2 caracteres')` | `isNotBlank`, `lengthMin(2)` |
 | `roles` | `array(string).min(1,'Selecione ao menos uma permissão.')` (*correção*) | — |
 
-- Opções de roles: catálogo `GET /sistema/roles` **sem** `admin-sistemas`.
+- Opções de roles: catálogo `GET /sistema/roles` **sem** `admin`.
 - Editar: botão "Excluir" → dialog "Excluir grupo" / "Tem certeza que deseja excluir o grupo "{nome}"? Esta ação não pode ser desfeita." → `DELETE` → toast "Grupo excluído" → lista.
 - Sucesso salvar: toast "Grupo cadastrado"/"Grupo atualizado" → lista.

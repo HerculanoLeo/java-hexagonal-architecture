@@ -25,21 +25,21 @@ public class NotificacaoController {
     private final NotificacaoDTOMapper mapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('admin-sistemas', 'notificacao-sistemas')")
+    @PreAuthorize("hasAnyAuthority('admin', 'notificacao')")
     public ResponseEntity<Collection<NotificacaoDTO>> findAll(NotificacaoSearchDTO requestEntity) {
         var notificacoes = this.service.findAll(this.mapper.domain(requestEntity));
         return ResponseEntity.ok(notificacoes.stream().map(this.mapper::dto).toList());
     }
 
     @GetMapping("{id}")
-    @PreAuthorize("hasAnyAuthority('admin-sistemas', 'notificacao-sistemas')")
+    @PreAuthorize("hasAnyAuthority('admin', 'notificacao')")
     public ResponseEntity<NotificacaoDTO> findById(@PathVariable UUID id) {
         var notificacao = this.service.findById(id).map(this.mapper::dto);
         return ResponseEntity.of(notificacao);
     }
 
     @PostMapping("email/teste")
-    @PreAuthorize("hasAuthority('admin-sistemas')")
+    @PreAuthorize("hasAuthority('admin')")
     public ResponseEntity<Void> testeEmail() {
         this.testeService.enviarEmailTeste();
         return ResponseEntity.accepted().build();

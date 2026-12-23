@@ -16,16 +16,6 @@ import java.util.Map;
 public interface RoleMapper {
 
     @Mapping(target = "id", source = "id")
-    @Mapping(target = "name", source = "nome")
-    @Mapping(target = "description", ignore = true)
-    @Mapping(target = "composites", ignore = true)
-    @Mapping(target = "composite", ignore = true)
-    @Mapping(target = "clientRole", ignore = true)
-    @Mapping(target = "containerId", ignore = true)
-    @Mapping(target = "attributes", ignore = true)
-    RoleRepresentation representation(Role role);
-
-    @Mapping(target = "id", source = "id")
     @Mapping(target = "nome", source = "name")
     @Mapping(target = "descricao", source = "description")
     @Mapping(source = "attributes", target = "tipo", qualifiedByName = "mapAttributesToTipo")

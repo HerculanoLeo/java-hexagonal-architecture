@@ -44,9 +44,20 @@ Arquitetura: [`backend-architecture.mdc`](backend-architecture.mdc).
 | `bc-plataforma` | `shared::*`, `identity::*` (app/domain/attributes), `authorize::*`, `notificacao::events` |
 | `bc-notificacao` | `shared::*`, `bc-notificacao-events` |
 | `bc-localizacao` | `shared::*` |
-| `bc-seguranca` | `shared::*`, `authorize::authenticated-user|domain`, `plataforma::usuarios|usuarios-domain`, `identity::usuarios` |
+| `bc-seguranca` | `shared::*`, `authorize::authenticated-user|domain`, `identity::usuarios` |
+| `api-cadastros` | composition root: implementa `UsuarioAutenticadoProviderService` e os `TipoAcessoResolverService` (`plataforma::usuarios`, `identity::clientapi-*`) |
 
 **Proibido** depender de `*-ports` ou `infra-*` NamedInterfaces.
+
+## Autorização (client roles + tipo de acesso no backend)
+
+- Permissões = somente `resource_access.<api.oauth.keycloak.resource-client-id>.roles` (padrão `starter`; nunca
+  hardcode). Realm roles e roles homônimas de outros clients não concedem acesso.
+- `TipoAcesso`/`relacionadoId` são resolvidos no backend pelo `sub`, via estratégias `TipoAcessoResolverService` na
+  composition root (uma por tabela de tipo). 0 matches → `ANONYMOUS`; >1 → erro explícito logado.
+- Novo tipo de acesso = nova tabela no BC dono + novo resolver em `api-cadastros/.../infra/authorize/` + evict de
+  cache por evento quando o vínculo mudar.
+- Operações de role/grupo no Keycloak usam `KeycloakResourceClient` + `clientLevel(uuid)`.
 
 ## Eventos
 

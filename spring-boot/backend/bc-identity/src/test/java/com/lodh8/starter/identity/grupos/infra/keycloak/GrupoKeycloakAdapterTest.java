@@ -5,9 +5,9 @@ import com.lodh8.starter.identity.grupos.domain.GrupoRegister;
 import com.lodh8.starter.identity.grupos.domain.GrupoSearch;
 import com.lodh8.starter.identity.grupos.domain.GrupoUpdate;
 import com.lodh8.starter.identity.grupos.infra.mapper.GrupoMapper;
+import com.lodh8.starter.identity.infra.keycloak.KeycloakResourceClient;
 import com.lodh8.starter.identity.roles.app.port.RoleProviderPort;
 import com.lodh8.starter.identity.roles.domain.Role;
-import com.lodh8.starter.identity.roles.infra.mapper.RoleMapper;
 import com.lodh8.starter.shared.models.enums.TipoAcesso;
 import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,6 +24,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import java.net.URI;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -42,7 +43,11 @@ class GrupoKeycloakAdapterTest {
 
     private RoleProviderPort roleProvider;
 
-    private RoleMapper roleMapper;
+    private static final String CLIENT_ID = "starter";
+
+    private static final String CLIENT_UUID = "starter-uuid";
+
+    private KeycloakResourceClient resourceClient;
 
     private GrupoKeycloakAdapter adapter;
 
@@ -60,7 +65,9 @@ class GrupoKeycloakAdapterTest {
         this.groupsResource = mock(GroupsResource.class);
         this.grupoMapper = mock(GrupoMapper.class);
         this.roleProvider = mock(RoleProviderPort.class);
-        this.roleMapper = mock(RoleMapper.class);
+        this.resourceClient = mock(KeycloakResourceClient.class);
+        lenient().when(this.resourceClient.clientId()).thenReturn(CLIENT_ID);
+        lenient().when(this.resourceClient.uuid()).thenReturn(CLIENT_UUID);
         this.mockGroupResource = mock(GroupResource.class);
         this.mockUserResource = mock(UserResource.class);
         this.mockRoleMapping = mock(RoleMappingResource.class);
@@ -71,7 +78,7 @@ class GrupoKeycloakAdapterTest {
                 this.groupsResource,
                 this.grupoMapper,
                 this.roleProvider,
-                this.roleMapper
+                this.resourceClient
         );
     }
 
@@ -90,7 +97,9 @@ class GrupoKeycloakAdapterTest {
         when(mockRequest.getNome()).thenReturn(nomeSearch);
 
         GroupRepresentation rep1 = mock(GroupRepresentation.class);
+        when(rep1.getClientRoles()).thenReturn(Map.of(CLIENT_ID, List.of("usuarios", "grupos")));
         GroupRepresentation rep2 = mock(GroupRepresentation.class);
+        when(rep2.getClientRoles()).thenReturn(null);
 
         Grupo grupo1 = mock(Grupo.class);
         when(grupo1.nome()).thenReturn("Grupo Admin");
@@ -101,8 +110,8 @@ class GrupoKeycloakAdapterTest {
         when(this.groupsResource.query(expectedQuery, true, null, null, false))
                 .thenReturn(List.of(rep1, rep2));
 
-        when(this.grupoMapper.dto(rep1)).thenReturn(grupo1);
-        when(this.grupoMapper.dto(rep2)).thenReturn(grupo2);
+        when(this.grupoMapper.dto(rep1, List.of("usuarios", "grupos"))).thenReturn(grupo1);
+        when(this.grupoMapper.dto(rep2, List.of())).thenReturn(grupo2);
 
         Collection<Grupo> result = this.adapter.findAll(mockRequest);
 
@@ -113,8 +122,8 @@ class GrupoKeycloakAdapterTest {
 
         verify(this.groupsResource, times(1)).query(expectedQuery, true, null, null, false);
 
-        verify(this.grupoMapper, times(1)).dto(rep1);
-        verify(this.grupoMapper, times(1)).dto(rep2);
+        verify(this.grupoMapper, times(1)).dto(rep1, List.of("usuarios", "grupos"));
+        verify(this.grupoMapper, times(1)).dto(rep2, List.of());
     }
 
     @Test
@@ -133,8 +142,8 @@ class GrupoKeycloakAdapterTest {
         when(this.groupsResource.query(expectedQuery, true, null, null, false))
                 .thenReturn(List.of(rep1, rep2));
 
-        when(this.grupoMapper.dto(rep1)).thenReturn(grupo1);
-        when(this.grupoMapper.dto(rep2)).thenReturn(grupo2);
+        when(this.grupoMapper.dto(rep1, List.of())).thenReturn(grupo1);
+        when(this.grupoMapper.dto(rep2, List.of())).thenReturn(grupo2);
 
         Collection<Grupo> result = this.adapter.findAll(mockRequest);
 
@@ -145,7 +154,7 @@ class GrupoKeycloakAdapterTest {
 
         verify(this.groupsResource, times(1)).query(expectedQuery, true, null, null, false);
 
-        verify(this.grupoMapper, times(2)).dto(any(GroupRepresentation.class));
+        verify(this.grupoMapper, times(2)).dto(any(GroupRepresentation.class), anyCollection());
 
         verify(grupo1, never()).nome();
         verify(grupo2, never()).nome();
@@ -166,26 +175,22 @@ class GrupoKeycloakAdapterTest {
         when(this.groupsResource.group(groupId)).thenReturn(this.mockGroupResource);
         when(this.mockGroupResource.toRepresentation()).thenReturn(groupRep);
         when(this.mockGroupResource.roles()).thenReturn(this.mockRoleMapping);
-        when(this.mockRoleMapping.realmLevel()).thenReturn(this.mockRoleScope);
+        when(this.mockRoleMapping.clientLevel(CLIENT_UUID)).thenReturn(this.mockRoleScope);
         when(this.mockRoleScope.listAll()).thenReturn(List.of(roleRep1, roleRep2));
 
         Grupo mockGrupoFinal = mock(Grupo.class);
-        when(this.grupoMapper.dto(any(GroupRepresentation.class))).thenReturn(mockGrupoFinal);
+        when(this.grupoMapper.dto(eq(groupRep), anyCollection())).thenReturn(mockGrupoFinal);
 
         Optional<Grupo> result = this.adapter.findById(groupId);
 
         assertTrue(result.isPresent());
         assertEquals(mockGrupoFinal, result.get());
 
-        verify(this.groupsResource, times(1)).group(groupId);
+        verify(this.mockRoleMapping, never()).realmLevel();
 
-        ArgumentCaptor<GroupRepresentation> captor = ArgumentCaptor.forClass(GroupRepresentation.class);
-        verify(this.grupoMapper, times(1)).dto(captor.capture());
-
-        GroupRepresentation capturedRep = captor.getValue();
-        assertNotNull(capturedRep.getRealmRoles());
-        assertEquals(2, capturedRep.getRealmRoles().size());
-        assertTrue(capturedRep.getRealmRoles().containsAll(List.of(roleName1, roleName2)));
+        ArgumentCaptor<Collection<String>> captor = ArgumentCaptor.forClass(Collection.class);
+        verify(this.grupoMapper, times(1)).dto(eq(groupRep), captor.capture());
+        assertEquals(List.of(roleName1, roleName2), List.copyOf(captor.getValue()));
     }
 
     @Test
@@ -218,12 +223,19 @@ class GrupoKeycloakAdapterTest {
     @Test
     void findByIdentityId_whenFound_shouldMapAndReturnGrupo() {
         String identityId = "user-123";
-        var groupRep = mock(GroupRepresentation.class);
+        var groupRep = new GroupRepresentation();
+        groupRep.setId("group-1");
         var expectedGrupo = mock(Grupo.class);
+        var roleRep = new RoleRepresentation();
+        roleRep.setName("usuarios");
 
         when(usersResource.get(identityId)).thenReturn(mockUserResource);
         when(mockUserResource.groups(0, 1, false)).thenReturn(List.of(groupRep));
-        when(grupoMapper.dto(groupRep)).thenReturn(expectedGrupo);
+        when(groupsResource.group("group-1")).thenReturn(mockGroupResource);
+        when(mockGroupResource.roles()).thenReturn(mockRoleMapping);
+        when(mockRoleMapping.clientLevel(CLIENT_UUID)).thenReturn(mockRoleScope);
+        when(mockRoleScope.listAll()).thenReturn(List.of(roleRep));
+        when(grupoMapper.dto(eq(groupRep), eq(List.of("usuarios")))).thenReturn(expectedGrupo);
 
         Optional<Grupo> result = adapter.findByIdentityId(identityId);
 
@@ -231,7 +243,6 @@ class GrupoKeycloakAdapterTest {
         assertEquals(expectedGrupo, result.get());
         verify(usersResource).get(identityId);
         verify(mockUserResource).groups(0, 1, false);
-        verify(grupoMapper).dto(groupRep);
     }
 
     @Test
@@ -348,8 +359,11 @@ class GrupoKeycloakAdapterTest {
         Collection<String> newRoles = List.of("ROLE_NEW", "ROLE_EXISTING");
 
         Role roleExisting = mock(Role.class);
+        when(roleExisting.nome()).thenReturn("ROLE_EXISTING");
         Role roleToRemove = mock(Role.class);
+        when(roleToRemove.nome()).thenReturn("ROLE_TO_REMOVE");
         Role roleNew = mock(Role.class);
+        when(roleNew.nome()).thenReturn("ROLE_NEW");
         when(this.roleProvider.findAllByTipo(tipo)).thenReturn(List.of(roleExisting, roleToRemove, roleNew));
 
         RoleRepresentation repExisting = new RoleRepresentation();
@@ -358,14 +372,16 @@ class GrupoKeycloakAdapterTest {
         repToRemove.setName("ROLE_TO_REMOVE");
         RoleRepresentation repNew = new RoleRepresentation();
         repNew.setName("ROLE_NEW");
+        RoleRepresentation repOutroTipo = new RoleRepresentation();
+        repOutroTipo.setName("ROLE_OUTRO_TIPO");
 
-        when(this.roleMapper.representation(roleExisting)).thenReturn(repExisting);
-        when(this.roleMapper.representation(roleToRemove)).thenReturn(repToRemove);
-        when(this.roleMapper.representation(roleNew)).thenReturn(repNew);
+        RolesResource clientRolesResource = mock(RolesResource.class);
+        when(this.resourceClient.roles()).thenReturn(clientRolesResource);
+        when(clientRolesResource.list(false)).thenReturn(List.of(repExisting, repToRemove, repNew, repOutroTipo));
 
         when(this.groupsResource.group(groupId)).thenReturn(this.mockGroupResource);
         when(this.mockGroupResource.roles()).thenReturn(this.mockRoleMapping);
-        when(this.mockRoleMapping.realmLevel()).thenReturn(this.mockRoleScope);
+        when(this.mockRoleMapping.clientLevel(CLIENT_UUID)).thenReturn(this.mockRoleScope);
 
         this.adapter.updateRoles(groupId, tipo, newRoles);
 
@@ -379,6 +395,28 @@ class GrupoKeycloakAdapterTest {
         assertEquals(2, addCaptor.getValue().size());
         assertTrue(addCaptor.getValue().stream().anyMatch(r -> r.getName().equals("ROLE_NEW")));
         assertTrue(addCaptor.getValue().stream().anyMatch(r -> r.getName().equals("ROLE_EXISTING")));
+        verify(this.mockRoleMapping, never()).realmLevel();
+    }
+
+    @Test
+    void updateRoles_semRolesParaRemover_naoChamaRemove() {
+        String groupId = "group-1";
+        Role role = mock(Role.class);
+        when(role.nome()).thenReturn("usuarios");
+        when(this.roleProvider.findAllByTipo(TipoAcesso.USUARIO_SISTEMA)).thenReturn(List.of(role));
+        RoleRepresentation rep = new RoleRepresentation();
+        rep.setName("usuarios");
+        RolesResource clientRolesResource = mock(RolesResource.class);
+        when(this.resourceClient.roles()).thenReturn(clientRolesResource);
+        when(clientRolesResource.list(false)).thenReturn(List.of(rep));
+        when(this.groupsResource.group(groupId)).thenReturn(this.mockGroupResource);
+        when(this.mockGroupResource.roles()).thenReturn(this.mockRoleMapping);
+        when(this.mockRoleMapping.clientLevel(CLIENT_UUID)).thenReturn(this.mockRoleScope);
+
+        this.adapter.updateRoles(groupId, TipoAcesso.USUARIO_SISTEMA, List.of("usuarios"));
+
+        verify(this.mockRoleScope, never()).remove(anyList());
+        verify(this.mockRoleScope).add(List.of(rep));
     }
 
     @Test

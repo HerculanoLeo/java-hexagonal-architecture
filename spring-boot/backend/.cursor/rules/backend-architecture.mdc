@@ -54,7 +54,7 @@ Nomenclatura Maven/pacote: BCs de negócio em **português** (`bc-plataforma`, `
 5. **Proibido:** outro módulo importar `app/port/` ou `infra/` — só `*Service` / `domain/` via `@NamedInterface`.
 6. **Proibido:** `app/` importar `infra/` do próprio módulo. `*DTOMapper` no controller.
 7. **Proibido:** `domain/` importar `api/` (DTO).
-8. Quebra de ciclo Modulith: interface `*Service` no BC + implementação no composition root (padrão `ClienteSessaoService` / `NotificacaoUsuarioAtualService`).
+8. Quebra de ciclo Modulith: interface `*Service` no BC + implementação no composition root (padrão `UsuarioAutenticadoProviderService` / `TipoAcessoResolverService` / `NotificacaoUsuarioAtualService`).
 
 ### Anti-padrão
 

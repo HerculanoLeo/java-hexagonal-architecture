@@ -1,8 +1,6 @@
 package com.lodh8.starter.seguranca.historico.app.impl;
 
 import com.lodh8.starter.authorize.app.UsuarioAutenticadoService;
-import com.lodh8.starter.plataforma.usuarios.app.UsuarioSistemaService;
-import com.lodh8.starter.plataforma.usuarios.domain.UsuarioSistema;
 import com.lodh8.starter.seguranca.historico.app.HistoricoLoginService;
 import com.lodh8.starter.seguranca.historico.app.port.HistoricoLoginRepositoryPort;
 import com.lodh8.starter.seguranca.historico.domain.HistoricoLogin;
@@ -27,8 +25,6 @@ public class HistoricoLoginServiceImpl implements HistoricoLoginService {
     private final HistoricoLoginRepositoryPort repository;
 
     private final UsuarioAutenticadoService usuarioAutenticadoService;
-
-    private final UsuarioSistemaService usuarioSistemaService;
 
     @Override
     public Collection<HistoricoLogin> findAll(HistoricoLoginSearch search) {
@@ -60,15 +56,12 @@ public class HistoricoLoginServiceImpl implements HistoricoLoginService {
             return;
         }
 
-        var tipo = oauthUser.type() != null ? oauthUser.type() : TipoAcesso.ANONYMOUS;
-        var relacionadoId = oauthUser.details() != null ? oauthUser.details().relacionadoId() : null;
-
-        UUID usuarioId = null;
-        if (TipoAcesso.USUARIO_SISTEMA.equals(tipo)) {
-            usuarioId = this.usuarioSistemaService.findByIdentityId(oauthUser.userId())
-                    .map(UsuarioSistema::id)
-                    .orElse(null);
-        }
+        var usuarioAutenticado = this.usuarioAutenticadoService.usuarioAutenticado();
+        var tipo = usuarioAutenticado != null && usuarioAutenticado.tipo() != null
+                ? usuarioAutenticado.tipo()
+                : TipoAcesso.ANONYMOUS;
+        var relacionadoId = usuarioAutenticado != null ? usuarioAutenticado.relacionadoId() : null;
+        UUID usuarioId = TipoAcesso.USUARIO_SISTEMA.equals(tipo) ? usuarioAutenticado.id() : null;
 
         this.repository.register(new HistoricoLoginRegister(
                 oauthUser.userId(),

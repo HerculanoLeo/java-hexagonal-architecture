@@ -1,28 +1,28 @@
 package com.lodh8.starter.identity.roles.infra.keycloak;
 
+import com.lodh8.starter.identity.infra.keycloak.KeycloakResourceClient;
 import com.lodh8.starter.identity.roles.app.port.RoleProviderPort;
 import com.lodh8.starter.identity.roles.domain.Role;
-import com.lodh8.starter.identity.roles.infra.keycloak.enums.KeycloakDefaultRealmRole;
 import com.lodh8.starter.identity.roles.infra.mapper.RoleMapper;
 import com.lodh8.starter.shared.models.enums.TipoAcesso;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.Strings;
-import org.keycloak.admin.client.resource.RolesResource;
 import org.keycloak.representations.idm.RoleRepresentation;
 import org.springframework.stereotype.Service;
 
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Roles de negócio = client roles do resource client ({@code api.oauth.keycloak.resource-client-id}).
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class RoleKeycloakAdapter implements RoleProviderPort {
 
-    private final RolesResource rolesResource;
+    private final KeycloakResourceClient resourceClient;
 
     private final RoleMapper roleMapper;
 
@@ -43,11 +43,7 @@ public class RoleKeycloakAdapter implements RoleProviderPort {
     }
 
     protected List<RoleRepresentation> getRoles() {
-        return this.rolesResource.list(false).stream().filter(role -> !role.getClientRole()
-                && Arrays
-                .stream(KeycloakDefaultRealmRole.values())
-                .noneMatch(defaultRole -> Strings.CS.startsWith(role.getName(), defaultRole.getValue()))
-        ).toList();
+        return this.resourceClient.roles().list(false);
     }
 
 }

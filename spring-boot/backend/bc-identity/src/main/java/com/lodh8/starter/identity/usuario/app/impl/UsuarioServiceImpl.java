@@ -57,7 +57,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 
         var usuario = usuarioProvider.register(requestEntity);
 
-        usuarioProvider.updateAdminRole(usuario.id(), usuario.tipo(), requestEntity.main());
+        usuarioProvider.updateAdminRole(usuario.id(), requestEntity.tipo(), requestEntity.main());
 
         events.publishEvent(new UsuarioCriadoEvent(usuario));
 
@@ -72,7 +72,7 @@ public class UsuarioServiceImpl implements UsuarioService {
         log.debug("usuario update inicio id={}", id);
         var usuario = this.findById(id).orElseThrow(() -> new NotFoundException("usuário não encontrado"));
         usuarioProvider.update(id, requestEntity);
-        usuarioProvider.updateAdminRole(usuario.id(), usuario.tipo(), requestEntity.main());
+        usuarioProvider.updateAdminRole(usuario.id(), requestEntity.tipo(), requestEntity.main());
         log.info("usuario update fim id={}", IdentificadorLog.mascarar(id));
         log.debug("usuario update fim id={}", id);
     }
@@ -92,7 +92,7 @@ public class UsuarioServiceImpl implements UsuarioService {
         log.info("usuario updateNome id={}", IdentificadorLog.mascarar(id));
         log.debug("usuario updateNome id={} nome={}", id, nome);
         this.findById(id).orElseThrow(() -> new NotFoundException("usuário não encontrado"));
-        usuarioProvider.update(id, new UsuarioUpdate(false, nome, null, null));
+        usuarioProvider.update(id, new UsuarioUpdate(false, nome, null, null, null));
         log.info("usuario updateNome fim id={}", IdentificadorLog.mascarar(id));
     }
 

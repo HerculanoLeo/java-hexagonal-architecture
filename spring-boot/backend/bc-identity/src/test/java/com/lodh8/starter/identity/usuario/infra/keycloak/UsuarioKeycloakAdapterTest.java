@@ -1,6 +1,7 @@
 package com.lodh8.starter.identity.usuario.infra.keycloak;
 
 import com.lodh8.starter.identity.domain.attributes.KeycloakAttributes;
+import com.lodh8.starter.identity.infra.keycloak.KeycloakResourceClient;
 import com.lodh8.starter.identity.usuario.domain.*;
 import com.lodh8.starter.identity.usuario.infra.keycloak.dtos.OAuthTokenResponse;
 import com.lodh8.starter.identity.usuario.infra.keycloak.dtos.RevokeTokenRequest;
@@ -45,7 +46,9 @@ class UsuarioKeycloakAdapterTest {
 
     private UsuarioMapper usuarioMapper;
 
-    private RolesResource rolesResource;
+    private static final String CLIENT_UUID = "starter-uuid";
+
+    private KeycloakResourceClient resourceClient;
 
     private KeycloakAuthClient keycloakAuthClient;
 
@@ -59,7 +62,6 @@ class UsuarioKeycloakAdapterTest {
 
     private RoleScopeResource mockRoleScope;
 
-    private RoleResource mockRoleResource;
 
     private GroupRepresentation mockGroupRepresentation;
 
@@ -71,13 +73,13 @@ class UsuarioKeycloakAdapterTest {
         this.usersResource = mock(UsersResource.class);
         this.realmResource = mock(RealmResource.class);
         this.usuarioMapper = mock(UsuarioMapper.class);
-        this.rolesResource = mock(RolesResource.class);
+        this.resourceClient = mock(KeycloakResourceClient.class);
+        lenient().when(this.resourceClient.uuid()).thenReturn(CLIENT_UUID);
         this.keycloakAuthClient = mock(KeycloakAuthClient.class);
         this.userResource = mock(UserResource.class);
         this.userRepresentation = new UserRepresentation();
         this.mockRoleMapping = mock(RoleMappingResource.class);
         this.mockRoleScope = mock(RoleScopeResource.class);
-        this.mockRoleResource = mock(RoleResource.class);
         this.mockGroupRepresentation = mock(GroupRepresentation.class);
         this.mockGroupRepresentations = spy(List.of(mockGroupRepresentation));
 
@@ -86,7 +88,7 @@ class UsuarioKeycloakAdapterTest {
                 this.usersResource,
                 this.realmResource,
                 this.usuarioMapper,
-                this.rolesResource,
+                this.resourceClient,
                 this.keycloakAuthClient
         );
     }
@@ -489,7 +491,7 @@ class UsuarioKeycloakAdapterTest {
 
         when(this.usersResource.get(userId)).thenReturn(this.userResource);
         when(this.userResource.roles()).thenReturn(this.mockRoleMapping);
-        when(this.mockRoleMapping.realmLevel()).thenReturn(this.mockRoleScope);
+        when(this.mockRoleMapping.clientLevel(CLIENT_UUID)).thenReturn(this.mockRoleScope);
 
         RoleRepresentation roleToRemove = new RoleRepresentation(roleName, "desc", false);
         RoleRepresentation otherRole = new RoleRepresentation("OTHER_ROLE", "desc", false);
@@ -500,8 +502,7 @@ class UsuarioKeycloakAdapterTest {
 
         RoleRepresentation roleToAdd = new RoleRepresentation(roleName, "new desc", false);
 
-        when(this.rolesResource.get(roleName)).thenReturn(this.mockRoleResource);
-        when(this.mockRoleResource.toRepresentation()).thenReturn(roleToAdd);
+        when(this.resourceClient.role(roleName)).thenReturn(roleToAdd);
         doNothing().when(this.mockRoleScope).add(anyList());
 
         this.adapter.updateAdminRole(userId, mockTipo, true);
@@ -512,8 +513,8 @@ class UsuarioKeycloakAdapterTest {
         verify(this.mockRoleScope, times(1)).remove(removeCaptor.capture());
         assertEquals(1, removeCaptor.getValue().size());
 
-        verify(this.rolesResource, times(1)).get(roleName);
-        verify(this.mockRoleResource, times(1)).toRepresentation();
+        verify(this.resourceClient, times(1)).role(roleName);
+        verify(this.mockRoleMapping, never()).realmLevel();
         ArgumentCaptor<List<RoleRepresentation>> addCaptor = ArgumentCaptor.forClass(List.class);
         verify(this.mockRoleScope, times(1)).add(addCaptor.capture());
         assertEquals(1, addCaptor.getValue().size());
@@ -530,7 +531,7 @@ class UsuarioKeycloakAdapterTest {
 
         when(this.usersResource.get(userId)).thenReturn(this.userResource);
         when(this.userResource.roles()).thenReturn(this.mockRoleMapping);
-        when(this.mockRoleMapping.realmLevel()).thenReturn(this.mockRoleScope);
+        when(this.mockRoleMapping.clientLevel(CLIENT_UUID)).thenReturn(this.mockRoleScope);
 
         RoleRepresentation roleToRemove = new RoleRepresentation(roleName, "desc", false);
         List<RoleRepresentation> existingRoles = List.of(roleToRemove);
@@ -543,22 +544,21 @@ class UsuarioKeycloakAdapterTest {
         verify(this.mockRoleScope, times(1)).listAll();
         verify(this.mockRoleScope, times(1)).remove(anyList());
 
-        verify(this.rolesResource, never()).get(anyString());
-        verify(this.mockRoleResource, never()).toRepresentation();
+        verify(this.resourceClient, never()).role(anyString());
         verify(this.mockRoleScope, never()).add(anyList());
     }
 
     @Test
     public void test_hasAdminRole_should_return_true_when_user_has_admin_role() {
         String userId = "user-id-main";
-        String roleName = "admin-sistemas";
+        String roleName = "admin";
 
         TipoAcesso mockTipo = mock(TipoAcesso.class);
         when(mockTipo.getAdminRole()).thenReturn(roleName);
 
         when(this.usersResource.get(userId)).thenReturn(this.userResource);
         when(this.userResource.roles()).thenReturn(this.mockRoleMapping);
-        when(this.mockRoleMapping.realmLevel()).thenReturn(this.mockRoleScope);
+        when(this.mockRoleMapping.clientLevel(CLIENT_UUID)).thenReturn(this.mockRoleScope);
         when(this.mockRoleScope.listAll()).thenReturn(List.of(
                 new RoleRepresentation(roleName, "desc", false),
                 new RoleRepresentation("other", "desc", false)
@@ -570,16 +570,16 @@ class UsuarioKeycloakAdapterTest {
     @Test
     public void test_hasAdminRole_should_return_false_when_user_lacks_admin_role() {
         String userId = "user-id-regular";
-        String roleName = "admin-sistemas";
+        String roleName = "admin";
 
         TipoAcesso mockTipo = mock(TipoAcesso.class);
         when(mockTipo.getAdminRole()).thenReturn(roleName);
 
         when(this.usersResource.get(userId)).thenReturn(this.userResource);
         when(this.userResource.roles()).thenReturn(this.mockRoleMapping);
-        when(this.mockRoleMapping.realmLevel()).thenReturn(this.mockRoleScope);
+        when(this.mockRoleMapping.clientLevel(CLIENT_UUID)).thenReturn(this.mockRoleScope);
         when(this.mockRoleScope.listAll()).thenReturn(List.of(
-                new RoleRepresentation("usuarios-sistemas", "desc", false)
+                new RoleRepresentation("usuarios", "desc", false)
         ));
 
         assertFalse(this.adapter.hasAdminRole(userId, mockTipo));

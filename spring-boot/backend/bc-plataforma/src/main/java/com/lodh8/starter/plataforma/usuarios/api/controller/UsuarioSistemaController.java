@@ -23,21 +23,21 @@ public class UsuarioSistemaController {
     private final UsuarioSistemaDTOMapper mapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('admin-sistemas', 'usuarios-sistemas')")
+    @PreAuthorize("hasAnyAuthority('admin', 'usuarios')")
     public ResponseEntity<Collection<UsuarioSistemaDTO>> findAll(UsuarioSistemaSearchRequest requestEntity) {
         var usuarios = service.findAll(mapper.domain(requestEntity));
         return ResponseEntity.ok(usuarios.stream().map(mapper::dto).toList());
     }
 
     @GetMapping("{id}")
-    @PreAuthorize("hasAnyAuthority('admin-sistemas', 'usuarios-sistemas')")
+    @PreAuthorize("hasAnyAuthority('admin', 'usuarios')")
     public ResponseEntity<UsuarioSistemaDTO> findById(@PathVariable("id") UUID id) {
         var usuario = service.findById(id).orElseThrow(() -> new NotFoundException("usuário não encontrado"));
         return ResponseEntity.ok(mapper.dto(usuario));
     }
 
     @GetMapping("{id}/grupo")
-    @PreAuthorize("hasAnyAuthority('admin-sistemas', 'usuarios-sistemas')")
+    @PreAuthorize("hasAnyAuthority('admin', 'usuarios')")
     public ResponseEntity<UsuarioSistemaGrupoDTO> findGrupoById(@PathVariable("id") UUID id) {
         if (service.findById(id).isEmpty()) {
             throw new NotFoundException("usuário não encontrado");
@@ -50,35 +50,35 @@ public class UsuarioSistemaController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyAuthority('admin-sistemas', 'usuarios-sistemas')")
+    @PreAuthorize("hasAnyAuthority('admin', 'usuarios')")
     public ResponseEntity<UsuarioSistemaDTO> register(@RequestBody UsuarioSistemaRegisterRequest requestEntity) throws ValidatorException {
         var usuario = service.register(mapper.domain(requestEntity));
         return ResponseEntity.ok(mapper.dto(usuario));
     }
 
     @PutMapping("{id}")
-    @PreAuthorize("hasAnyAuthority('admin-sistemas', 'usuarios-sistemas')")
+    @PreAuthorize("hasAnyAuthority('admin', 'usuarios')")
     public ResponseEntity<Void> update(@PathVariable("id") UUID id, @RequestBody UsuarioSistemaUpdateRequest requestEntity) throws ValidatorException {
         service.update(id, mapper.domain(requestEntity));
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("{id}/ativar")
-    @PreAuthorize("hasAnyAuthority('admin-sistemas', 'usuarios-sistemas')")
+    @PreAuthorize("hasAnyAuthority('admin', 'usuarios')")
     public ResponseEntity<Void> ativar(@PathVariable("id") UUID id) {
         service.ativar(id);
         return ResponseEntity.accepted().build();
     }
 
     @DeleteMapping("{id}/inativar")
-    @PreAuthorize("hasAnyAuthority('admin-sistemas', 'usuarios-sistemas')")
+    @PreAuthorize("hasAnyAuthority('admin', 'usuarios')")
     public ResponseEntity<Void> inativar(@PathVariable("id") UUID id) {
         service.inativar(id);
         return ResponseEntity.accepted().build();
     }
 
     @PutMapping("{id}/reset-password")
-    @PreAuthorize("hasAnyAuthority('admin-sistemas', 'usuarios-sistemas')")
+    @PreAuthorize("hasAnyAuthority('admin', 'usuarios')")
     public ResponseEntity<Void> resetPassword(@PathVariable("id") UUID id) {
         service.resetPassword(id);
         return ResponseEntity.accepted().build();

@@ -1,6 +1,6 @@
 # Histórico de logins (`/administracao/seguranca/historico-logins`)
 
-Entity: `historico-login`. Permissão: `seguranca-historico-login-sistemas`. Breadcrumb: Administração → Segurança → Histórico de logins.
+Entity: `historico-login`. Permissão: `seguranca-historico-login`. Breadcrumb: Administração → Segurança → Histórico de logins.
 
 - **Search (URL):** `de?: yyyy-MM-dd`, `ate?: yyyy-MM-dd`, `email?`, `tipo?: 'ST'|'CL'`, `relacionadoId?`, `page`, `sort?` (`dataEvento`|`nome`), `order?` (default `dataEvento desc`).
 - **Request ao backend:** `dataEventoDe` = início do dia local em ISO; `dataEventoAte` = fim do dia (23:59:59.999) em ISO.

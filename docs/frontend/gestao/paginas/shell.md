@@ -5,7 +5,7 @@
 `_auth/route.tsx`:
 - `beforeLoad`: `getViewer()` (server fn). Sem sessão → `/login?redirect`. Retorna `{ viewer }` ao contexto.
 - `loader`: `navigationQueryOptions()` (menu filtrado por role no servidor) + `viewerProfileQueryOptions()` (nome/grupo para o user menu).
-- Rotas filhas: `beforeLoad: requireRoles(SISTEMAS.X)` — checagem síncrona sobre `context.viewer`.
+- Rotas filhas: `beforeLoad: requireRoles(ROLES.X)` — checagem síncrona sobre `context.viewer`.
 
 ## Layouts (`PlatformSettings.menuLayout`)
 

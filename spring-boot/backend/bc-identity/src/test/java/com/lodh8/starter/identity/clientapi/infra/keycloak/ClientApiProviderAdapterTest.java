@@ -4,9 +4,9 @@ import com.lodh8.starter.identity.clientapi.domain.ClientApi;
 import com.lodh8.starter.identity.clientapi.domain.ClientApiRegister;
 import com.lodh8.starter.identity.clientapi.domain.ClientApiUpdate;
 import com.lodh8.starter.identity.clientapi.infra.mapper.ClientApiMapper;
+import com.lodh8.starter.identity.infra.keycloak.KeycloakResourceClient;
 import com.lodh8.starter.identity.roles.app.port.RoleProviderPort;
 import com.lodh8.starter.identity.roles.domain.Role;
-import com.lodh8.starter.identity.roles.infra.mapper.RoleMapper;
 import com.lodh8.starter.shared.models.enums.TipoAcesso;
 import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,7 +36,7 @@ class ClientApiProviderAdapterTest {
     private UsersResource usersResource;
     private ClientApiMapper clientApiMapper;
     private RoleProviderPort roleProvider;
-    private RoleMapper roleMapper;
+    private KeycloakResourceClient resourceClient;
     private ClientApiProviderAdapter adapter;
 
     @BeforeEach
@@ -45,16 +45,15 @@ class ClientApiProviderAdapterTest {
         usersResource = mock(UsersResource.class);
         clientApiMapper = mock(ClientApiMapper.class);
         roleProvider = mock(RoleProviderPort.class);
-        roleMapper = mock(RoleMapper.class);
-        adapter = new ClientApiProviderAdapter(clientsResource, usersResource, clientApiMapper, roleProvider, roleMapper);
+        resourceClient = mock(KeycloakResourceClient.class);
+        adapter = new ClientApiProviderAdapter(clientsResource, usersResource, clientApiMapper, roleProvider, resourceClient);
     }
 
     @Test
-    void findById_whenClientExists_shouldReturnClientApi() {
+    void findById_whenClientExists_shouldReturnClientApiSemTipo() {
         String clientId = "test-client-id";
         String userId = "test-user-id";
         ClientResource clientResource = mock(ClientResource.class);
-        UserResource userResource = mock(UserResource.class);
         ClientRepresentation clientRep = new ClientRepresentation();
         clientRep.setId(clientId);
         clientRep.setClientId("client-id");
@@ -63,20 +62,19 @@ class ClientApiProviderAdapterTest {
 
         UserRepresentation userRep = new UserRepresentation();
         userRep.setId(userId);
-        userRep.setAttributes(Collections.singletonMap(TipoAcesso.APPLICATION_TYPE_KEY, Collections.singletonList("CLIENTE")));
 
         when(clientsResource.get(clientId)).thenReturn(clientResource);
         when(clientResource.toRepresentation()).thenReturn(clientRep);
         when(clientResource.getServiceAccountUser()).thenReturn(userRep);
-        when(usersResource.get(userId)).thenReturn(userResource);
-        when(userResource.toRepresentation()).thenReturn(userRep);
-        when(clientApiMapper.mapAttributesToTipo(any())).thenReturn(TipoAcesso.CLIENTE_SISTEMA);
 
         Optional<ClientApi> result = adapter.findById(clientId);
 
         assertTrue(result.isPresent());
         assertEquals(clientId, result.get().id());
-        verify(clientsResource).get(clientId);
+        assertEquals(userId, result.get().serviceAccountId());
+        assertNull(result.get().tipo());
+        assertNull(result.get().relacionadoId());
+        verifyNoInteractions(usersResource);
     }
 
     @Test
@@ -100,7 +98,6 @@ class ClientApiProviderAdapterTest {
         });
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exception.getStatusCode());
-        verify(clientApiMapper, never()).mapAttributesToTipo(any());
     }
 
     @Test
@@ -120,7 +117,7 @@ class ClientApiProviderAdapterTest {
     }
 
     @Test
-    void register_shouldCreateClientAndReturnClientApi() throws Exception {
+    void register_criaClientEAtribuiClientRoleSemGravarAtributos() throws Exception {
         ClientApiRegister register = new ClientApiRegister("new-client", "New Client", TipoAcesso.CLIENTE_SISTEMA, true);
         ClientRepresentation clientRep = new ClientRepresentation();
         Response response = mock(Response.class);
@@ -136,22 +133,20 @@ class ClientApiProviderAdapterTest {
         when(clientsResource.get("new-id")).thenReturn(clientResource);
         when(clientResource.getServiceAccountUser()).thenReturn(userRep);
         when(usersResource.get("user-id")).thenReturn(userResource);
-        when(userResource.toRepresentation()).thenReturn(userRep);
-        doNothing().when(userResource).update(any(UserRepresentation.class));
 
         Role role = mock(Role.class);
         when(role.nome()).thenReturn("New Client");
         RoleRepresentation roleRep = new RoleRepresentation();
         when(roleProvider.findAllByTipo(TipoAcesso.CLIENTE_SISTEMA)).thenReturn(List.of(role));
-        when(roleMapper.representation(role)).thenReturn(roleRep);
+        when(resourceClient.uuid()).thenReturn("starter-uuid");
+        when(resourceClient.role("New Client")).thenReturn(roleRep);
         RoleMappingResource roleMappingResource = mock(RoleMappingResource.class);
         RoleScopeResource roleScopeResource = mock(RoleScopeResource.class);
         when(userResource.roles()).thenReturn(roleMappingResource);
-        when(roleMappingResource.realmLevel()).thenReturn(roleScopeResource);
+        when(roleMappingResource.clientLevel("starter-uuid")).thenReturn(roleScopeResource);
 
-        // Mocking the final findById call
         ClientApiProviderAdapter spyAdapter = spy(adapter);
-        ClientApi expectedApi = new ClientApi("new-id", "new-client", "New Client", TipoAcesso.CLIENTE_SISTEMA, true);
+        ClientApi expectedApi = new ClientApi("new-id", "new-client", "New Client", "user-id", null, null, true);
         doReturn(Optional.of(expectedApi)).when(spyAdapter).findById("new-id");
 
         ClientApi result = spyAdapter.register(register);
@@ -159,31 +154,9 @@ class ClientApiProviderAdapterTest {
         assertNotNull(result);
         assertEquals("new-id", result.id());
         verify(clientsResource).create(any(ClientRepresentation.class));
-        verify(userResource).update(any(UserRepresentation.class));
-        verify(roleScopeResource).add(anyList());
-    }
-
-    @Test
-    void updateRelacionadoId_shouldUpdateUserAttributes() {
-        String clientId = "client-id";
-        String relacionadoId = "rel-id";
-        ClientResource clientResource = mock(ClientResource.class);
-        UserResource userResource = mock(UserResource.class);
-        UserRepresentation userRep = new UserRepresentation();
-        userRep.setId("user-id");
-        userRep.setAttributes(new java.util.HashMap<>());
-
-        when(clientsResource.get(clientId)).thenReturn(clientResource);
-        when(clientResource.getServiceAccountUser()).thenReturn(userRep);
-        when(usersResource.get("user-id")).thenReturn(userResource);
-        when(userResource.toRepresentation()).thenReturn(userRep);
-
-        adapter.updateRelacionadoId(clientId, relacionadoId);
-
-        ArgumentCaptor<UserRepresentation> captor = ArgumentCaptor.forClass(UserRepresentation.class);
-        verify(userResource).update(captor.capture());
-        assertTrue(captor.getValue().getAttributes().containsKey(TipoAcesso.APPLICATION_RELACIONADO_ID_KEY));
-        assertEquals(relacionadoId, captor.getValue().getAttributes().get(TipoAcesso.APPLICATION_RELACIONADO_ID_KEY).get(0));
+        verify(userResource, never()).update(any(UserRepresentation.class));
+        verify(roleMappingResource, never()).realmLevel();
+        verify(roleScopeResource).add(List.of(roleRep));
     }
 
     @Test

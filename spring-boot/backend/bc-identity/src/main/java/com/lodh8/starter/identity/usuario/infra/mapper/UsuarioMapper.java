@@ -1,16 +1,16 @@
 package com.lodh8.starter.identity.usuario.infra.mapper;
 
-import com.herculanoleo.spring.me.models.enums.MapperEnum;
 import com.lodh8.starter.identity.usuario.domain.Usuario;
 import com.lodh8.starter.identity.usuario.domain.UsuarioRegister;
-import com.lodh8.starter.shared.models.enums.TipoAcesso;
 import org.keycloak.representations.idm.CredentialRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
-import org.mapstruct.*;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingConstants;
+import org.mapstruct.Named;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface UsuarioMapper {
@@ -59,38 +59,11 @@ public interface UsuarioMapper {
         return Collections.singletonList(credential);
     }
 
-    @AfterMapping
-    default void mapCustomAttributes(@MappingTarget UserRepresentation representation, UsuarioRegister dto) {
-        representation.setAttributes(dto.attributes());
-    }
-
     @Mapping(source = "id", target = "id")
     @Mapping(source = "firstName", target = "nome")
     @Mapping(source = "email", target = "email")
     @Mapping(source = "emailVerified", target = "emailVerified")
     @Mapping(source = "enabled", target = "enabled")
-    @Mapping(source = "attributes", target = "relacionadoId", qualifiedByName = "mapAttributesToRelacionadoId")
-    @Mapping(source = "attributes", target = "tipo", qualifiedByName = "mapAttributesToTipo")
     Usuario dto(UserRepresentation representation);
-
-    @Named("mapAttributesToRelacionadoId")
-    default String mapAttributesToRelacionadoId(Map<String, List<String>> attributes) {
-        var values = attributes.get(TipoAcesso.APPLICATION_RELACIONADO_ID_KEY);
-        if (values == null || values.isEmpty()) {
-            return null;
-        }
-        return values.getFirst();
-    }
-
-    @Named("mapAttributesToTipo")
-    default TipoAcesso mapAttributesToTipo(Map<String, List<String>> attributes) {
-        var values = attributes.get(TipoAcesso.APPLICATION_TYPE_KEY);
-
-        if (values == null || values.isEmpty()) {
-            return TipoAcesso.ANONYMOUS;
-        }
-
-        return MapperEnum.fromValue(values.getFirst(), TipoAcesso.class);
-    }
 
 }

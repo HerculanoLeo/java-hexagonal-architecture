@@ -158,7 +158,8 @@ public class UsuarioSistemaServiceImpl implements UsuarioSistemaService {
                 requestEntity.main(),
                 requestEntity.nome(),
                 entity.email(),
-                grupoId
+                grupoId,
+                TipoAcesso.USUARIO_SISTEMA
         ));
 
         this.repository.update(id, requestEntity);

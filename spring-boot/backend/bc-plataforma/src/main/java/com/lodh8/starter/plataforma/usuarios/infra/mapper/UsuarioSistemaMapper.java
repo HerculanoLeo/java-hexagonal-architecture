@@ -32,7 +32,6 @@ public interface UsuarioSistemaMapper {
     @Mapping(target = "enabled", ignore = true)
     @Mapping(target = "emailVerified", ignore = true)
     @Mapping(target = "tipo", expression = "java(tipo())")
-    @Mapping(target = "relacionadoId", ignore = true)
     @Mapping(target = "redirectAction", ignore = true)
     UsuarioRegister domain(UsuarioSistemaRegister requestEntity);
 

@@ -18,7 +18,7 @@ export type UsuarioGrupo = z.infer<typeof usuarioGrupoSchema>;
 export const usuarioSchema = z.object({
 	id: z.string(),
 	email: z.string(),
-	/** Sincronizado com `admin-sistemas` no IdP. */
+	/** Sincronizado com a client role `admin` no IdP. */
 	main: z
 		.boolean()
 		.nullish()

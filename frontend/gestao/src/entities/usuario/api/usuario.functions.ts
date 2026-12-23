@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { isApiStatus } from '@/shared/api/api-error';
 import { backend } from '@/shared/api/backend-client.server';
 import { sentinelValidator } from '@/shared/api/validation';
-import { SISTEMAS, roleMiddleware } from '@/shared/auth';
+import { ROLES, roleMiddleware } from '@/shared/auth';
 import { byIdSchema } from '@/shared/model/by-id';
 
 import {
@@ -17,7 +17,7 @@ import {
 import type { Usuario, UsuarioDetalhe } from '../model/usuario';
 
 const endpoint = '/sistema/usuario';
-const usuariosRole = roleMiddleware(SISTEMAS.USUARIOS);
+const usuariosRole = roleMiddleware(ROLES.USUARIOS);
 
 const byId = (id: string, suffix = '') =>
 	`${endpoint}/${encodeURIComponent(id)}${suffix}`;

@@ -1,2 +1,2 @@
 INSERT INTO notificacao.tb_notificacao_configuracao(codigo, valor)
-VALUES ('default_url_link', 'http://localhost:5137');
+VALUES ('default_url_link', 'http://localhost:3000');

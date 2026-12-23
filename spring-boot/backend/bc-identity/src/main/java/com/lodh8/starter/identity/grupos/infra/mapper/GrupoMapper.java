@@ -8,6 +8,7 @@ import org.keycloak.representations.idm.GroupRepresentation;
 import org.mapstruct.*;
 
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -35,10 +36,21 @@ public interface GrupoMapper {
 
     @Mapping(target = "id", source = "id")
     @Mapping(target = "nome", source = ".", qualifiedByName = "mapNomeInternoToNome")
-    @Mapping(target = "roles", source = "realmRoles")
+    @Mapping(target = "roles", ignore = true)
     @Mapping(source = "attributes", target = "relacionadoId", qualifiedByName = "mapAttributesToRelacionadoId")
     @Mapping(source = "attributes", target = "tipo", qualifiedByName = "mapAttributesToTipo")
     Grupo dto(GroupRepresentation representation);
+
+    /**
+     * @param roles client roles do resource client atribuídas ao grupo.
+     */
+    default Grupo dto(GroupRepresentation representation, Collection<String> roles) {
+        var grupo = dto(representation);
+        if (grupo == null) {
+            return null;
+        }
+        return new Grupo(grupo.id(), grupo.relacionadoId(), grupo.nome(), roles, grupo.tipo());
+    }
 
     @Named("mapNomeInternoToNome")
     default String mapNomeInternoToNome(GroupRepresentation representation) {

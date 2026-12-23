@@ -51,7 +51,7 @@ api:
   web:
     cors:
       allowed-origins:
-        - 'http://localhost:5137'
+        - 'http://localhost:3000'
   oauth:
     keycloak:
       url: https://keycloak.dummy.com

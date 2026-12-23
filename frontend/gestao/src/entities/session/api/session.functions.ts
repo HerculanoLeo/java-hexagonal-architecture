@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 
 import { backend } from '@/shared/api/backend-client.server';
-import { SISTEMAS, roleMiddleware } from '@/shared/auth';
+import { ROLES, roleMiddleware } from '@/shared/auth';
 import {
 	destroyCurrentSession,
 	destroySessionById,
@@ -16,7 +16,7 @@ import {
 } from '../model/session';
 import type { UsuariosOnlineResult } from '../model/session';
 
-const onlineRole = roleMiddleware(SISTEMAS.SEGURANCA_USUARIOS_ONLINE);
+const onlineRole = roleMiddleware(ROLES.SEGURANCA_USUARIOS_ONLINE);
 
 export const listUsuariosOnline = createServerFn({ method: 'GET' })
 	.middleware([onlineRole])

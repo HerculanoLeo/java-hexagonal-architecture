@@ -24,7 +24,7 @@ public class UsuarioSistemaDTO {
 
     /**
      * Usuário principal: persistido em {@code tb_sistema_usuario.main} e sincronizado
-     * com a realm role {@code admin-sistemas} no Keycloak.
+     * com a client role {@code admin} do resource client ({@code starter}) no Keycloak.
      */
     private boolean main;
 

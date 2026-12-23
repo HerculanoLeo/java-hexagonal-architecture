@@ -1,6 +1,6 @@
 # Usuários
 
-Entity: `usuario`. Permissão: `usuarios-sistemas`. Breadcrumb base: Administração → Acesso → Usuários.
+Entity: `usuario`. Permissão: `usuarios`. Breadcrumb base: Administração → Acesso → Usuários.
 
 ## Lista `/administracao/acesso/usuarios`
 

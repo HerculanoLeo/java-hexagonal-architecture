@@ -3,17 +3,19 @@
 Levantado a partir de `frontend/gestao` (versão preliminar). Cada item é critério de paridade da reescrita.
 Legenda da coluna **Correção**: comportamento que muda intencionalmente na reescrita.
 
-## Permissões (`SISTEMAS`)
+## Permissões (`ROLES`)
+
+Client roles do client de audiência `starter` (`resource_access.starter.roles`).
 
 | Enum | Role | Uso |
 |------|------|-----|
-| `ADMIN` | `admin-sistemas` | Bypass de qualquer checagem; nunca atribuível a grupo |
-| `USUARIOS` | `usuarios-sistemas` | Usuários |
-| `GRUPOS` | `grupos-sistemas` | Grupos |
-| `SEGURANCA_USUARIOS_ONLINE` | `seguranca-usuarios-ativos-sistemas` | Usuários Online |
-| `SEGURANCA_HISTORICO_LOGINS` | `seguranca-historico-login-sistemas` | Histórico de logins |
-| `CONFIGURACAO` | `configuracao-sistemas` | Configurações |
-| `NOTIFICACAO` | `notificacao-sistemas` | Reservada (roadmap) |
+| `ADMIN` | `admin` | Bypass de qualquer checagem; nunca atribuível a grupo |
+| `USUARIOS` | `usuarios` | Usuários |
+| `GRUPOS` | `grupos` | Grupos |
+| `SEGURANCA_USUARIOS_ONLINE` | `seguranca-usuarios-ativos` | Usuários Online |
+| `SEGURANCA_HISTORICO_LOGINS` | `seguranca-historico-login` | Histórico de logins |
+| `CONFIGURACAO` | `configuracao` | Configurações |
+| `NOTIFICACAO` | `notificacao` | Reservada (roadmap) |
 
 ## Rotas
 
@@ -46,7 +48,7 @@ Shell autenticado: [shell](paginas/shell.md).
 
 | Método | Path (`/api/v1`) | Entity | Uso |
 |--------|------------------|--------|-----|
-| GET | `/auth/me` | viewer | Usuário autenticado |
+| GET | `/auth/me` | viewer | Usuário autenticado; `tipo` alimenta `applicationType` da sessão (login/refresh) |
 | PUT | `/auth/me` | viewer | Atualiza `nome` |
 | GET | `/auth/grupo` | viewer | Grupo do usuário (404/204 → sem grupo) |
 | PUT | `/auth/me/senha` | viewer | Troca senha |
@@ -72,7 +74,7 @@ Shell autenticado: [shell](paginas/shell.md).
 
 | Modelo | Uso |
 |--------|-----|
-| `AuthSession` | Sessão OIDC (tokens criptografados, IP, UA, expiração). Fonte de Usuários Online |
+| `AuthSession` | Sessão OIDC (tokens criptografados, IP, UA, expiração, `applicationType` vindo de `GET /auth/me`). Fonte de Usuários Online |
 | `Menu` | Árvore de navegação filtrada por role (fallback `DEFAULT_MENU_NODES`) |
 | `PlatformSettings` | Branding white-label (cores em JSON validado por zod) |
 
