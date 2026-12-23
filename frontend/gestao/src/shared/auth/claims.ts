@@ -28,6 +28,15 @@ export function readClaimPath(claims: TokenClaims | undefined, path: string) {
 	return current;
 }
 
+/** Mesma ordem do backend (`LoggingMdcFilter`): `preferred_username` → `azp` → `sub`. */
+export function resolveUsername(claims: TokenClaims | undefined) {
+	for (const key of ['preferred_username', 'azp', 'sub']) {
+		const value = claims?.[key];
+		if (typeof value === 'string' && value.trim()) return value.trim();
+	}
+	return undefined;
+}
+
 export function parseClaimPaths(value: string) {
 	return value
 		.split(',')

@@ -14,8 +14,16 @@ import {
 	getSessionCookieName,
 	isProduction,
 } from '@/shared/config/env.server';
+import { setLogUsuario } from '@/shared/lib/log-context.server';
+import { maskIdentifier } from '@/shared/lib/log-mask.server';
+import { getLogger, logStep } from '@/shared/lib/logger.server';
 
-import { decodeJwtPayload, extractRoles, parseClaimPaths } from './claims';
+import {
+	decodeJwtPayload,
+	extractRoles,
+	parseClaimPaths,
+	resolveUsername,
+} from './claims';
 import {
 	decrypt,
 	deriveKey,
@@ -107,12 +115,17 @@ async function fetchApplicationType(
 		);
 		return parseTipoAcesso(me?.tipo) ?? null;
 	} catch (error) {
-		console.warn(
-			'[auth] falha ao obter tipo de acesso em /auth/me:',
-			error instanceof Error ? error.message : error,
+		getLogger().warn(
+			{ err: error },
+			'auth tipoAcesso.obter path=/auth/me resultado=falha tipo=null',
 		);
 		return null;
 	}
+}
+
+/** `usuario` do log como no backend (`LoggingMdcFilter`): preferred_username → azp → sub. */
+function bindLogUsuario(accessToken: string, subject: string) {
+	setLogUsuario(resolveUsername(decodeJwtPayload(accessToken)) ?? subject);
 }
 
 function buildViewer(
@@ -192,6 +205,11 @@ export async function createSession(
 		cookieValue,
 		sessionCookieOptions(maxAgeSeconds),
 	);
+	bindLogUsuario(tokens.access_token, subject);
+	logStep(
+		(show) =>
+			`auth session.criar sessionId=${show(id)} subject=${show(subject)} tipo=${applicationType ?? '-'} maxAgeS=${maxAgeSeconds} resultado=ok`,
+	);
 
 	return buildViewer(
 		id,
@@ -213,7 +231,14 @@ async function refreshSession(
 ): Promise<ResolvedSession | null> {
 	const key = tokenKey();
 	const refreshToken = decrypt(encryptedRefreshToken, key);
-	if (!refreshToken) return null;
+	if (!refreshToken) {
+		logStep(
+			(show) =>
+				`auth session.refresh sessionId=${show(id)} resultado=refresh-ilegivel`,
+		);
+		return null;
+	}
+	logStep((show) => `auth session.refresh sessionId=${show(id)} inicio`);
 	try {
 		const config = await getOidcConfig();
 		const tokens = await client.refreshTokenGrant(config, refreshToken);
@@ -254,8 +279,16 @@ async function refreshSession(
 			),
 		};
 		cacheSession(id, { session, accessTokenExpiresAt, lastSeenAt: now });
+		logStep(
+			(show) =>
+				`auth session.refresh sessionId=${show(id)} tipo=${applicationType ?? '-'} resultado=ok`,
+		);
 		return session;
-	} catch {
+	} catch (error) {
+		getLogger().warn(
+			{ err: error },
+			`auth session.refresh sessionId=${maskIdentifier(id)} resultado=falha`,
+		);
 		return null;
 	}
 }
@@ -266,6 +299,10 @@ async function loadSession(id: string): Promise<ResolvedSession | null> {
 	const now = Date.now();
 	if (!row || row.expiresAt.getTime() <= now) {
 		if (row) await prisma.authSession.deleteMany({ where: { id } });
+		logStep(
+			(show) =>
+				`auth session.carregar sessionId=${show(id)} resultado=${row ? 'expirada' : 'inexistente'}`,
+		);
 		return null;
 	}
 
@@ -279,7 +316,13 @@ async function loadSession(id: string): Promise<ResolvedSession | null> {
 	};
 
 	if (row.accessTokenExpiresAt.getTime() - now < REFRESH_SKEW_MS) {
-		if (!row.refreshToken) return null;
+		if (!row.refreshToken) {
+			logStep(
+				(show) =>
+					`auth session.carregar sessionId=${show(id)} resultado=expirada-sem-refresh`,
+			);
+			return null;
+		}
 		let pending = refreshLocks.get(id);
 		if (!pending) {
 			pending = refreshSession(id, row.refreshToken, base).finally(() =>
@@ -291,7 +334,12 @@ async function loadSession(id: string): Promise<ResolvedSession | null> {
 	}
 
 	const accessToken = decrypt(row.accessToken, key);
-	if (!accessToken) return null;
+	if (!accessToken) {
+		getLogger().warn(
+			`auth session.carregar sessionId=${maskIdentifier(id)} resultado=token-ilegivel`,
+		);
+		return null;
+	}
 
 	const session: ResolvedSession = {
 		accessToken,
@@ -338,12 +386,15 @@ export async function getCurrentSession(): Promise<ResolvedSession | null> {
 
 	const hit = cache.get(id);
 	if (hit && hit.accessTokenExpiresAt - now >= REFRESH_SKEW_MS) {
+		bindLogUsuario(hit.session.accessToken, hit.session.viewer.subject);
 		return hit.session;
 	}
 	cache.delete(id);
 
 	const session = await loadSessionOnce(id);
-	if (!session) {
+	if (session) {
+		bindLogUsuario(session.accessToken, session.viewer.subject);
+	} else {
 		await destroySessionById(id);
 		clearSessionCookie();
 	}
@@ -363,6 +414,10 @@ export async function destroySessionsBySubject(subject: string) {
 	});
 	for (const { id } of rows) cache.delete(id);
 	await prisma.authSession.deleteMany({ where: { subject } });
+	logStep(
+		(show) =>
+			`auth session.encerrarPorSubject subject=${show(subject)} total=${rows.length}`,
+	);
 }
 
 /** Encerra a sessão do request (logout/401). Retorna o id_token para o logout RP-initiated. */
@@ -378,13 +433,18 @@ export async function destroyCurrentSession(): Promise<{ idToken?: string }> {
 		select: { idToken: true },
 	});
 	await prisma.authSession.deleteMany({ where: { id } });
+	logStep(
+		(show) =>
+			`auth session.encerrar sessionId=${show(id)} resultado=${row ? 'ok' : 'inexistente'}`,
+	);
 	const idToken = row?.idToken ? decrypt(row.idToken, tokenKey()) : undefined;
 	return { idToken };
 }
 
 /** Limpeza oportunista de sessões expiradas. */
 export async function purgeExpiredSessions() {
-	await getPrisma().authSession.deleteMany({
+	const { count } = await getPrisma().authSession.deleteMany({
 		where: { expiresAt: { lt: new Date() } },
 	});
+	getLogger().info(`auth session.purgar total=${count}`);
 }

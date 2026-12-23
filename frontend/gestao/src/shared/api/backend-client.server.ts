@@ -1,5 +1,11 @@
 import { ApiHttpError, parseApiErrorPayload } from './api-error';
 import { getServerEnv } from '@/shared/config/env.server';
+import {
+	REQUEST_ID_HEADER,
+	getLogContext,
+} from '@/shared/lib/log-context.server';
+import { maskPath } from '@/shared/lib/log-mask.server';
+import { getLogger, logStep } from '@/shared/lib/logger.server';
 
 export type QueryValue =
 	| string
@@ -53,6 +59,12 @@ async function readJson(response: Response): Promise<unknown> {
 	}
 }
 
+/** `X-Request-Id` (uid do request). O `traceparent` é injetado pela instrumentação undici (`OTEL_ENABLED`). */
+export function correlationHeaders(): Record<string, string> {
+	const uid = getLogContext()?.uid;
+	return uid ? { [REQUEST_ID_HEADER]: uid } : {};
+}
+
 /**
  * Cliente HTTP do backend Java (`BACKEND_URL`), autenticado com o access token da sessão.
  * Erros viram `ApiHttpError` (falha de rede → 503, sem token → 401).
@@ -63,15 +75,23 @@ export async function backendFetch<T>(
 	{ method = 'GET', params, body, signal }: BackendRequest = {},
 ): Promise<T> {
 	if (!accessToken) {
+		getLogger().warn(
+			`backend ${method} path=${maskPath(path)} resultado=sem-token`,
+		);
 		throw new ApiHttpError(401, { message: 'Sessão expirada.' });
 	}
 
 	const headers = new Headers({
+		...correlationHeaders(),
 		Accept: 'application/json',
 		Authorization: `Bearer ${accessToken}`,
 	});
 	const hasBody = body !== undefined && body !== null;
 	if (hasBody) headers.set('Content-Type', 'application/json');
+
+	const start = performance.now();
+	const elapsed = () => Math.round(performance.now() - start);
+	const edge = `backend ${method} path=${maskPath(path)}`;
 
 	let response: Response;
 	try {
@@ -85,16 +105,30 @@ export async function backendFetch<T>(
 			},
 		);
 	} catch (error) {
-		if (signal?.aborted) throw error;
+		if (signal?.aborted) {
+			getLogger().debug(`${edge} resultado=cancelado duracaoMs=${elapsed()}`);
+			throw error;
+		}
+		getLogger().warn(
+			{ err: error },
+			`${edge} resultado=indisponivel duracaoMs=${elapsed()}`,
+		);
 		throw new ApiHttpError(503, { message: UNAVAILABLE_MESSAGE });
 	}
 
 	if (!response.ok) {
-		throw new ApiHttpError(
-			response.status,
-			parseApiErrorPayload(await readJson(response)),
+		const payload = parseApiErrorPayload(await readJson(response));
+		getLogger().warn(
+			`${edge} status=${response.status} backendUid=${payload.uid ?? '-'} duracaoMs=${elapsed()}`,
 		);
+		throw new ApiHttpError(response.status, payload);
 	}
+
+	const durationMs = elapsed();
+	logStep(
+		(id) =>
+			`backend ${method} path=${maskPath(path, id)} status=${response.status} duracaoMs=${durationMs}`,
+	);
 
 	if (response.status === 202 || response.status === 204) {
 		return undefined as T;

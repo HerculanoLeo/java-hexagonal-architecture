@@ -5,6 +5,8 @@ import {
 } from '@tanstack/react-start/server';
 
 import { getServerEnv, isProduction } from '@/shared/config/env.server';
+import { maskPath } from '@/shared/lib/log-mask.server';
+import { getLogger, logStep } from '@/shared/lib/logger.server';
 
 import { decrypt, deriveKey, encrypt } from './crypto.server';
 import {
@@ -68,6 +70,9 @@ export async function beginLogin(redirectParam: unknown): Promise<string> {
 		state: tx.state,
 		nonce: tx.nonce,
 	});
+	logStep(
+		(show) => `auth login.inicio redirect=${maskPath(tx.redirect, show)}`,
+	);
 	return url.toString();
 }
 
@@ -120,7 +125,11 @@ export async function completeLogin(requestUrl: URL): Promise<CompletedLogin> {
 			expectedNonce: tx.nonce,
 			idTokenExpected: true,
 		});
-	} catch {
+	} catch (error) {
+		getLogger().warn(
+			{ err: error },
+			'auth login.callback etapa=token-exchange resultado=falha',
+		);
 		throw new LoginError('exchange');
 	}
 	const claims = tokens.claims();
@@ -136,6 +145,10 @@ export async function completeLogin(requestUrl: URL): Promise<CompletedLogin> {
 		},
 		claims,
 	);
+	logStep(
+		(show) =>
+			`auth login.fim sessionId=${show(viewer.sessionId)} subject=${show(viewer.subject)} roles=${viewer.roles.length} redirect=${maskPath(tx.redirect, show)} resultado=ok`,
+	);
 	return { viewer, accessToken: tokens.access_token, redirectTo: tx.redirect };
 }
 
@@ -144,15 +157,23 @@ export async function logout(): Promise<string> {
 	const { idToken } = await destroyCurrentSession();
 	try {
 		const config = await getOidcConfig();
-		if (!config.serverMetadata().end_session_endpoint) return '/login';
-		return client
+		if (!config.serverMetadata().end_session_endpoint) {
+			getLogger().info('auth logout resultado=local endSession=ausente');
+			return '/login';
+		}
+		const url = client
 			.buildEndSessionUrl(config, {
 				post_logout_redirect_uri: getPostLogoutRedirectUri(),
 				client_id: getServerEnv().OIDC_CLIENT_ID,
 				...(idToken ? { id_token_hint: idToken } : {}),
 			})
 			.toString();
-	} catch {
+		getLogger().info(
+			`auth logout resultado=idp idTokenHint=${Boolean(idToken)}`,
+		);
+		return url;
+	} catch (error) {
+		getLogger().warn({ err: error }, 'auth logout resultado=fallback-local');
 		return '/login';
 	}
 }

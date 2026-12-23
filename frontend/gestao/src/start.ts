@@ -1,6 +1,10 @@
 import { createCsrfMiddleware, createStart } from '@tanstack/react-start';
 
 import { apiHttpErrorAdapter } from '@/shared/api/api-error';
+import {
+	requestLogMiddleware,
+	serverFnLogMiddleware,
+} from '@/shared/lib/log-middleware';
 
 /** Bloqueia requisições cross-site que alteram estado (server fns POST, logout). */
 const csrfMiddleware = createCsrfMiddleware({
@@ -9,6 +13,8 @@ const csrfMiddleware = createCsrfMiddleware({
 });
 
 export const startInstance = createStart(() => ({
-	requestMiddleware: [csrfMiddleware],
+	// Log primeiro: o uid/X-Request-Id também cobre requisições barradas pelo CSRF.
+	requestMiddleware: [requestLogMiddleware, csrfMiddleware],
+	functionMiddleware: [serverFnLogMiddleware],
 	serializationAdapters: [apiHttpErrorAdapter],
 }));

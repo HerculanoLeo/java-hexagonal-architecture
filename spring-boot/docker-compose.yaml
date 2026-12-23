@@ -56,6 +56,9 @@ services:
       - OIDC_CLIENT_SECRET=${GESTAO_OIDC_CLIENT_SECRET}
       - SESSION_SECRET=${GESTAO_SESSION_SECRET}
       - APP_TIME_ZONE=${TZ}
+      - OTEL_ENABLED=${GESTAO_OTEL_ENABLED:-false}
+      - OTEL_SERVICE_NAME=${GESTAO_OTEL_SERVICE_NAME:-starter-webapp-gestao}
+      - OTEL_RESOURCE_ATTRIBUTES=deployment.environment=${ENVIRONMENT},service.namespace=${NAMESPACE},service.version=${VERSION}
     hostname: starter-webapp-gestao
     networks:
       - starter-network
@@ -63,3 +66,4 @@ services:
       - '5137:3000'
     depends_on:
       - cadastros
+      - otel-collector

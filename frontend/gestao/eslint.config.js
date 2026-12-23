@@ -52,6 +52,8 @@ export default [
 			'@typescript-eslint/array-type': 'off',
 			'@typescript-eslint/require-await': 'off',
 			'pnpm/json-enforce-catalog': 'off',
+			// Servidor: `getLogger()` (`@/shared/lib/logger.server`). Cliente/isomórfico: sem log solto.
+			'no-console': 'error',
 			'no-restricted-syntax': [
 				'error',
 				{
@@ -92,6 +94,11 @@ export default [
 	{
 		files: ['src/shared/db/**', 'prisma/**'],
 		rules: { 'no-restricted-imports': 'off' },
+	},
+	{
+		// Scripts de CLI (seed) e testes E2E escrevem direto no terminal.
+		files: ['prisma/**', 'e2e/**'],
+		rules: { 'no-console': 'off' },
 	},
 	{
 		ignores: [

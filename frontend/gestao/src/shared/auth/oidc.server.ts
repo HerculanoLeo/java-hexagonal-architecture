@@ -1,6 +1,7 @@
 import * as client from 'openid-client';
 
 import { getServerEnv } from '@/shared/config/env.server';
+import { getLogger } from '@/shared/lib/logger.server';
 
 let cached: { key: string; config: Promise<client.Configuration> } | undefined;
 
@@ -10,6 +11,10 @@ export function getOidcConfig(): Promise<client.Configuration> {
 	const key = `${env.OIDC_ISSUER}|${env.OIDC_CLIENT_ID}`;
 	if (cached?.key !== key) {
 		const issuer = new URL(env.OIDC_ISSUER);
+		const edge = `auth oidc.discovery issuer=${issuer.origin}${issuer.pathname} clientId=${env.OIDC_CLIENT_ID}`;
+		getLogger().info(
+			`${edge} confidencial=${Boolean(env.OIDC_CLIENT_SECRET)} inicio`,
+		);
 		const config = client
 			.discovery(
 				issuer,
@@ -20,8 +25,13 @@ export function getOidcConfig(): Promise<client.Configuration> {
 					? { execute: [client.allowInsecureRequests] }
 					: undefined,
 			)
+			.then((result) => {
+				getLogger().info(`${edge} resultado=ok`);
+				return result;
+			})
 			.catch((error: unknown) => {
 				cached = undefined;
+				getLogger().warn({ err: error }, `${edge} resultado=falha`);
 				throw error;
 			});
 		cached = { key, config };

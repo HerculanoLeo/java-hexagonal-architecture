@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
-import { parseServerEnvForTest } from './env.server';
+import { parseServerEnvForTest, resolveLogLevel } from './env.server';
 
 const base = {
 	APP_URL: 'http://localhost:3000',
@@ -20,6 +20,20 @@ describe('env do servidor', () => {
 		expect(env.SESSION_MAX_AGE_SECONDS).toBe(28_800);
 		expect(env.APP_TIME_ZONE).toBe('America/Sao_Paulo');
 		expect(env.OIDC_CLIENT_SECRET).toBeUndefined();
+		expect(env.LOG_LEVEL).toBeUndefined();
+		expect(env.LOG_PRETTY).toBe(false);
+	});
+
+	it('LOG_LEVEL: explícito vence; padrão por NODE_ENV', () => {
+		expect(resolveLogLevel({ NODE_ENV: 'production' })).toBe('info');
+		expect(resolveLogLevel({ NODE_ENV: 'development' })).toBe('debug');
+		expect(resolveLogLevel({ NODE_ENV: 'test' })).toBe('silent');
+		expect(
+			resolveLogLevel({ NODE_ENV: 'production', LOG_LEVEL: 'debug' }),
+		).toBe('debug');
+		expect(() =>
+			parseServerEnvForTest({ ...base, LOG_LEVEL: 'verbose' }),
+		).toThrow();
 	});
 
 	it('rejeita SESSION_SECRET curto e URLs inválidas', () => {

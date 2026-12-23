@@ -10,7 +10,7 @@ export default defineConfig({
 	resolve: { tsconfigPaths: true },
 	plugins: [
 		devtools(),
-		nitro(),
+		nitro({ plugins: ['./src/app/telemetry.plugin.ts'] }),
 		tailwindcss(),
 		tanstackStart(),
 		viteReact(),

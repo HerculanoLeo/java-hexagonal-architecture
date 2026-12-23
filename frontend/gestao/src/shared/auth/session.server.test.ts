@@ -11,10 +11,22 @@ const mocks = vi.hoisted(() => ({
 	},
 	refreshTokenGrant: vi.fn(),
 	backendFetch: vi.fn(),
+	logger: {
+		info: vi.fn(),
+		debug: vi.fn(),
+		warn: vi.fn(),
+		error: vi.fn(),
+	},
+	logStep: vi.fn(),
 }));
 
 vi.mock('@/shared/api/backend-client.server', () => ({
 	backendFetch: mocks.backendFetch,
+}));
+
+vi.mock('@/shared/lib/logger.server', () => ({
+	getLogger: () => mocks.logger,
+	logStep: mocks.logStep,
 }));
 
 vi.mock('@tanstack/react-start/server', () => ({
@@ -295,7 +307,6 @@ describe('tipo de acesso da sessão', () => {
 	});
 
 	it('falha em /auth/me no refresh persiste null sem derrubar a sessão', async () => {
-		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 		mocks.authSession.findUnique.mockResolvedValueOnce(expiringRow('s1'));
 		mocks.refreshTokenGrant.mockResolvedValueOnce({
 			access_token: jwt({}),
@@ -311,7 +322,30 @@ describe('tipo de acesso da sessão', () => {
 				data: expect.objectContaining({ applicationType: null }),
 			}),
 		);
-		expect(warn).toHaveBeenCalled();
-		warn.mockRestore();
+		expect(mocks.logger.warn).toHaveBeenCalledWith(
+			{ err: expect.any(Error) },
+			expect.stringMatching(/^auth tipoAcesso\.obter .*resultado=falha/),
+		);
+	});
+
+	it('logs de etapa nunca carregam tokens', async () => {
+		mocks.authSession.findUnique.mockResolvedValueOnce(expiringRow('s1'));
+		mocks.refreshTokenGrant.mockResolvedValueOnce({
+			access_token: jwt({ preferred_username: 'fulano' }),
+			expires_in: 300,
+		});
+		mocks.backendFetch.mockResolvedValueOnce({ tipo: 'CL' });
+
+		await sessionFor('s1');
+
+		const open = (value: string | null | undefined) => value ?? '-';
+		const messages = mocks.logStep.mock.calls.map((args) =>
+			(args[0] as (show: typeof open) => string)(open),
+		);
+		expect(messages).toEqual([
+			'auth session.refresh sessionId=s1 inicio',
+			'auth session.refresh sessionId=s1 tipo=CL resultado=ok',
+		]);
+		expect(messages.join(' ')).not.toMatch(/access-|refresh-|token=/);
 	});
 });

@@ -32,11 +32,41 @@ class LoggingMdcFilterTest {
         AtomicReference<String> uidDuring = new AtomicReference<>();
         FilterChain chain = (req, res) -> uidDuring.set(LogMdc.uid());
 
-        filter.doFilter(new MockHttpServletRequest(), new MockHttpServletResponse(), chain);
+        var response = new MockHttpServletResponse();
+        filter.doFilter(new MockHttpServletRequest(), response, chain);
 
         assertNotNull(uidDuring.get());
+        assertEquals(uidDuring.get(), response.getHeader(LoggingMdcFilter.REQUEST_ID_HEADER));
         assertNull(LogMdc.uid());
         assertNull(LogMdc.usuario());
+    }
+
+    @Test
+    void reusesValidRequestIdHeader() throws Exception {
+        var request = new MockHttpServletRequest();
+        request.addHeader(LoggingMdcFilter.REQUEST_ID_HEADER, "  bff-req-123_a.b:c  ");
+        var response = new MockHttpServletResponse();
+        AtomicReference<String> uidDuring = new AtomicReference<>();
+
+        filter.doFilter(request, response, (req, res) -> uidDuring.set(LogMdc.uid()));
+
+        assertEquals("bff-req-123_a.b:c", uidDuring.get());
+        assertEquals("bff-req-123_a.b:c", response.getHeader(LoggingMdcFilter.REQUEST_ID_HEADER));
+        assertNull(LogMdc.uid());
+    }
+
+    @Test
+    void ignoresUnsafeRequestIdHeaderAndGeneratesUuid() throws Exception {
+        var request = new MockHttpServletRequest();
+        request.addHeader(LoggingMdcFilter.REQUEST_ID_HEADER, "forjado\nuid=outro");
+        var response = new MockHttpServletResponse();
+        AtomicReference<String> uidDuring = new AtomicReference<>();
+
+        filter.doFilter(request, response, (req, res) -> uidDuring.set(LogMdc.uid()));
+
+        assertNotNull(uidDuring.get());
+        assertNotEquals("forjado\nuid=outro", uidDuring.get());
+        assertEquals(uidDuring.get(), response.getHeader(LoggingMdcFilter.REQUEST_ID_HEADER));
     }
 
     @Test

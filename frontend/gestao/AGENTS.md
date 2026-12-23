@@ -130,20 +130,22 @@ Frontend administrativo (TanStack Start v1 + React 19 + FSD). Specs: [`docs/fron
 
 ## Convenções
 
-| Item             | Regra                                                                                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Server functions | `*.functions.ts` — `createServerFn().middleware([...]).validator(schema).handler()`                                                        |
-| Server-only      | `*.server.ts`, usado só dentro de handlers/middlewares (removido do bundle cliente). Nunca `await import()` defensivo                      |
-| Env              | `getServerEnv()` lido dentro do handler/middleware; nada de `process.env` em module scope                                                  |
-| Auth             | `authMiddleware`/`roleMiddleware(...)` em **toda** server fn privada; `beforeLoad` é só UX                                                 |
-| Dados            | `queryOptions` na entity; loader `ensureQueryData`; componente `useSuspenseQuery`                                                          |
-| Listas           | filtros/paginação/ordem em `validateSearch`                                                                                                |
-| Forms            | `useAppForm` + `validators.onDynamic` com schema Zod espelhando SentinelFlow ([formularios.md](../../docs/frontend/gestao/formularios.md)) |
-| Enums            | objeto `as const` + type homônimo + `z.enum(Obj)`; nada de literal solto (`'ST'`) nem `enum` nativo                                        |
-| Composição       | feature não importa feature: a page compõe (ex.: `actions={<UsuarioStatusActions/>}`)                                                      |
-| Rules            | [`.cursor/rules/`](.cursor/rules/) — arquitetura, domínios, testes                                                                         |
-| Imports          | alias `@/` + public API do slice (`index.ts`)                                                                                              |
-| Arquivos         | kebab-case `{recurso}.{tipo}.ts`; componentes React em `PascalCase.tsx`                                                                    |
+| Item             | Regra                                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Server functions | `*.functions.ts` — `createServerFn().middleware([...]).validator(schema).handler()`                                                                          |
+| Server-only      | `*.server.ts`, usado só dentro de handlers/middlewares (removido do bundle cliente). Nunca `await import()` defensivo                                        |
+| Env              | `getServerEnv()` lido dentro do handler/middleware; nada de `process.env` em module scope                                                                    |
+| Auth             | `authMiddleware`/`roleMiddleware(...)` em **toda** server fn privada; `beforeLoad` é só UX                                                                   |
+| Dados            | `queryOptions` na entity; loader `ensureQueryData`; componente `useSuspenseQuery`                                                                            |
+| Listas           | filtros/paginação/ordem em `validateSearch`                                                                                                                  |
+| Forms            | `useAppForm` + `validators.onDynamic` com schema Zod espelhando SentinelFlow ([formularios.md](../../docs/frontend/gestao/formularios.md))                   |
+| Enums            | objeto `as const` + type homônimo + `z.enum(Obj)`; nada de literal solto (`'ST'`) nem `enum` nativo                                                          |
+| Composição       | feature não importa feature: a page compõe (ex.: `actions={<UsuarioStatusActions/>}`)                                                                        |
+| Logs             | `getLogger()` / `logStep()` server-side (JSON OTel, INFO mascarado / DEBUG aberto); sem `console.*` ([frontend-logging](.cursor/rules/frontend-logging.mdc)) |
+| Telemetria       | Push OTLP (traces, métricas, logs) quando `OTEL_ENABLED=true` (padrão `false`); plugin Nitro `src/app/telemetry.plugin.ts`                                   |
+| Rules            | [`.cursor/rules/`](.cursor/rules/) — arquitetura, domínios, testes, logging                                                                                  |
+| Imports          | alias `@/` + public API do slice (`index.ts`)                                                                                                                |
+| Arquivos         | kebab-case `{recurso}.{tipo}.ts`; componentes React em `PascalCase.tsx`                                                                                      |
 
 ## Comandos
 

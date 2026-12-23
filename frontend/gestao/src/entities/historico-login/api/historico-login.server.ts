@@ -2,6 +2,8 @@ import { getRequestHeader, getRequestIP } from '@tanstack/react-start/server';
 
 import { backendFetch } from '@/shared/api/backend-client.server';
 import type { Viewer } from '@/shared/auth';
+import { maskIdentifier } from '@/shared/lib/log-mask.server';
+import { getLogger, logStep } from '@/shared/lib/logger.server';
 
 /**
  * Registra o login bem-sucedido no backend (chamado no callback OIDC).
@@ -22,10 +24,14 @@ export async function registerLoginHistory(
 				nome: viewer.name,
 			},
 		});
+		logStep(
+			(show) =>
+				`historicoLogin registrar sessionId=${show(viewer.sessionId)} resultado=ok`,
+		);
 	} catch (error) {
-		console.warn(
-			'[auth] falha ao registrar histórico de login:',
-			error instanceof Error ? error.message : error,
+		getLogger().warn(
+			{ err: error },
+			`historicoLogin registrar sessionId=${maskIdentifier(viewer.sessionId)} resultado=falha`,
 		);
 	}
 }

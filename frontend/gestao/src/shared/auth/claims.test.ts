@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { decodeJwtPayload, extractRoles, parseClaimPaths } from './claims';
+import {
+	decodeJwtPayload,
+	extractRoles,
+	parseClaimPaths,
+	resolveUsername,
+} from './claims';
 
 function jwt(payload: object) {
 	const encode = (value: object) =>
@@ -40,5 +45,17 @@ describe('claims', () => {
 				parseClaimPaths(' resource_access.starter.roles, groups ,'),
 			),
 		).toEqual(['configuracao', 'usuarios', 'grupos']);
+	});
+
+	it('resolve o usuário de log como o backend: preferred_username → azp → sub', () => {
+		expect(
+			resolveUsername({ preferred_username: 'ana', azp: 'webapp', sub: 's' }),
+		).toBe('ana');
+		expect(
+			resolveUsername({ preferred_username: ' ', azp: 'webapp', sub: 's' }),
+		).toBe('webapp');
+		expect(resolveUsername({ sub: 's' })).toBe('s');
+		expect(resolveUsername({})).toBeUndefined();
+		expect(resolveUsername(undefined)).toBeUndefined();
 	});
 });

@@ -47,6 +47,7 @@ docs/openbao/        # Secret manager (OpenBao)
 | `frontend-architecture.mdc` | FSD, server fns, rotas, AppShell |
 | `frontend-domains.mdc` | Entity slices, BFF vs Java |
 | `frontend-testing.mdc` | Vitest unitário, Playwright smoke |
+| `frontend-logging.mdc` | Pino JSON (OTel), push OTLP (`OTEL_ENABLED`), INFO mascarado / DEBUG aberto, `uid`/`X-Request-Id` |
 
 ## Fluxo de dados
 

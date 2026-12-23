@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 
 import { ROLES, roleMiddleware } from '@/shared/auth';
 import { sentinelValidator } from '@/shared/api/validation';
+import { getLogger } from '@/shared/lib/logger.server';
 
 import { platformSettingsSchema, toBranding } from '../model/platform-settings';
 import type { Branding, PlatformSettings } from '../model/platform-settings';
@@ -17,9 +18,9 @@ export const getBranding = createServerFn({ method: 'GET' }).handler(
 		try {
 			return toBranding(await loadPlatformSettings());
 		} catch (error) {
-			console.error(
-				'[branding] falha ao ler PlatformSettings; usando defaults',
-				error,
+			getLogger().warn(
+				{ err: error },
+				'branding carregar resultado=falha fallback=defaults',
 			);
 			return toBranding(defaultPlatformSettings());
 		}

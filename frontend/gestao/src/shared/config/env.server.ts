@@ -19,6 +19,35 @@ const schema = {
 	SESSION_MAX_AGE_SECONDS: z.coerce.number().int().positive().default(28_800),
 	/** Fuso usado para converter filtros de data (`yyyy-MM-dd`) em intervalos ISO. */
 	APP_TIME_ZONE: z.string().default('America/Sao_Paulo'),
+	/** Sem valor: `info` em produção, `silent` em teste, `debug` no resto. */
+	LOG_LEVEL: z
+		.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+		.optional(),
+	/** `true` formata com `pino-pretty` (devDependency — só em dev). Padrão: JSON (OTel). */
+	LOG_PRETTY: z.stringbool().default(false),
+	/** Push OTLP (traces, métricas, logs) para o collector. Desligado: API OTel fica no-op. */
+	OTEL_ENABLED: z.stringbool().default(false),
+	OTEL_SERVICE_NAME: z.string().min(1).default('gestao-bff'),
+	/** Base OTLP/HTTP (protobuf); os paths `/v1/{traces,metrics,logs}` são anexados. */
+	OTEL_EXPORTER_OTLP_ENDPOINT: z.url().default('http://otel:4318'),
+	/** `chave=valor,chave2=valor2` (ex.: `deployment.environment=prod,service.namespace=starter`). */
+	OTEL_RESOURCE_ATTRIBUTES: z.string().optional(),
+	OTEL_TRACES_SAMPLER: z
+		.enum([
+			'always_on',
+			'always_off',
+			'traceidratio',
+			'parentbased_always_on',
+			'parentbased_always_off',
+			'parentbased_traceidratio',
+		])
+		.default('parentbased_always_on'),
+	OTEL_TRACES_SAMPLER_ARG: z.coerce.number().min(0).max(1).default(1),
+	OTEL_METRIC_EXPORT_INTERVAL: z.coerce
+		.number()
+		.int()
+		.positive()
+		.default(60_000),
 };
 
 export type ServerEnv = ReturnType<typeof parseServerEnv>;
@@ -47,6 +76,14 @@ export function parseServerEnvForTest(
 
 export function isProduction() {
 	return getServerEnv().NODE_ENV === 'production';
+}
+
+export function resolveLogLevel(
+	env: Pick<ServerEnv, 'NODE_ENV' | 'LOG_LEVEL'>,
+) {
+	if (env.LOG_LEVEL) return env.LOG_LEVEL;
+	if (env.NODE_ENV === 'production') return 'info';
+	return env.NODE_ENV === 'test' ? 'silent' : 'debug';
 }
 
 export function getSessionCookieName() {
