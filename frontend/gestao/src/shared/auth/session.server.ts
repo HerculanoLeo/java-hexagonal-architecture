@@ -5,6 +5,7 @@ import {
 	getRequestIP,
 	setCookie,
 } from '@tanstack/react-start/server';
+import { LRUCache } from 'lru-cache';
 
 import { getPrisma } from '@/shared/db/prisma.server';
 import {
@@ -32,6 +33,7 @@ import { parseTipoAcesso } from './tipo-acesso';
 import type { Viewer } from './viewer';
 
 const CACHE_TTL_MS = 5_000;
+const CACHE_MAX_ENTRIES = 5_000;
 const REFRESH_SKEW_MS = 30_000;
 const LAST_SEEN_THROTTLE_MS = 60_000;
 const TOKEN_KEY_PURPOSE = 'gestao/session-tokens';
@@ -45,11 +47,24 @@ interface CacheEntry {
 	session: ResolvedSession;
 	accessTokenExpiresAt: number;
 	lastSeenAt: number;
-	cachedAt: number;
 }
 
-const cache = new Map<string, CacheEntry>();
+const cache = new LRUCache<string, CacheEntry>({
+	max: CACHE_MAX_ENTRIES,
+	ttl: CACHE_TTL_MS,
+	perf: { now: () => performance.now() },
+});
+const pendingLoads = new Map<string, Promise<ResolvedSession | null>>();
 const refreshLocks = new Map<string, Promise<ResolvedSession | null>>();
+
+/** A entrada nunca sobrevive além de `accessTokenExpiresAt - REFRESH_SKEW_MS`. */
+function cacheSession(id: string, entry: CacheEntry) {
+	const ttl = Math.min(
+		CACHE_TTL_MS,
+		entry.accessTokenExpiresAt - REFRESH_SKEW_MS - Date.now(),
+	);
+	if (ttl > 0) cache.set(id, entry, { ttl });
+}
 
 function tokenKey() {
 	return deriveKey(getServerEnv().SESSION_SECRET, TOKEN_KEY_PURPOSE);
@@ -217,12 +232,7 @@ async function refreshSession(
 				base,
 			),
 		};
-		cache.set(id, {
-			session,
-			accessTokenExpiresAt,
-			lastSeenAt: now,
-			cachedAt: now,
-		});
+		cacheSession(id, { session, accessTokenExpiresAt, lastSeenAt: now });
 		return session;
 	} catch {
 		return null;
@@ -273,13 +283,21 @@ async function loadSession(id: string): Promise<ResolvedSession | null> {
 			.update({ where: { id }, data: { lastSeenAt: new Date(now) } })
 			.catch(() => undefined);
 	}
-	cache.set(id, {
+	cacheSession(id, {
 		session,
 		accessTokenExpiresAt: row.accessTokenExpiresAt.getTime(),
 		lastSeenAt,
-		cachedAt: now,
 	});
 	return session;
+}
+
+function loadSessionOnce(id: string): Promise<ResolvedSession | null> {
+	let pending = pendingLoads.get(id);
+	if (!pending) {
+		pending = loadSession(id).finally(() => pendingLoads.delete(id));
+		pendingLoads.set(id, pending);
+	}
+	return pending;
 }
 
 /**
@@ -293,16 +311,12 @@ export async function getCurrentSession(): Promise<ResolvedSession | null> {
 	const now = Date.now();
 
 	const hit = cache.get(id);
-	if (
-		hit &&
-		now - hit.cachedAt < CACHE_TTL_MS &&
-		hit.accessTokenExpiresAt - now >= REFRESH_SKEW_MS
-	) {
+	if (hit && hit.accessTokenExpiresAt - now >= REFRESH_SKEW_MS) {
 		return hit.session;
 	}
 	cache.delete(id);
 
-	const session = await loadSession(id);
+	const session = await loadSessionOnce(id);
 	if (!session) {
 		await destroySessionById(id);
 		clearSessionCookie();
