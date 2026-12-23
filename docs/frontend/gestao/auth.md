@@ -17,7 +17,9 @@ Tokens **nunca** chegam ao browser; o browser só recebe um cookie httpOnly com 
 | `SESSION_COOKIE_NAME` | não | Padrão `__Host-gestao.sid` em produção (exige HTTPS) e `gestao.sid` fora dela |
 | `SESSION_MAX_AGE_SECONDS` | não | Padrão 8 h (limitado pela expiração do refresh token) |
 | `BACKEND_URL` | sim | Base da API Java (ex.: `http://localhost:9000/api/v1`) |
-| `DATABASE_URL` | sim | PostgreSQL do BFF; o schema vem da URL (`?schema=gestao`) |
+| `DATABASE_URL` | sim | PostgreSQL do BFF (usuário de aplicação, DML); o schema vem da URL (`?schema=gestao`) |
+| `DATABASE_MIGRATION_URL` | não | PostgreSQL usado só pelo Prisma CLI (`migrate deploy` e grant pós-migrate, DDL). Sem ela, usa `DATABASE_URL` |
+| `DATABASE_APP_ROLE` | não | Role que recebe `GRANT` no schema após `migrate deploy`; padrão: username de `DATABASE_URL` |
 | `APP_TIME_ZONE` | não | Fuso dos filtros de data e da exibição de datas. Padrão `America/Sao_Paulo` |
 | `VERSION` | não | Exibida no rodapé |
 

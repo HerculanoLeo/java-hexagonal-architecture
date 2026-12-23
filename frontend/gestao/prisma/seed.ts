@@ -1,16 +1,18 @@
 import 'dotenv/config';
 
-import { PrismaPg } from '@prisma/adapter-pg';
+import {PrismaPg} from '@prisma/adapter-pg';
 
-import { PrismaClient } from '../src/generated/prisma/client';
-import { DEFAULT_MENU_NODES } from '../src/entities/menu/model/menu';
+import {PrismaClient} from '../src/generated/prisma/client';
+import {DEFAULT_MENU_NODES} from '../src/entities/menu/model/menu';
 import {
 	DEFAULT_PLATFORM_SETTINGS,
 	PLATFORM_SETTINGS_ID,
 } from '../src/entities/platform-settings/model/platform-settings';
 
-const connectionString = process.env.DATABASE_URL;
-if (!connectionString) throw new Error('DATABASE_URL não definido.');
+const connectionString =
+	process.env.DATABASE_MIGRATION_URL ?? process.env.DATABASE_URL;
+if (!connectionString)
+	throw new Error('DATABASE_MIGRATION_URL ou DATABASE_URL não definido.');
 
 const schema =
 	new URL(connectionString).searchParams.get('schema') ?? undefined;

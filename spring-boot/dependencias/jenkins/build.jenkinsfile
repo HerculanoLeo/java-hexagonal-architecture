@@ -16,6 +16,10 @@ buildPipeline([
             image: 'artifacts.example.com/org/starter-api-cadastros',
             context: 'spring-boot',
         ],
+        'frontend/gestao/Dockerfile': [
+            image: 'artifacts.example.com/org/starter-webapp-gestao',
+            context: 'frontend/gestao',
+        ],
     ],
     mavenBuilds: [
         [
@@ -23,6 +27,15 @@ buildPipeline([
             pomPath: './spring-boot/backend/pom.xml',
         ],
     ],
-    // Frontend (gestão) fora do escopo por enquanto.
+    nodeBuilds: [
+        [
+            name: 'Gestão',
+            packageDir: 'frontend/gestao',
+            commands: [
+                'pnpm --dir ./frontend/gestao install --frozen-lockfile',
+                'pnpm --dir ./frontend/gestao build',
+            ],
+        ],
+    ],
     // autoDeployEnvs: ['staging'],
 ])

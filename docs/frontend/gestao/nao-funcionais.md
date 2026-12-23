@@ -35,6 +35,7 @@
 
 ## Build e deploy
 
-- Node 24+, pnpm. Versões fixadas no `package.json`.
-- Docker runtime-only: `node .output/server/index.mjs`; migrations via `prisma migrate deploy` no start.
+- Node 26+, pnpm. Versões fixadas no `package.json`.
+- Docker runtime-only: `docker-entrypoint.sh` sobe o OpenBao Agent quando `/openbao/agent.hcl` existe (modo `env` + `exec`) ou chama `start.sh` diretamente.
+- `start.sh`: `prisma migrate deploy` (via `DATABASE_MIGRATION_URL` ou fallback `DATABASE_URL`) → `node prisma/grant-app-role.mjs` (concede DML ao usuário de aplicação no schema `gestao`) → `node .output/server/index.mjs` (runtime com `DATABASE_URL`).
 - `GET /health` → `{ "status": "UP" }`.
