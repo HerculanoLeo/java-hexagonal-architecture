@@ -5,3 +5,5 @@
 !prisma/
 !prisma/**
 !prisma.config.ts
+!start.sh
+!docker-entrypoint.sh
