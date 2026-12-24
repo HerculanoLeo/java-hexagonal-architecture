@@ -1,30 +1,15 @@
-import {
-	ROOT_CONTEXT,
-	SpanKind,
-	SpanStatusCode,
-	context,
-	propagation,
-	trace,
-} from '@opentelemetry/api';
-import type { Span, TextMapGetter } from '@opentelemetry/api';
-import { isNotFound, isRedirect } from '@tanstack/react-router';
-import { createMiddleware } from '@tanstack/react-start';
-import { setResponseHeader } from '@tanstack/react-start/server';
+import type {Span, TextMapGetter} from '@opentelemetry/api';
+import {context, propagation, ROOT_CONTEXT, SpanKind, SpanStatusCode, trace,} from '@opentelemetry/api';
+import {isNotFound, isRedirect} from '@tanstack/react-router';
+import {createMiddleware} from '@tanstack/react-start';
+import {setResponseHeader} from '@tanstack/react-start/server';
 
-import { isApiHttpError } from '@/shared/api/api-error';
+import {isApiHttpError} from '@/shared/api/api-error';
 
-import {
-	REQUEST_ID_HEADER,
-	resolveRequestId,
-	runWithLogContext,
-} from './log-context.server';
-import { maskPath } from './log-mask.server';
-import { getLogger } from './logger.server';
-import {
-	TELEMETRY_SCOPE,
-	normalizeRoute,
-	recordHttpServerRequest,
-} from './telemetry.server';
+import {REQUEST_ID_HEADER, resolveRequestId, runWithLogContext,} from './log-context.server';
+import {maskPath} from './log-mask.server';
+import {getLogger} from './logger.server';
+import {normalizeRoute, recordHttpServerRequest, TELEMETRY_SCOPE,} from './telemetry.server';
 
 const headersGetter: TextMapGetter<Headers> = {
 	keys: (headers) => [...headers.keys()],
@@ -53,11 +38,16 @@ function failSpan(span: Span, error: unknown) {
  * Borda de toda requisição (SSR, server routes, server fns): `uid` no AsyncLocalStorage,
  * `X-Request-Id` na resposta, span SERVER (continua o `traceparent` recebido), métrica
  * `http.server.requests` e log de método/rota/status/duração. Query string nunca é registrada.
+ *
+ * Server fns (`/_serverFn/<hash>`): span nomeado pela fn real; sem métrica HTTP (uri opaca) e
+ * sucesso só em DEBUG — o desfecho com nome da fn fica no `serverFnLogMiddleware`.
  */
 export const requestLogMiddleware = createMiddleware().server(
-	({ next, request, pathname, handlerType }) => {
+	({ next, request, pathname, handlerType, serverFnMeta }) => {
 		const uid = resolveRequestId(request.headers.get(REQUEST_ID_HEADER));
 		const route = normalizeRoute(pathname);
+		const isServerFn = handlerType === 'serverFn';
+		const fnName = serverFnMeta?.name;
 		const parent = propagation.extract(
 			ROOT_CONTEXT,
 			request.headers,
@@ -66,7 +56,9 @@ export const requestLogMiddleware = createMiddleware().server(
 		return runWithLogContext({ uid }, () =>
 			context.with(parent, () =>
 				trace.getTracer(TELEMETRY_SCOPE).startActiveSpan(
-					`${request.method} ${route}`,
+					fnName
+						? `${request.method} serverfn ${fnName}`
+						: `${request.method} ${route}`,
 					{
 						kind: SpanKind.SERVER,
 						attributes: {
@@ -75,21 +67,26 @@ export const requestLogMiddleware = createMiddleware().server(
 							'url.path': maskPath(pathname),
 							'tanstack.handler': handlerType,
 							uid,
+							...(fnName && { 'code.function.name': fnName }),
 						},
 					},
 					async (span) => {
 						const start = performance.now();
-						const edge = `http ${handlerType} metodo=${request.method} rota=${pathname}`;
+						const edge = fnName
+							? `http ${handlerType} metodo=${request.method} fn=${fnName}`
+							: `http ${handlerType} metodo=${request.method} rota=${pathname}`;
 						const finish = (status: number, exception?: string) => {
 							const durationMs = elapsedMs(start);
 							span.setAttribute('http.response.status_code', status);
-							recordHttpServerRequest({
-								method: request.method,
-								route,
-								status,
-								durationMs,
-								exception,
-							});
+							if (!isServerFn) {
+								recordHttpServerRequest({
+									method: request.method,
+									route,
+									status,
+									durationMs,
+									exception,
+								});
+							}
 							return durationMs;
 						};
 						setResponseHeader(REQUEST_ID_HEADER, uid);
@@ -101,6 +98,8 @@ export const requestLogMiddleware = createMiddleware().server(
 							if (status >= 500) {
 								span.setStatus({ code: SpanStatusCode.ERROR });
 								getLogger().warn(message);
+							} else if (isServerFn) {
+								getLogger().debug(message);
 							} else {
 								getLogger().info(message);
 							}

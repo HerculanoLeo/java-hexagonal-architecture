@@ -40,7 +40,10 @@ Mesmo modelo do backend: a aplicação faz **push OTLP/HTTP protobuf** para o Co
   injeta `traceparent`) e **Prisma**. `UrlQueryRedactingSpanProcessor` remove query string de `url.full`/`url.query`.
 - Sampler: `OTEL_TRACES_SAMPLER` / `OTEL_TRACES_SAMPLER_ARG` (mesmos valores do SDK Java).
 - Métrica: `http.server.requests` (ms) com tags do Micrometer (`method`, `uri`, `status`, `outcome`, `exception`) —
-  os painéis do backend servem para o BFF filtrando `application` (= `service.name`).
+  os painéis do backend servem para o BFF filtrando `application` (= `service.name`). Server fns
+  (`/_serverFn/<hash>`) **não** emitem essa métrica (uri opaca, só polui).
+- Span SERVER de server fn é nomeado `<METODO> serverfn <nome>` + atributo `code.function.name` (filtro TraceQL
+  `span.code.function.name`).
 - Logs: com OTel ligado o Pino escreve no stdout **e** reemite cada linha (já com redact/mixin) como LogRecord
   (`otel-log-stream.server.ts`). Atributo não primitivo vira JSON; `err` vira `exception.*`.
 - O logger nunca importa `telemetry.server` (evita ciclo); diag do SDK vai só para stdout (sem realimentar o OTLP).
@@ -79,6 +82,8 @@ Ex.: `auth session.refresh sessionId=abc**yz resultado=ok`, `backend GET path=/s
 - Paths com identificador: `maskPath(path, show)` (segmentos com dígito ou `@`). **Nunca** logar query string.
 - Borda: `requestLogMiddleware` (método, rota, status, duração) e `serverFnLogMiddleware` (fn, desfecho; `ApiHttpError`
   → warn, exceção → error). Handlers só logam etapas de negócio — não repetir a borda.
+- Server fn com sucesso (`status < 500`) loga a borda em **DEBUG** (`fn=<nome>`), não INFO — evita inundar o Loki
+  com `/_serverFn/<hash>`. 5xx segue em WARN e exceção em ERROR.
 
 ## Proibido (qualquer nível)
 
