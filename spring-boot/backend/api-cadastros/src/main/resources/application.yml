@@ -99,7 +99,10 @@ management:
       namespace: ${NAMESPACE:starter}
 
 springdoc:
+  api-docs:
+    enabled: false
   swagger-ui:
+    enabled: false
     path: /openapi/swagger-ui
 
 openbao:

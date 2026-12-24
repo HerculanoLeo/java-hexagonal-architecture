@@ -42,6 +42,12 @@ management:
     export:
       enabled: false
 
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
 api:
   notificacao:
     cron-reenvio: 0 */15 * * * *
