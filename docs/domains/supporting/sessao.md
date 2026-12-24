@@ -3,7 +3,7 @@
 ## Classificação
 
 - **DDD:** Supporting
-- **Camada:** backend (`domain-security`) + BFF (orquestra revogação)
+- **Camada:** backend (`bc-seguranca`) + BFF (orquestra revogação)
 
 ## Responsabilidade
 
@@ -20,7 +20,7 @@ Usuários Online ao revogar todas as sessões de um usuário.
 ## Estrutura de código
 
 ```
-backend/domain-security/src/main/java/com/lodh8/starter/security/sessao/
+backend/bc-seguranca/src/main/java/com/lodh8/starter/seguranca/sessao/
   api/controller/SessaoController.java
   app/SessaoService.java
   app/impl/SessaoServiceImpl.java
@@ -30,9 +30,9 @@ backend/domain-security/src/main/java/com/lodh8/starter/security/sessao/
 
 | Artefato   | Path                                                              |
 |------------|-------------------------------------------------------------------|
-| Controller | `domain-security/.../sessao/api/controller/SessaoController.java` |
-| Service    | `domain-security/.../sessao/app/impl/SessaoServiceImpl.java`      |
-| Identity   | `UsuarioService.invalidateSessions` (`domain-identity`)           |
+| Controller | `bc-seguranca/.../sessao/api/controller/SessaoController.java` |
+| Service    | `bc-seguranca/.../sessao/app/impl/SessaoServiceImpl.java`      |
+| Identity   | `UsuarioService.invalidateSessions` (`bc-identity`)           |
 | BFF        | `frontend/gestao/src/entities/session/api/session.functions.ts`   |
 
 ## Contratos
@@ -45,7 +45,7 @@ backend/domain-security/src/main/java/com/lodh8/starter/security/sessao/
 
 ## Dependências
 
-- `domain-identity` (`UsuarioService`)
+- `bc-identity` (`UsuarioService`)
 - BFF: Prisma `AuthSession.subject` (= `sub` do IdP)
 
 ## Testes

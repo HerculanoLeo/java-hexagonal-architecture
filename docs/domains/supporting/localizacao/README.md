@@ -17,9 +17,9 @@ Dados geográficos brasileiros: CEP (consulta APIs externas), estados e municíp
 
 ## Módulo
 
-`backend/domain-location`
+`backend/bc-localizacao`
 
-Schema PostgreSQL: `location` — Liquibase em `domain-location/src/main/resources/db/changelog/location/`.
+Schema PostgreSQL: `localizacao` — Liquibase em `bc-localizacao/src/main/resources/db/changelog/localizacao/`.
 
 ## Dependências
 

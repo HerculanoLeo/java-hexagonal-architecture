@@ -24,13 +24,13 @@ IdP aos demais módulos.
   `id_service_account`, `tipo`, `id_relacionado`), criada na mesma operação com compensação (remove o client se a
   gravação local falhar). `updateRelacionadoId`/`inativar`/`delete` publicam `ClientApiAcessoAlteradoEvent`.
 - Senhas validadas via Passay (`PasswordConstraintPassyAdapter`).
-- Sem controllers REST públicos — consumido por `domain-backoffice`, `domain-authorize` e `domain-security` (invalidação
+- Sem controllers REST públicos — consumido por `bc-plataforma`, `bc-authorize` e `bc-seguranca` (invalidação
   de sessões).
 
 ## Estrutura de código
 
 ```
-backend/domain-identity/src/main/java/com/lodh8/starter/identity/
+backend/bc-identity/src/main/java/com/lodh8/starter/identity/
   usuario/app/UsuarioService.java
   usuario/app/impl/UsuarioServiceImpl.java
   grupos/app/GrupoService.java
@@ -45,12 +45,12 @@ backend/domain-identity/src/main/java/com/lodh8/starter/identity/
 
 | Artefato          | Path                                                            |
 |-------------------|-----------------------------------------------------------------|
-| Usuario service   | `domain-identity/.../usuario/app/impl/UsuarioServiceImpl.java`  |
-| Grupo service     | `domain-identity/.../grupos/app/impl/GrupoServiceImpl.java`     |
-| Role provider     | `domain-identity/.../roles/app/port/RoleProviderPort.java`      |
-| Keycloak adapters | `domain-identity/.../infra/`                                    |
-| Modulith config   | `domain-identity/.../identity/package-info.java`                |
-| Tests             | `domain-identity/src/test/java/.../UsuarioServiceImplTest.java` |
+| Usuario service   | `bc-identity/.../usuario/app/impl/UsuarioServiceImpl.java`  |
+| Grupo service     | `bc-identity/.../grupos/app/impl/GrupoServiceImpl.java`     |
+| Role provider     | `bc-identity/.../roles/app/port/RoleProviderPort.java`      |
+| Keycloak adapters | `bc-identity/.../infra/`                                    |
+| Modulith config   | `bc-identity/.../identity/package-info.java`                |
+| Tests             | `bc-identity/src/test/java/.../UsuarioServiceImplTest.java` |
 
 ## Contratos
 

@@ -35,7 +35,7 @@ Self-service do usuário logado: consultar/atualizar perfil, grupo associado e t
 ### Backend
 
 ```
-backend/domain-authorize/src/main/java/com/lodh8/starter/authorize/
+backend/bc-authorize/src/main/java/com/lodh8/starter/authorize/
   api/controller/UsuarioAutenticadoController.java
   app/impl/UsuarioAutenticadoServiceImpl.java
   infra/authentication/
@@ -57,10 +57,10 @@ frontend/gestao/src/routes/_auth/me/
 
 | Artefato   | Path                                                     |
 |------------|----------------------------------------------------------|
-| Controller | `domain-authorize/.../UsuarioAutenticadoController.java` |
+| Controller | `bc-authorize/.../UsuarioAutenticadoController.java` |
 | BFF        | `frontend/gestao/src/entities/viewer/api/viewer.functions.ts`   |
 | Auth infra | `frontend/gestao/src/shared/auth/`                              |
-| Tests      | `domain-authorize/src/test/.../`                         |
+| Tests      | `bc-authorize/src/test/.../`                         |
 
 ## Contratos
 
@@ -84,7 +84,7 @@ frontend/gestao/src/routes/_auth/me/
 
 ## Dependências
 
-- `domain-identity` (usuarios, grupos)
+- `bc-identity` (usuarios, grupos)
 - `shared-kernel`, OAuth2 JWT
 - Rotas: `/me/dados`, `/me/senha`
 

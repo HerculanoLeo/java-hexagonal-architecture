@@ -13,7 +13,7 @@ Interface admin para consultar fila de notificações, reenviar, editar template
 ## Evidências atuais
 
 - Enum `ROLES.NOTIFICACAO` — sem rota/UI
-- Backend `domain-notification` funcional (API + listeners + cron)
+- Backend `bc-notificacao` funcional (API + listeners + cron)
 - Templates Freemarker em `freemarker-templates/mail/notificacao/`
 
 ## Implementação sugerida

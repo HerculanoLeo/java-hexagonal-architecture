@@ -11,7 +11,7 @@
 ## Responsabilidade
 
 Administração de **usuários backoffice** (operadores da plataforma): listagem, cadastro, edição, ativação e inativação.
-Orquestra `domain-identity` (Keycloak) com persistência local de metadados.
+Orquestra `bc-identity` (Keycloak) com persistência local de metadados.
 
 ## Regras de negócio
 
@@ -33,7 +33,7 @@ Orquestra `domain-identity` (Keycloak) com persistência local de metadados.
 ### Backend
 
 ```
-backend/domain-backoffice/src/main/java/com/lodh8/starter/backoffice/usuarios/
+backend/bc-plataforma/src/main/java/com/lodh8/starter/plataforma/usuarios/
   api/controller/UsuarioSistemaController.java
   api/dtos/
   app/impl/UsuarioSistemaServiceImpl.java
@@ -41,7 +41,7 @@ backend/domain-backoffice/src/main/java/com/lodh8/starter/backoffice/usuarios/
   domain/event/UsuarioSistemaCriadoEvent.java
   infra/persistence/UsuarioSistemaEntity.java
   infra/UsuarioSistemaListeners.java
-backend/domain-backoffice/src/main/resources/db/changelog/backoffice/
+backend/bc-plataforma/src/main/resources/db/changelog/plataforma/
 ```
 
 Persistência local: schema PostgreSQL `backoffice`, tabela `tb_sistema_usuario` (PK `uuidv7()`).
@@ -63,11 +63,11 @@ frontend/gestao/src/routes/_auth/administracao/acesso/usuarios/
 
 | Artefato   | Path                                                               |
 |------------|--------------------------------------------------------------------|
-| Controller | `domain-backoffice/.../UsuarioSistemaController.java`              |
-| Service    | `domain-backoffice/.../UsuarioSistemaServiceImpl.java`             |
-| Listener   | `domain-backoffice/.../UsuarioSistemaListeners.java`               |
+| Controller | `bc-plataforma/.../UsuarioSistemaController.java`              |
+| Service    | `bc-plataforma/.../UsuarioSistemaServiceImpl.java`             |
+| Listener   | `bc-plataforma/.../UsuarioSistemaListeners.java`               |
 | BFF proxy  | `frontend/gestao/src/entities/usuario/api/usuario.functions.ts`    |
-| Tests      | `domain-backoffice/src/test/.../UsuarioSistemaControllerTest.java` |
+| Tests      | `bc-plataforma/src/test/.../UsuarioSistemaControllerTest.java` |
 
 ## Contratos
 
@@ -95,7 +95,7 @@ frontend/gestao/src/routes/_auth/administracao/acesso/usuarios/
 
 ## Dependências
 
-- `domain-identity` (usuarios), `domain-backoffice/grupos`, `notification::events`, `shared-kernel`
+- `bc-identity` (usuarios), `bc-plataforma/grupos`, `bc-notificacao-events`, `shared-kernel`
 - Guard frontend: `ROLES.USUARIOS`
 
 ## Testes

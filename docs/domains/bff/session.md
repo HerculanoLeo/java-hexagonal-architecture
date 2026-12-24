@@ -3,7 +3,7 @@
 ## Classificação
 
 - **DDD:** Supporting (segurança operacional)
-- **Camada:** BFF + backend (`domain-security` para o IdP)
+- **Camada:** BFF + backend (`bc-seguranca` para o IdP)
 
 ## Responsabilidade
 
@@ -15,7 +15,7 @@ Listar sessões ativas do BFF agrupadas por usuário e revogar uma sessão ou to
 - Exibe IP, user-agent, início e expiração; a tela atualiza a cada 30 s.
 - **Revogar sessão:** apaga a `AuthSession` (efeito imediato — o cache por processo dura no máximo 5 s). Não derruba
   outras sessões no IdP.
-- **Revogar todas:** `DELETE /seguranca/sessoes/{subject}` (logout global no IdP via `domain-security`) + apaga todas as
+- **Revogar todas:** `DELETE /seguranca/sessoes/{subject}` (logout global no IdP via `bc-seguranca`) + apaga todas as
   `AuthSession` do subject.
 - Se a sessão atual for afetada, o usuário é desconectado e levado ao login.
 - Acesso exige `ROLES.SEGURANCA_USUARIOS_ONLINE` (rota e server fns).
@@ -28,7 +28,7 @@ Listar sessões ativas do BFF agrupadas por usuário e revogar uma sessão ou to
 | Server fns    | `entities/session/api/session.functions.ts`                   |
 | Feature       | `frontend/gestao/src/features/revoke-session/`                |
 | Page          | `frontend/gestao/src/pages/seguranca/ui/UsuariosOnlinePage.tsx` |
-| Backend       | `DELETE /seguranca/sessoes/{identityId}` (`domain-security`)  |
+| Backend       | `DELETE /seguranca/sessoes/{identityId}` (`bc-seguranca`)  |
 | Prisma        | `AuthSession`                                                 |
 | Rota          | `/administracao/seguranca/usuarios-online`                    |
 

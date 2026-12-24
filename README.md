@@ -9,10 +9,12 @@ Demonstração pública de **monolito modular** com **DDD** e **Arquitetura Hexa
 ```
 spring-boot/
   backend/           # Maven multi-module (API Java)
-  dependencias/      # Keycloak realm + OpenTelemetry collector
+  dependencias/      # Keycloak realm, OpenTelemetry, Grafana, Postman, pipelines CI/CD
   docker-compose.yaml
 frontend/gestao/     # TanStack Start + Prisma (BFF / painel admin)
 docs/domains/        # Catálogo de domínios / specs
+docs/frontend/       # Specs funcionais do frontend de gestão
+docs/openbao/        # Integração OpenBao (runtime config + live reload)
 AGENTS.md            # Guia para agentes de IA
 ```
 
@@ -20,20 +22,21 @@ AGENTS.md            # Guia para agentes de IA
 
 | Módulo | Papel |
 |--------|-------|
-| `shared-kernel` | Enums, exceções, utilitários cross-cutting |
-| `domain-identity` | Keycloak / identidade |
-| `domain-authorize` | Usuário autenticado, RBAC de sessão |
-| `domain-backoffice` | Usuários/grupos/roles da plataforma |
-| `domain-notification` | E-mail transacional (Freemarker) |
-| `domain-location` | CEP, UF, município |
-| `domain-security` | Histórico de login e invalidação de sessão Keycloak |
+| `shared-kernel` | Enums, exceções, eventos base e utilitários cross-cutting |
+| `bc-identity` | Keycloak / identidade (usuários, grupos, roles) |
+| `bc-authorize` | Usuário autenticado, self-service e RBAC de sessão |
+| `bc-plataforma` | Usuários, grupos e roles da plataforma (`/sistema/*`) |
+| `bc-notificacao-events` | Contratos de eventos cross-module de notificação |
+| `bc-notificacao` | E-mail transacional (Freemarker) + listeners e processamento |
+| `bc-localizacao` | CEP, UF e município |
+| `bc-seguranca` | Histórico de login e invalidação de sessão Keycloak |
 | `api-cadastros` | Composition root (`/api/v1`) |
 
 ## Stack
 
-**Backend:** Java 25, Spring Boot 4.0.7, Spring Modulith 2.0, Keycloak, Liquibase, PostgreSQL 18+, OpenTelemetry
+**Backend:** Java 25, Spring Boot 4.2.1, Spring Modulith 2.2.0, Spring Cloud 2026.0.1, Keycloak, Liquibase, PostgreSQL 18+ (`uuidv7()`), OpenTelemetry, OpenBao (runtime config + live reload)
 
-**Frontend:** React 19, TanStack Start v1 (Router/Query/Form), FSD, Prisma, OIDC server-side (openid-client), Tailwind v4, shadcn/ui, Vitest, Playwright
+**Frontend:** Node >= 26, React 19, TanStack Start v1 (Router/Query/Form), FSD, Prisma 7, OIDC server-side (`openid-client`), Tailwind v4, shadcn/ui, Pino + OpenTelemetry (OTLP), Vitest, Playwright
 
 ## Desenvolvimento
 
@@ -55,8 +58,17 @@ Variáveis: `spring-boot/.env.example` e `frontend/gestao/.env.example` (valores
 
 - [Catálogo de domínios](docs/domains/README.md)
 - [Specs do frontend de gestão](docs/frontend/gestao/README.md)
+- [OpenBao — runtime config e secrets](docs/openbao/README.md)
+- [Observabilidade / Grafana dashboards](spring-boot/dependencias/grafana/README.md)
+- [Keycloak — realm de desenvolvimento](spring-boot/dependencias/keycloak/README.md)
+- [Collection Postman](spring-boot/dependencias/collections/)
 - [AGENTS.md](AGENTS.md)
 - [Backend AGENTS.md](spring-boot/backend/AGENTS.md)
+- [Frontend AGENTS.md](frontend/gestao/AGENTS.md)
+
+## CI/CD
+
+Existe uma pipeline de CI/CD construída sobre este projeto (trigger, build e deploy). Os scripts de referência anonimizados com placeholders estão documentados em [`spring-boot/dependencias/jenkins/README.md`](spring-boot/dependencias/jenkins/README.md).
 
 ## Status
 

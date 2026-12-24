@@ -22,7 +22,7 @@ Catálogo read-only de permissões (roles) disponíveis para composição de gru
 ### Backend
 
 ```
-backend/domain-backoffice/src/main/java/com/lodh8/starter/backoffice/roles/
+backend/bc-plataforma/src/main/java/com/lodh8/starter/plataforma/roles/
   api/controller/RoleSistemaController.java
   app/impl/RoleSistemaServiceImpl.java
   infra/RoleSistemaMapperAdapter.java
@@ -41,10 +41,10 @@ frontend/gestao/src/entities/role/
 
 | Artefato      | Path                                                            |
 |---------------|-----------------------------------------------------------------|
-| Controller    | `domain-backoffice/.../RoleSistemaController.java`              |
+| Controller    | `bc-plataforma/.../RoleSistemaController.java`              |
 | BFF           | `frontend/gestao/src/entities/role/api/role.functions.ts`       |
 | Permissões UI | `frontend/gestao/src/shared/auth/roles.ts`                      |
-| Tests         | `domain-backoffice/src/test/.../RoleSistemaControllerTest.java` |
+| Tests         | `bc-plataforma/src/test/.../RoleSistemaControllerTest.java` |
 
 ## Contratos
 
@@ -60,7 +60,7 @@ frontend/gestao/src/entities/role/
 
 ## Dependências
 
-- `domain-identity` (roles provider)
+- `bc-identity` (roles provider)
 - Consumido por: grupo-sistema, menu (filtragem), auth guards
 
 ## Testes

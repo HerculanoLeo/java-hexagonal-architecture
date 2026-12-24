@@ -25,17 +25,18 @@ observabilidade — **sem regra de negócio**.
 
 ## Configuração relevante
 
-- **Runtime:** Spring Boot **4.0.7**, Spring Modulith **2.0.0**
+- **Runtime:** Spring Boot **4.2.1**, Spring Modulith **2.2.0**, Spring Cloud **2026.0.1**
 - **Context path:** `/api/v1`
 - **OAuth2 RS:** JWT Keycloak (`spring.security.oauth2.resource-server.jwt`)
 - **Datasource + Liquibase:** PostgreSQL **18+** (`spring-boot-starter-liquibase`); master agrega changelogs dos
-  módulos; schemas de domínio `backoffice`, `notification`, `location`, `security`; `event_publication` em
+  módulos; schemas de domínio `plataforma`, `notificacao`, `localizacao`, `seguranca`; `event_publication` em
   `public` (Spring Modulith)
 - PKs UUID de domínio: `uuidv7()` gerado pelo banco
 - Roles: MG (`CADASTROS_DB_MG_*`) executa migrations; app (`CADASTROS_DB_USERNAME`) recebe grants via parâmetro
   `app_role`
 - **OpenAPI:** `/openapi/swagger-ui` (springdoc 3.x)
 - **Actuator:** health, info, refresh
+- **OpenBao:** runtime config via OpenBao Agent (`/run/openbao/config/application-runtime.yml`) + live reload (`ContextRefresher`)
 - **Observabilidade:** push OTLP in-process (`spring-boot-starter-opentelemetry` + Logback `OpenTelemetryAppender`) →
   collector; sem Java agent
 - **Enums:** `@EnableMapperEnum` + spring-mapper-enum **2.0.0**
@@ -43,8 +44,8 @@ observabilidade — **sem regra de negócio**.
 
 ## Módulos agregados
 
-`shared-kernel`, `domain-identity`, `domain-authorize`, `domain-backoffice`, `domain-location`, `domain-notification`,
-`domain-security`
+`shared-kernel`, `bc-identity`, `bc-authorize`, `bc-plataforma`, `bc-notificacao-events`, `bc-notificacao`,
+`bc-localizacao`, `bc-seguranca`
 
 ## Deploy
 

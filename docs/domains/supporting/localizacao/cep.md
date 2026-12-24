@@ -19,10 +19,10 @@ Consulta de endereço por CEP via APIs brasileiras (Brasil API, ViaCEP) com cach
 
 | Artefato   | Path                                                         |
 |------------|--------------------------------------------------------------|
-| Controller | `domain-location/.../cep/api/controller/CEPController.java`  |
-| Providers  | `domain-location/.../cep/infra/CEPBrasilAPIsV1Provider.java` |
-| Cache      | `domain-location/.../cep/infra/CEPCacheService.java`         |
-| Tests      | `domain-location/src/test/.../CEPControllerTest.java`        |
+| Controller | `bc-localizacao/.../cep/api/controller/CEPController.java`  |
+| Providers  | `bc-localizacao/.../cep/infra/CEPBrasilAPIsV1Provider.java` |
+| Cache      | `bc-localizacao/.../cep/infra/CEPCacheService.java`         |
+| Tests      | `bc-localizacao/src/test/.../CEPControllerTest.java`        |
 
 ## Contratos
 

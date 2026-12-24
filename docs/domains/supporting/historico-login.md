@@ -3,7 +3,7 @@
 ## Classificação
 
 - **DDD:** Supporting
-- **Camada:** backend (`domain-security`) + BFF (detecção no login) + UI admin
+- **Camada:** backend (`bc-seguranca`) + BFF (detecção no login) + UI admin
 
 ## Responsabilidade
 
@@ -27,11 +27,11 @@ PostgreSQL `security`.
 ## Estrutura de código
 
 ```
-backend/domain-security/src/main/java/com/lodh8/starter/security/historico/
+backend/bc-seguranca/src/main/java/com/lodh8/starter/seguranca/historico/
   api/controller/HistoricoLoginController.java
   app/impl/HistoricoLoginServiceImpl.java
   infra/persistence/HistoricoLoginEntity.java
-backend/domain-security/src/main/resources/db/changelog/security/
+backend/bc-seguranca/src/main/resources/db/changelog/seguranca/
 frontend/gestao/src/entities/historico-login/   # registerLoginHistory (server) + listagem
 frontend/gestao/src/routes/api/auth/callback.ts  # chama registerLoginHistory
 ```
@@ -40,9 +40,9 @@ frontend/gestao/src/routes/api/auth/callback.ts  # chama registerLoginHistory
 
 | Artefato   | Path                                                                                   |
 |------------|----------------------------------------------------------------------------------------|
-| Módulo     | `backend/domain-security`                                                              |
+| Módulo     | `backend/bc-seguranca`                                                              |
 | Controller | `.../HistoricoLoginController.java`                                                    |
-| Liquibase  | `domain-security/.../db/changelog/security/` (schema `security`, `tb_historico_login`) |
+| Liquibase  | `bc-seguranca/.../db/changelog/seguranca/` (schema `seguranca`, `tb_historico_login`) |
 | Entity FE  | `frontend/gestao/src/entities/historico-login/`                                               |
 | Hook login | `routes/api/auth/callback.ts` → `registerLoginHistory`                                 |
 | Page       | `pages/seguranca/ui/HistoricoLoginsPage.tsx`                                           |

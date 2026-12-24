@@ -14,14 +14,14 @@ Grupos de permissão que agregam roles do catálogo. Usuários são associados a
 - Nome único por grupo.
 - Cada grupo possui um conjunto de roles (pode ser vazio); strings alinhadas ao Keycloak.
 - CRUD completo; exclusão bloqueada quando o grupo possui usuários vinculados (`ConflictException`).
-- Sincronização de grupo com Keycloak via `domain-identity`.
+- Sincronização de grupo com Keycloak via `bc-identity`.
 
 ## Estrutura de código
 
 ### Backend
 
 ```
-backend/domain-backoffice/src/main/java/com/lodh8/starter/backoffice/grupos/
+backend/bc-plataforma/src/main/java/com/lodh8/starter/plataforma/grupos/
   api/controller/GrupoSistemaController.java
   app/impl/GrupoSistemaServiceImpl.java
   domain/GrupoSistema.java
@@ -42,10 +42,10 @@ frontend/gestao/src/routes/_auth/administracao/acesso/grupos/
 
 | Artefato   | Path                                                             |
 |------------|------------------------------------------------------------------|
-| Controller | `domain-backoffice/.../GrupoSistemaController.java`              |
-| Service    | `domain-backoffice/.../GrupoSistemaServiceImpl.java`             |
+| Controller | `bc-plataforma/.../GrupoSistemaController.java`              |
+| Service    | `bc-plataforma/.../GrupoSistemaServiceImpl.java`             |
 | BFF        | `frontend/gestao/src/entities/grupo/api/grupo.functions.ts`      |
-| Tests      | `domain-backoffice/src/test/.../GrupoSistemaControllerTest.java` |
+| Tests      | `bc-plataforma/src/test/.../GrupoSistemaControllerTest.java` |
 
 ## Contratos
 
@@ -65,7 +65,7 @@ frontend/gestao/src/routes/_auth/administracao/acesso/grupos/
 
 ## Dependências
 
-- `domain-identity` (grupos, roles), `domain-backoffice/roles` (catálogo)
+- `bc-identity` (grupos, roles), `bc-plataforma/roles` (catálogo)
 - Consumido por: usuario-sistema, usuario-autenticado
 - Guard: `ROLES.GRUPOS`
 
