@@ -28,16 +28,26 @@ RUN chmod +x docker-entrypoint.sh \
     && java -Djarmode=tools -jar app.jar extract --destination application \
     && rm -f app.jar \
     && java -XX:AOTCacheOutput=app.aot \
+         -Dspring.profiles.active=aot-training \
          -Dspring.context.exit=onRefresh \
          -Dspring.main.lazy-initialization=true \
+         -DENVIRONMENT=aot-training \
          -Dspring.liquibase.enabled=false \
+         -Dspring.datasource.url=jdbc:postgresql://127.0.0.1:5432/aot \
+         -Dspring.datasource.username=aot \
+         -Dspring.datasource.password=aot \
          -Dspring.datasource.hikari.initialization-fail-timeout=-1 \
          -Dspring.jpa.properties.hibernate.boot.allow_jdbc_metadata_access=false \
          -Dspring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect \
+         -Dspring.mail.properties.mail.smtp.from=aot@localhost \
+         -Dapi.oauth.keycloak.url=http://127.0.0.1 \
+         -Dapi.oauth.keycloak.realm=aot \
+         -Dlogging.file.name=/tmp/aot-training.log \
          -Dmanagement.otlp.metrics.export.enabled=false \
          -Dmanagement.tracing.export.enabled=false \
          -Dmanagement.logging.export.enabled=false \
-         -jar application/app.jar
+         -jar application/app.jar \
+    && rm -f /tmp/aot-training.log
 
 HEALTHCHECK --interval=1m --timeout=15s --start-period=90s --retries=5 \
     CMD curl --fail http://127.0.0.1:8080/api/v1/actuator/health | grep UP || exit 1
