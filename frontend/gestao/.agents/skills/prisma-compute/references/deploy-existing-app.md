@@ -30,7 +30,7 @@ What the app must do:
 - Listen on the port in `PORT` and bind `0.0.0.0`:
 
   ```typescript
-  app.listen(Number(process.env.PORT ?? 3000), "0.0.0.0");
+  app.listen(Number(process.env.PORT ?? 3000), '0.0.0.0');
   ```
 
 - Read its database and secrets from environment variables, set on the project with `npx prisma project variable add DATABASE_URL --group production` (and `--group preview` with a non-production database). Ask the user for values; never invent them. If the project holds a
@@ -56,23 +56,23 @@ is optional:
 
 ```typescript
 // prisma.config.ts
-import { definePrismaConfig } from "prisma/config";
+import { definePrismaConfig } from 'prisma/config';
 
 export default definePrismaConfig({
-  service: {
-    build: "npm run build",
-    start: "node dist/server.js",
-  },
+	service: {
+		build: 'npm run build',
+		start: 'node dist/server.js',
+	},
 });
 ```
 
-| Field | Meaning |
-|-------|---------|
-| `install` | The install command |
-| `build` | The build command; `null` skips the build |
-| `start` | The command that starts the server |
-| `static` | A folder of static files to serve, in place of `start` |
-| `port` | The port the server listens on; without it, the server reads `PORT` |
+| Field     | Meaning                                                             |
+| --------- | ------------------------------------------------------------------- |
+| `install` | The install command                                                 |
+| `build`   | The build command; `null` skips the build                           |
+| `start`   | The command that starts the server                                  |
+| `static`  | A folder of static files to serve, in place of `start`              |
+| `port`    | The port the server listens on; without it, the server reads `PORT` |
 
 No way to start the service stops the deploy with `DEPLOY.SERVICE_NO_START` before anything is created. A failed install or build stops it too: with `DEPLOY.SERVICE_INSTALL_FAILED` or `DEPLOY.SERVICE_BUILD_FAILED` (whose `meta.output` holds the end of the command's output) when the CLI builds the folder to find the start command, otherwise with Composer's deploy error, which prints the command's output. Run the same command locally to fix it.
 
@@ -133,16 +133,23 @@ When there is no setup pull request, write these, then apply fixes 1 to 6.
 
   Leave the region for the user (`prismaCloud({ region })` or `PRISMA_REGION`); see
   `app-region`.
+
 - `module.mjs`, which provisions the database from the same contract the service uses:
 
   ```javascript
-  import { module } from "@prisma/composer";
-  import { postgres } from "@prisma/composer-prisma-cloud/orm";
-  import web, { data } from "./dist/service.mjs";
+  import { module } from '@prisma/composer';
+  import { postgres } from '@prisma/composer-prisma-cloud/orm';
+  import web, { data } from './dist/service.mjs';
 
-  export default module("<app name>", ({ provision }) => {
-    const database = provision(postgres({ name: "database", contract: data, config: "prisma.config.ts" }));
-    provision(web, { deps: { db: database } });
+  export default module('<app name>', ({ provision }) => {
+  	const database = provision(
+  		postgres({
+  			name: 'database',
+  			contract: data,
+  			config: 'prisma.config.ts',
+  		}),
+  	);
+  	provision(web, { deps: { db: database } });
   });
   ```
 
@@ -158,22 +165,28 @@ When there is no setup pull request, write these, then apply fixes 1 to 6.
    `Cannot find module`. Delete it and write `src/service.mts`:
 
    ```typescript
-   import node from "@prisma/composer/node";
-   import { compute } from "@prisma/composer-prisma-cloud";
-   import { postgres, dataContract } from "@prisma/composer-prisma-cloud/orm";
-   import type { Contract } from "./prisma/contract.js";
-   import contractJson from "./prisma/contract.json" with { type: "json" };
+   import node from '@prisma/composer/node';
+   import { compute } from '@prisma/composer-prisma-cloud';
+   import { postgres, dataContract } from '@prisma/composer-prisma-cloud/orm';
+   import type { Contract } from './prisma/contract.js';
+   import contractJson from './prisma/contract.json' with { type: 'json' };
 
    export const data = dataContract<Contract>(contractJson);
 
    export default compute({
-     name: "<keep the name the setup wrote>",
-     deps: { db: postgres(data) },
-     build: node({ module: import.meta.url, dir: ".", entry: "server.js", dependencies: "external" }),
+   	name: '<keep the name the setup wrote>',
+   	deps: { db: postgres(data) },
+   	build: node({
+   		module: import.meta.url,
+   		dir: '.',
+   		entry: 'server.js',
+   		dependencies: 'external',
+   	}),
    });
    ```
 
    In `module.mjs`, import `./dist/service.mjs` instead of `./service.mjs`.
+
 2. **Check `entry`.** The setup guesses it and can be wrong (it wrote `index.js` for an app
    whose `npm start` runs `server.js`); it is the file in `dist/` that `npm start` runs.
 3. **`dependencies: "external"`.** `tsc` does not bundle, so the deploy must ship `node_modules`
@@ -182,7 +195,7 @@ When there is no setup pull request, write these, then apply fixes 1 to 6.
 
    ```typescript
    // src/db.ts
-   import service from "./service.mjs";
+   import service from './service.mjs';
    export const db = service.load().db.client;
    ```
 
@@ -196,6 +209,7 @@ When there is no setup pull request, write these, then apply fixes 1 to 6.
      empty.
    - A seed script must not import `db.ts`. Keep its own `postgres({ contract, url })` client,
      and seed with `DATABASE_URL="$(npx prisma dev url database)" npx tsx prisma/seed.ts`.
+
 5. **Ship runtime files.** Copy `views/`, `public/` or similar into `dist/` in `build`
    (`tsc && cp -R views public dist/`) and resolve them from `__dirname`. Otherwise every
    rendered page fails with `Failed to lookup view`.
@@ -204,9 +218,12 @@ When there is no setup pull request, write these, then apply fixes 1 to 6.
 
    ```typescript
    // src/service.mts: add to compute({ ... })
-   input: type({ sessionSecret: secretString() }), // type from "arktype", secretString from "@prisma/composer/arktype"
-   // module.mjs: envSecret from "@prisma/composer-prisma-cloud"
-   provision(web, { deps: { db: database }, input: { sessionSecret: envSecret("SESSION_SECRET") } });
+   input: (type({ sessionSecret: secretString() }), // type from "arktype", secretString from "@prisma/composer/arktype"
+   	// module.mjs: envSecret from "@prisma/composer-prisma-cloud"
+   	provision(web, {
+   		deps: { db: database },
+   		input: { sessionSecret: envSecret('SESSION_SECRET') },
+   	}));
    // src/server.ts
    const SESSION_SECRET = service.input().sessionSecret.expose();
    ```
@@ -226,7 +243,7 @@ server and one `DATABASE_URL`, only to deploy it.
 In a Composer service:
 
 ```typescript
-export const db = postgres({ contract, url: process.env["DATABASE_URL"]! }); // "-" on Compute
+export const db = postgres({ contract, url: process.env['DATABASE_URL']! }); // "-" on Compute
 ```
 
 ## Good

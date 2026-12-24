@@ -1,16 +1,13 @@
-import { getPrisma } from '@/shared/db/prisma.server';
+import {getPrisma} from '@/shared/db/prisma.server';
 
+import type {PlatformSettings, PlatformSettingsValues,} from '../model/platform-settings';
 import {
-	DEFAULT_PLATFORM_SETTINGS,
-	LogoSource,
-	PLATFORM_SETTINGS_ID,
-	parseButtonColors,
-	parseThemeColors,
-	resolveLogoSrc,
-} from '../model/platform-settings';
-import type {
-	PlatformSettings,
-	PlatformSettingsValues,
+    DEFAULT_PLATFORM_SETTINGS,
+    LogoSource,
+    parseButtonColors,
+    parseThemeColors,
+    PLATFORM_SETTINGS_ID,
+    resolveLogoSrc,
 } from '../model/platform-settings';
 
 /** Cache por processo; TTL curto mantém réplicas coerentes após um save em outra instância. */
@@ -28,6 +25,7 @@ function fromRow(row: NonNullable<SettingsRow>): PlatformSettings {
 		projectName: row.projectName,
 		appTitle: row.appTitle,
 		menuLayout: row.menuLayout,
+		loginMode: row.loginMode,
 		logoSource: row.logoSource,
 		logoUrl,
 		buttonColors: parseButtonColors(row.buttonColors),
@@ -63,6 +61,7 @@ export async function savePlatformSettings(
 		projectName: values.projectName,
 		appTitle: values.appTitle,
 		menuLayout: values.menuLayout,
+		loginMode: values.loginMode,
 		logoSource: values.logoSource,
 		logoUrl: values.logoSource === LogoSource.EXTERNAL ? values.logoUrl : null,
 		buttonColors: values.buttonColors,

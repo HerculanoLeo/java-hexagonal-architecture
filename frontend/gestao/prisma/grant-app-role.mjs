@@ -31,9 +31,7 @@ const appRole =
 	(appUrl ? decodeURIComponent(appUrl.username || '') : '');
 
 if (!appRole) {
-	process.stdout.write(
-		'prisma grant resultado=ignorado motivo=sem_app_role\n',
-	);
+	process.stdout.write('prisma grant resultado=ignorado motivo=sem_app_role\n');
 	process.exit(0);
 }
 

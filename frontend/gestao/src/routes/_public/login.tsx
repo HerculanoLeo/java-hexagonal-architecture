@@ -1,9 +1,10 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { z } from 'zod';
+import {createFileRoute, redirect} from '@tanstack/react-router';
+import {z} from 'zod';
 
-import { LoginPage } from '@/pages/auth';
-import { sanitizeRedirect } from '@/shared/auth';
-import { pageHead } from '@/shared/lib/head';
+import {getBranding, LoginMode} from '@/entities/platform-settings';
+import {LoginPage} from '@/pages/auth';
+import {sanitizeRedirect} from '@/shared/auth';
+import {pageHead} from '@/shared/lib/head';
 
 const loginSearchSchema = z.object({
 	redirect: z
@@ -19,11 +20,19 @@ const loginSearchSchema = z.object({
 
 export const Route = createFileRoute('/_public/login')({
 	validateSearch: loginSearchSchema,
+	beforeLoad: async ({ search }) => {
+		if (search.error) return;
+		const branding = await getBranding();
+		if (branding.loginMode === LoginMode.DIRECT) {
+			const href = `/api/auth/login${search.redirect ? `?redirect=${encodeURIComponent(search.redirect)}` : ''}`;
+			throw redirect({ href });
+		}
+	},
 	head: pageHead('Login'),
 	component: LoginRoute,
 });
 
 function LoginRoute() {
-	const { redirect, error } = Route.useSearch();
-	return <LoginPage redirect={redirect} error={error} />;
+	const { redirect: _redirect, error } = Route.useSearch();
+	return <LoginPage redirect={_redirect} error={error} />;
 }

@@ -1,6 +1,6 @@
 // @ts-check
 
-import { tanstackConfig } from '@tanstack/eslint-config';
+import {tanstackConfig} from '@tanstack/eslint-config';
 import boundaries from 'eslint-plugin-boundaries';
 
 /** Camadas FSD: cada uma só importa as de baixo (ver docs/frontend/gestao/README.md). */
@@ -31,6 +31,7 @@ const layers = [
 export default [
 	...tanstackConfig,
 	{
+		files: ['**/*.{js,ts,tsx}'],
 		plugins: { boundaries },
 		settings: {
 			'boundaries/elements': [

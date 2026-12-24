@@ -1,7 +1,7 @@
-import { z } from 'zod';
+import {z} from 'zod';
 
-import { ResolvedTheme } from '@/shared/lib/theme';
-import type { ValueOf } from '@/shared/lib/types';
+import {ResolvedTheme} from '@/shared/lib/theme';
+import type {ValueOf} from '@/shared/lib/types';
 
 export const PLATFORM_SETTINGS_ID = 'default';
 export const STATIC_LOGO_SRC = '/logo192.png';
@@ -18,6 +18,20 @@ export const menuLayoutSchema = z.enum(MenuLayout);
 export const MENU_LAYOUT_LABEL: Record<MenuLayout, string> = {
 	[MenuLayout.HYBRID]: 'Híbrido (menu superior + lateral)',
 	[MenuLayout.SIDEBAR]: 'Sidebar (menu lateral fixo)',
+};
+
+/** Espelha o enum `LoginMode` do Prisma. */
+export const LoginMode = {
+	PORTAL: 'portal',
+	DIRECT: 'direct',
+} as const;
+export type LoginMode = ValueOf<typeof LoginMode>;
+
+export const loginModeSchema = z.enum(LoginMode);
+
+export const LOGIN_MODE_LABEL: Record<LoginMode, string> = {
+	[LoginMode.PORTAL]: 'Tela de login da plataforma',
+	[LoginMode.DIRECT]: 'Direto no Keycloak',
 };
 
 /** Espelha o enum `LogoSource` do Prisma. */
@@ -84,6 +98,7 @@ export const platformSettingsSchema = z
 		projectName: z.string().trim().min(1, 'Informe o nome do projeto.'),
 		appTitle: z.string().trim().min(1, 'Informe o título da aplicação.'),
 		menuLayout: menuLayoutSchema,
+		loginMode: loginModeSchema,
 		logoSource: logoSourceSchema,
 		logoUrl: z.string().trim(),
 		buttonColors: buttonColorsSchema,
@@ -119,6 +134,7 @@ export interface Branding {
 	projectName: string;
 	appTitle: string;
 	menuLayout: MenuLayout;
+	loginMode: LoginMode;
 	logoSrc: string;
 	buttonColors: ButtonColors;
 	themeColors: ThemeColors;
@@ -177,6 +193,7 @@ export const DEFAULT_PLATFORM_SETTINGS: PlatformSettingsValues = {
 	projectName: 'Starter',
 	appTitle: 'Starter',
 	menuLayout: MenuLayout.HYBRID,
+	loginMode: LoginMode.PORTAL,
 	logoSource: LogoSource.STATIC,
 	logoUrl: '',
 	buttonColors: DEFAULT_BUTTON_COLORS,
@@ -197,6 +214,7 @@ export function toBranding(settings: PlatformSettings): Branding {
 		projectName: settings.projectName,
 		appTitle: settings.appTitle,
 		menuLayout: settings.menuLayout,
+		loginMode: settings.loginMode,
 		logoSrc: settings.logoSrc,
 		buttonColors: settings.buttonColors,
 		themeColors: settings.themeColors,

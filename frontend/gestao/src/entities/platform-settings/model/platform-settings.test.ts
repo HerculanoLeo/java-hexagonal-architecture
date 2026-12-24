@@ -1,17 +1,19 @@
-import { describe, expect, it } from 'vitest';
+import {describe, expect, it} from 'vitest';
 
-import { ResolvedTheme } from '@/shared/lib/theme';
+import {ResolvedTheme} from '@/shared/lib/theme';
 
 import {
-	DEFAULT_BUTTON_COLORS,
-	DEFAULT_PLATFORM_SETTINGS,
-	DEFAULT_THEME_COLORS,
-	LogoSource,
-	STATIC_LOGO_SRC,
-	parseButtonColors,
-	parseThemeColors,
-	platformSettingsSchema,
-	resolveLogoSrc,
+    DEFAULT_BUTTON_COLORS,
+    DEFAULT_PLATFORM_SETTINGS,
+    DEFAULT_THEME_COLORS,
+    LoginMode,
+    LogoSource,
+    parseButtonColors,
+    parseThemeColors,
+    platformSettingsSchema,
+    resolveLogoSrc,
+    STATIC_LOGO_SRC,
+    toBranding,
 } from './platform-settings';
 
 const { LIGHT, DARK } = ResolvedTheme;
@@ -21,6 +23,29 @@ describe('platform-settings', () => {
 		expect(
 			platformSettingsSchema.safeParse(DEFAULT_PLATFORM_SETTINGS).success,
 		).toBe(true);
+	});
+
+	it('valida loginMode e expõe no branding público', () => {
+		expect(
+			platformSettingsSchema.safeParse({
+				...DEFAULT_PLATFORM_SETTINGS,
+				loginMode: LoginMode.DIRECT,
+			}).success,
+		).toBe(true);
+		expect(
+			platformSettingsSchema.safeParse({
+				...DEFAULT_PLATFORM_SETTINGS,
+				loginMode: 'invalido',
+			}).success,
+		).toBe(false);
+		expect(
+			toBranding({
+				...DEFAULT_PLATFORM_SETTINGS,
+				loginMode: LoginMode.DIRECT,
+				logoSrc: STATIC_LOGO_SRC,
+				updatedAt: new Date(0).toISOString(),
+			}).loginMode,
+		).toBe(LoginMode.DIRECT);
 	});
 
 	it('valida cores #RRGGBB com a mensagem do spec, pelo path aninhado', () => {

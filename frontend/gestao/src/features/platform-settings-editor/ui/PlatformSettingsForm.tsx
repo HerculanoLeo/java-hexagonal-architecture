@@ -1,40 +1,38 @@
-import type { ReactNode } from 'react';
-import { useRouter } from '@tanstack/react-router';
-import { useQueryClient } from '@tanstack/react-query';
-import { useServerFn } from '@tanstack/react-start';
+import type {ReactNode} from 'react';
+import {useRouter} from '@tanstack/react-router';
+import {useQueryClient} from '@tanstack/react-query';
+import {useServerFn} from '@tanstack/react-start';
 
+import type {PlatformSettings, PlatformSettingsInput,} from '@/entities/platform-settings';
 import {
-	LOGO_SOURCE_LABEL,
-	LogoSource,
-	MENU_LAYOUT_LABEL,
-	MenuLayout,
-	platformSettingsKeys,
-	platformSettingsSchema,
-	resolveLogoSrc,
-	updatePlatformSettings,
+    LOGIN_MODE_LABEL,
+    LoginMode,
+    LOGO_SOURCE_LABEL,
+    LogoSource,
+    MENU_LAYOUT_LABEL,
+    MenuLayout,
+    platformSettingsKeys,
+    platformSettingsSchema,
+    resolveLogoSrc,
+    updatePlatformSettings,
 } from '@/entities/platform-settings';
-import type {
-	PlatformSettings,
-	PlatformSettingsInput,
-} from '@/entities/platform-settings';
-import { ResolvedTheme, THEME_PREFERENCE_LABEL } from '@/shared/lib/theme';
-import { appToast } from '@/shared/lib/toast';
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from '@/shared/ui/card';
-import { useAppForm } from '@/shared/ui/form';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs';
+import {ResolvedTheme, THEME_PREFERENCE_LABEL} from '@/shared/lib/theme';
+import {appToast} from '@/shared/lib/toast';
+import {Card, CardContent, CardDescription, CardHeader, CardTitle,} from '@/shared/ui/card';
+import {useAppForm} from '@/shared/ui/form';
+import {Tabs, TabsContent, TabsList, TabsTrigger} from '@/shared/ui/tabs';
 
-import { buttonColorFields, paletteFieldGroups } from '../model/labels';
-import { ButtonsPreview, ThemePreview } from './Previews';
+import {buttonColorFields, paletteFieldGroups} from '../model/labels';
+import {ButtonsPreview, ThemePreview} from './Previews';
 
 const MENU_LAYOUT_OPTIONS = Object.values(MenuLayout).map((value) => ({
 	value,
 	label: MENU_LAYOUT_LABEL[value],
+}));
+
+const LOGIN_MODE_OPTIONS = Object.values(LoginMode).map((value) => ({
+	value,
+	label: LOGIN_MODE_LABEL[value],
 }));
 
 const LOGO_SOURCE_OPTIONS = Object.values(LogoSource).map((value) => ({
@@ -69,6 +67,7 @@ function toFormValues(settings: PlatformSettings): PlatformSettingsInput {
 		projectName: settings.projectName,
 		appTitle: settings.appTitle,
 		menuLayout: settings.menuLayout,
+		loginMode: settings.loginMode,
 		logoSource: settings.logoSource,
 		logoUrl: settings.logoUrl,
 		buttonColors: settings.buttonColors,
@@ -129,6 +128,19 @@ export function PlatformSettingsForm({
 							<field.SelectField
 								label="Layout do menu"
 								options={MENU_LAYOUT_OPTIONS}
+								className="max-w-md"
+							/>
+						)}
+					</form.AppField>
+				</Section>
+
+				<Section title="Autenticação">
+					<form.AppField name="loginMode">
+						{(field) => (
+							<field.SelectField
+								label="Tela de login"
+								options={LOGIN_MODE_OPTIONS}
+								description="Define se usuários não autenticados veem a tela de login da plataforma ou são redirecionados direto para o Keycloak."
 								className="max-w-md"
 							/>
 						)}

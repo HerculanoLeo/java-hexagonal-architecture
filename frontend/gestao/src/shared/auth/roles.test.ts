@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import {describe, expect, it} from 'vitest';
 
-import { ROLES, hasRole, isPlatformAdmin } from './roles';
-import { TipoAcesso } from './tipo-acesso';
+import {hasRole, isPlatformAdmin, ROLES} from './roles';
+import {TipoAcesso} from './tipo-acesso';
 
 describe('hasRole', () => {
 	const usuario = {
@@ -18,9 +18,9 @@ describe('hasRole', () => {
 	});
 
 	it('exige qualquer uma das roles', () => {
-		expect(
-			hasRole(usuario, { roles: [ROLES.GRUPOS, ROLES.USUARIOS] }),
-		).toBe(true);
+		expect(hasRole(usuario, { roles: [ROLES.GRUPOS, ROLES.USUARIOS] })).toBe(
+			true,
+		);
 		expect(hasRole(usuario, { roles: [ROLES.GRUPOS] })).toBe(false);
 	});
 

@@ -1,5 +1,5 @@
-import { cn } from '@/shared/lib/cn';
-import type { ValueOf } from '@/shared/lib/types';
+import {cn} from '@/shared/lib/cn';
+import type {ValueOf} from '@/shared/lib/types';
 
 export const StatusVariant = {
 	SUCCESS: 'success',
@@ -40,7 +40,10 @@ export function defineStatusMap<TStatus extends string>(
 }
 
 export function statusClassName(item: StatusDefinitionItem) {
-	return cn(variantClassNames[item.variant ?? StatusVariant.MUTED], item.className);
+	return cn(
+		variantClassNames[item.variant ?? StatusVariant.MUTED],
+		item.className,
+	);
 }
 
 interface StatusBadgeProps<TStatus extends string> {

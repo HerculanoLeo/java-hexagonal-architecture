@@ -1,16 +1,8 @@
-import { z } from 'zod';
+import {z} from 'zod';
 
-import {
-	TIPO_ACESSO_LABEL,
-	TipoAcesso,
-	parseTipoAcesso,
-} from '@/shared/auth/tipo-acesso';
-import type { ValueOf } from '@/shared/lib/types';
-import {
-	optionalSearchText,
-	pageSearchSchema,
-	sortOrderSchema,
-} from '@/shared/model/list-search';
+import {parseTipoAcesso, TIPO_ACESSO_LABEL, TipoAcesso,} from '@/shared/auth/tipo-acesso';
+import type {ValueOf} from '@/shared/lib/types';
+import {optionalSearchText, pageSearchSchema, sortOrderSchema,} from '@/shared/model/list-search';
 
 export const historicoLoginSchema = z.object({
 	id: z.string(),
@@ -30,7 +22,10 @@ export const historicoLoginSchema = z.object({
 export type HistoricoLogin = z.infer<typeof historicoLoginSchema>;
 
 /** Tipos filtráveis no histórico (login anônimo não é registrado). */
-export const TIPO_LOGIN_FILTRO = [TipoAcesso.SISTEMA, TipoAcesso.CLIENTE] as const;
+export const TIPO_LOGIN_FILTRO = [
+	TipoAcesso.SISTEMA,
+	TipoAcesso.CLIENTE,
+] as const;
 export type TipoLoginFiltro = (typeof TIPO_LOGIN_FILTRO)[number];
 
 const tipoLoginFiltroSchema = z.enum(TIPO_LOGIN_FILTRO);
@@ -40,7 +35,9 @@ export const TIPO_LOGIN_OPTIONS = TIPO_LOGIN_FILTRO.map((value) => ({
 	label: TIPO_ACESSO_LABEL[value],
 }));
 
-export function parseTipoLoginFiltro(value: unknown): TipoLoginFiltro | undefined {
+export function parseTipoLoginFiltro(
+	value: unknown,
+): TipoLoginFiltro | undefined {
 	const parsed = tipoLoginFiltroSchema.safeParse(value);
 	return parsed.success ? parsed.data : undefined;
 }

@@ -1,33 +1,24 @@
-import { getRouteApi } from '@tanstack/react-router';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import {getRouteApi} from '@tanstack/react-router';
+import {useSuspenseQuery} from '@tanstack/react-query';
 
+import type {HistoricoLogin, HistoricoLoginSearch, TipoLoginFiltro,} from '@/entities/historico-login';
 import {
-	HistoricoLoginSortKey,
-	TIPO_LOGIN_OPTIONS,
-	historicoLoginListQueryOptions,
-	parseTipoLoginFiltro,
-	tipoLoginLabel,
-	toHistoricoLoginFilter,
+    historicoLoginListQueryOptions,
+    HistoricoLoginSortKey,
+    parseTipoLoginFiltro,
+    TIPO_LOGIN_OPTIONS,
+    tipoLoginLabel,
+    toHistoricoLoginFilter,
 } from '@/entities/historico-login';
-import type {
-	HistoricoLogin,
-	HistoricoLoginSearch,
-	TipoLoginFiltro,
-} from '@/entities/historico-login';
-import { ContentLayout } from '@/widgets/content-layout';
-import { useDateFormat } from '@/shared/config/app-info';
-import {
-	FILTER_ALL,
-	SortOrder,
-	paginate,
-	sortRows,
-} from '@/shared/model/list-search';
-import { DataTable } from '@/shared/ui/data-table';
-import type { DataTableColumn } from '@/shared/ui/data-table';
-import { FilterBar } from '@/shared/ui/filter-bar';
-import { useAppForm } from '@/shared/ui/form';
+import {ContentLayout} from '@/widgets/content-layout';
+import {useDateFormat} from '@/shared/config/app-info';
+import {FILTER_ALL, paginate, SortOrder, sortRows,} from '@/shared/model/list-search';
+import type {DataTableColumn} from '@/shared/ui/data-table';
+import {DataTable} from '@/shared/ui/data-table';
+import {FilterBar} from '@/shared/ui/filter-bar';
+import {useAppForm} from '@/shared/ui/form';
 
-import { segurancaBreadcrumbs } from './breadcrumbs';
+import {segurancaBreadcrumbs} from './breadcrumbs';
 
 const routeApi = getRouteApi('/_auth/administracao/seguranca/historico-logins');
 
@@ -116,54 +107,54 @@ export function HistoricoLoginsPage() {
 	);
 
 	const sortBy = search.sort ?? HistoricoLoginSortKey.DATA_EVENTO;
-	const order =
-		search.order ?? (search.sort ? SortOrder.ASC : SortOrder.DESC);
+	const order = search.order ?? (search.sort ? SortOrder.ASC : SortOrder.DESC);
 	const page = paginate(
 		sortRows(data, sortAccessors[sortBy], order),
 		search.page,
 	);
 
-	const columns: Array<DataTableColumn<HistoricoLogin, HistoricoLoginSortKey>> = [
-		{
-			id: 'dataEvento',
-			header: 'Data',
-			sortKey: HistoricoLoginSortKey.DATA_EVENTO,
-			className: 'whitespace-nowrap',
-			cell: (row) => format.dateTime(row.dataEvento),
-		},
-		{
-			id: 'nome',
-			header: 'Usuário',
-			sortKey: HistoricoLoginSortKey.NOME,
-			cell: (row) => row.nome || '—',
-		},
-		{
-			id: 'email',
-			header: 'E-mail',
-			cell: (row) => <span className="break-all">{row.email ?? '—'}</span>,
-		},
-		{ id: 'tipo', header: 'Tipo', cell: (row) => tipoLoginLabel(row.tipo) },
-		{
-			id: 'tenant',
-			header: 'Tenant',
-			cell: (row) => (
-				<span className="font-mono text-xs">{row.relacionadoId ?? '—'}</span>
-			),
-		},
-		{ id: 'ip', header: 'IP', cell: (row) => row.ip ?? '—' },
-		{
-			id: 'userAgent',
-			header: 'User-agent',
-			cell: (row) =>
-				row.userAgent ? (
-					<span className="block max-w-56 truncate" title={row.userAgent}>
-						{row.userAgent}
-					</span>
-				) : (
-					'—'
+	const columns: Array<DataTableColumn<HistoricoLogin, HistoricoLoginSortKey>> =
+		[
+			{
+				id: 'dataEvento',
+				header: 'Data',
+				sortKey: HistoricoLoginSortKey.DATA_EVENTO,
+				className: 'whitespace-nowrap',
+				cell: (row) => format.dateTime(row.dataEvento),
+			},
+			{
+				id: 'nome',
+				header: 'Usuário',
+				sortKey: HistoricoLoginSortKey.NOME,
+				cell: (row) => row.nome || '—',
+			},
+			{
+				id: 'email',
+				header: 'E-mail',
+				cell: (row) => <span className="break-all">{row.email ?? '—'}</span>,
+			},
+			{ id: 'tipo', header: 'Tipo', cell: (row) => tipoLoginLabel(row.tipo) },
+			{
+				id: 'tenant',
+				header: 'Tenant',
+				cell: (row) => (
+					<span className="font-mono text-xs">{row.relacionadoId ?? '—'}</span>
 				),
-		},
-	];
+			},
+			{ id: 'ip', header: 'IP', cell: (row) => row.ip ?? '—' },
+			{
+				id: 'userAgent',
+				header: 'User-agent',
+				cell: (row) =>
+					row.userAgent ? (
+						<span className="block max-w-56 truncate" title={row.userAgent}>
+							{row.userAgent}
+						</span>
+					) : (
+						'—'
+					),
+			},
+		];
 
 	return (
 		<ContentLayout
