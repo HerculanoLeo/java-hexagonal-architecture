@@ -1,1 +1,6 @@
-export { MeuPerfilPage, MeusDadosPage, TrocarSenhaPage } from './ui/MePages';
+export {
+	MeuPerfilPage,
+	MeusDadosPage,
+	MinhasSessoesPage,
+	TrocarSenhaPage,
+} from './ui/MePages';

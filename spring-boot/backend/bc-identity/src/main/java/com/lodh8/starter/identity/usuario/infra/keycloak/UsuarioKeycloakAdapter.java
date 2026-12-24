@@ -10,6 +10,7 @@ import com.lodh8.starter.identity.usuario.infra.keycloak.enums.KeycloakRequiredA
 import com.lodh8.starter.identity.usuario.infra.keycloak.openfeing.KeycloakAuthClient;
 import com.lodh8.starter.identity.usuario.infra.mapper.UsuarioMapper;
 import com.lodh8.starter.shared.exceptions.BadRequestException;
+import com.lodh8.starter.shared.exceptions.NotFoundException;
 import com.lodh8.starter.shared.models.enums.TipoAcesso;
 import com.lodh8.starter.shared.utils.IdentificadorLog;
 import com.lodh8.starter.shared.utils.TakeLastPathSegment;
@@ -198,6 +199,20 @@ public class UsuarioKeycloakAdapter implements UsuarioProviderPort {
         log.debug("usuarioKeycloak invalidateSession inicio sessionId={}", sessionId);
         realmResource.deleteSession(sessionId, false);
         log.info("usuarioKeycloak invalidateSession fim sessionId={}", IdentificadorLog.mascarar(sessionId));
+    }
+
+    @Override
+    public void invalidateUserSession(String userId, String sessionId) {
+        log.info("usuarioKeycloak invalidateUserSession inicio userId={} sessionId={}", IdentificadorLog.mascarar(userId), IdentificadorLog.mascarar(sessionId));
+        log.debug("usuarioKeycloak invalidateUserSession inicio userId={} sessionId={}", userId, sessionId);
+        var belongsToUser = this.usersResource.get(userId).getUserSessions().stream()
+                .anyMatch(session -> Strings.CS.equals(session.getId(), sessionId));
+        if (!belongsToUser) {
+            log.warn("usuarioKeycloak invalidateUserSession userId={} sessionId={} resultado=nao_encontrada", IdentificadorLog.mascarar(userId), IdentificadorLog.mascarar(sessionId));
+            throw new NotFoundException("sessão não encontrada");
+        }
+        realmResource.deleteSession(sessionId, false);
+        log.info("usuarioKeycloak invalidateUserSession fim userId={} sessionId={}", IdentificadorLog.mascarar(userId), IdentificadorLog.mascarar(sessionId));
     }
 
     @Override

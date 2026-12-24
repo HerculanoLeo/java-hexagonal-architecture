@@ -29,4 +29,6 @@ public interface UsuarioService {
     void invalidateSessions(String id);
 
     void invalidateSession(String sessionId);
+
+    void invalidateUserSession(String userId, String sessionId);
 }

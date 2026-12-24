@@ -474,6 +474,36 @@ class UsuarioKeycloakAdapterTest {
     }
 
     @Test
+    public void test_invalidateUserSession_should_delete_when_session_belongs_to_user() {
+        String userId = "user-123";
+        String sessionId = "session-own";
+        UserSessionRepresentation session = new UserSessionRepresentation();
+        session.setId(sessionId);
+        when(this.usersResource.get(userId)).thenReturn(this.userResource);
+        when(this.userResource.getUserSessions()).thenReturn(List.of(session));
+        doNothing().when(this.realmResource).deleteSession(sessionId, false);
+
+        this.adapter.invalidateUserSession(userId, sessionId);
+
+        verify(this.realmResource, times(1)).deleteSession(sessionId, false);
+    }
+
+    @Test
+    public void test_invalidateUserSession_should_throw_not_found_when_session_does_not_belong_to_user() {
+        String userId = "user-123";
+        UserSessionRepresentation other = new UserSessionRepresentation();
+        other.setId("other-session");
+        when(this.usersResource.get(userId)).thenReturn(this.userResource);
+        when(this.userResource.getUserSessions()).thenReturn(List.of(other));
+
+        assertThrows(
+                com.lodh8.starter.shared.exceptions.NotFoundException.class,
+                () -> this.adapter.invalidateUserSession(userId, "foreign-session")
+        );
+        verify(this.realmResource, never()).deleteSession(anyString(), eq(false));
+    }
+
+    @Test
     public void test_invalidateSessions_should_do_nothing_when_session_list_is_empty() {
         String userId = "user-id-no-sessions";
 

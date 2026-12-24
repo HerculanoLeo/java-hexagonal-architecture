@@ -2,12 +2,12 @@ import {getPrisma} from '@/shared/db/prisma.server';
 
 import type {PlatformSettings, PlatformSettingsValues,} from '../model/platform-settings';
 import {
-    DEFAULT_PLATFORM_SETTINGS,
-    LogoSource,
-    parseButtonColors,
-    parseThemeColors,
-    PLATFORM_SETTINGS_ID,
-    resolveLogoSrc,
+	DEFAULT_PLATFORM_SETTINGS,
+	LogoSource,
+	parseButtonColors,
+	parseThemeColors,
+	PLATFORM_SETTINGS_ID,
+	resolveLogoSrc,
 } from '../model/platform-settings';
 
 /** Cache por processo; TTL curto mantém réplicas coerentes após um save em outra instância. */

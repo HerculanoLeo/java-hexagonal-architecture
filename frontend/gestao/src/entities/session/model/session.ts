@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import {z} from 'zod';
 
 export interface SessaoAtiva {
 	id: string;
@@ -22,6 +22,11 @@ export interface UsuariosOnlineResult {
 	usuarios: Array<UsuarioOnline>;
 	currentSessionId: string;
 	currentSubject: string;
+}
+
+export interface MySessionsResult {
+	sessions: Array<SessaoAtiva>;
+	currentSessionId: string;
 }
 
 export interface SessionRow {

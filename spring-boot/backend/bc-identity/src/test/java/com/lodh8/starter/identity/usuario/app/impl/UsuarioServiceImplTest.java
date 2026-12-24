@@ -534,4 +534,13 @@ class UsuarioServiceImplTest {
         verify(this.usuarioProvider, times(1)).invalidateSession(sessionId);
     }
 
+    @Test
+    public void test_invalidateUserSession_should_call_provider() {
+        String userId = "user-123";
+        String sessionId = "session-123";
+        doNothing().when(this.usuarioProvider).invalidateUserSession(userId, sessionId);
+        this.usuarioService.invalidateUserSession(userId, sessionId);
+        verify(this.usuarioProvider, times(1)).invalidateUserSession(userId, sessionId);
+    }
+
 }

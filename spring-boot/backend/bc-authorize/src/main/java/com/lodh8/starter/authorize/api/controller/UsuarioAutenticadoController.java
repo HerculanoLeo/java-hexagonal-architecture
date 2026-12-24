@@ -43,6 +43,18 @@ public class UsuarioAutenticadoController {
         return ResponseEntity.noContent().build();
     }
 
+    @DeleteMapping("me/sessoes/{sessionId}")
+    public ResponseEntity<Void> invalidateMySession(@PathVariable("sessionId") String sessionId) {
+        service.invalidateMySession(sessionId);
+        return ResponseEntity.accepted().build();
+    }
+
+    @DeleteMapping("me/sessoes")
+    public ResponseEntity<Void> invalidateAllMySessions() {
+        service.invalidateAllMySessions();
+        return ResponseEntity.accepted().build();
+    }
+
     @GetMapping("grupo")
     public ResponseEntity<GrupoAutenticadoDTO> grupo() {
         var domain = service.grupoAutenticado();

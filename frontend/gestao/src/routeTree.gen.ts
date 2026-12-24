@@ -8,31 +8,48 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as AuthRouteRouteImport } from './routes/_auth/route'
-import { Route as PublicRouteRouteImport } from './routes/_public/route'
-import { Route as HealthRouteImport } from './routes/health'
-import { Route as UnauthorizedRouteImport } from './routes/unauthorized'
-import { Route as AuthIndexRouteImport } from './routes/_auth/index'
-import { Route as PublicLoginRouteImport } from './routes/_public/login'
-import { Route as PublicRegisterRouteImport } from './routes/_public/register'
-import { Route as AuthAdministracaoConfiguracoesRouteImport } from './routes/_auth/administracao/configuracoes'
-import { Route as AuthMeIndexRouteImport } from './routes/_auth/me/index'
-import { Route as AuthMeDadosRouteImport } from './routes/_auth/me/dados'
-import { Route as AuthMeSenhaRouteImport } from './routes/_auth/me/senha'
-import { Route as ApiAuthCallbackRouteImport } from './routes/api/auth/callback'
-import { Route as ApiAuthLoginRouteImport } from './routes/api/auth/login'
-import { Route as ApiAuthLogoutRouteImport } from './routes/api/auth/logout'
-import { Route as AuthAdministracaoAcessoGruposRouteRouteImport } from './routes/_auth/administracao/acesso/grupos/route'
-import { Route as AuthAdministracaoAcessoUsuariosRouteRouteImport } from './routes/_auth/administracao/acesso/usuarios/route'
-import { Route as AuthAdministracaoSegurancaHistoricoLoginsRouteImport } from './routes/_auth/administracao/seguranca/historico-logins'
-import { Route as AuthAdministracaoSegurancaUsuariosOnlineRouteImport } from './routes/_auth/administracao/seguranca/usuarios-online'
-import { Route as AuthAdministracaoAcessoGruposIndexRouteImport } from './routes/_auth/administracao/acesso/grupos/index'
-import { Route as AuthAdministracaoAcessoGruposGrupoIdRouteImport } from './routes/_auth/administracao/acesso/grupos/$grupoId'
-import { Route as AuthAdministracaoAcessoGruposNovoRouteImport } from './routes/_auth/administracao/acesso/grupos/novo'
-import { Route as AuthAdministracaoAcessoUsuariosIndexRouteImport } from './routes/_auth/administracao/acesso/usuarios/index'
-import { Route as AuthAdministracaoAcessoUsuariosUsuarioIdRouteImport } from './routes/_auth/administracao/acesso/usuarios/$usuarioId'
-import { Route as AuthAdministracaoAcessoUsuariosNovoRouteImport } from './routes/_auth/administracao/acesso/usuarios/novo'
+import {Route as rootRouteImport} from './routes/__root'
+import {Route as AuthRouteRouteImport} from './routes/_auth/route'
+import {Route as PublicRouteRouteImport} from './routes/_public/route'
+import {Route as HealthRouteImport} from './routes/health'
+import {Route as UnauthorizedRouteImport} from './routes/unauthorized'
+import {Route as AuthIndexRouteImport} from './routes/_auth/index'
+import {Route as PublicLoginRouteImport} from './routes/_public/login'
+import {Route as PublicRegisterRouteImport} from './routes/_public/register'
+import {Route as AuthAdministracaoConfiguracoesRouteImport} from './routes/_auth/administracao/configuracoes'
+import {Route as AuthMeIndexRouteImport} from './routes/_auth/me/index'
+import {Route as AuthMeDadosRouteImport} from './routes/_auth/me/dados'
+import {Route as AuthMeSenhaRouteImport} from './routes/_auth/me/senha'
+import {Route as AuthMeSessoesRouteImport} from './routes/_auth/me/sessoes'
+import {Route as ApiAuthCallbackRouteImport} from './routes/api/auth/callback'
+import {Route as ApiAuthLoginRouteImport} from './routes/api/auth/login'
+import {Route as ApiAuthLogoutRouteImport} from './routes/api/auth/logout'
+import {Route as AuthAdministracaoAcessoGruposRouteRouteImport} from './routes/_auth/administracao/acesso/grupos/route'
+import {
+  Route as AuthAdministracaoAcessoUsuariosRouteRouteImport
+} from './routes/_auth/administracao/acesso/usuarios/route'
+import {
+  Route as AuthAdministracaoSegurancaHistoricoLoginsRouteImport
+} from './routes/_auth/administracao/seguranca/historico-logins'
+import {
+  Route as AuthAdministracaoSegurancaUsuariosOnlineRouteImport
+} from './routes/_auth/administracao/seguranca/usuarios-online'
+import {Route as AuthAdministracaoAcessoGruposIndexRouteImport} from './routes/_auth/administracao/acesso/grupos/index'
+import {
+  Route as AuthAdministracaoAcessoGruposGrupoIdRouteImport
+} from './routes/_auth/administracao/acesso/grupos/$grupoId'
+import {Route as AuthAdministracaoAcessoGruposNovoRouteImport} from './routes/_auth/administracao/acesso/grupos/novo'
+import {
+  Route as AuthAdministracaoAcessoUsuariosIndexRouteImport
+} from './routes/_auth/administracao/acesso/usuarios/index'
+import {
+  Route as AuthAdministracaoAcessoUsuariosUsuarioIdRouteImport
+} from './routes/_auth/administracao/acesso/usuarios/$usuarioId'
+import {
+  Route as AuthAdministracaoAcessoUsuariosNovoRouteImport
+} from './routes/_auth/administracao/acesso/usuarios/novo'
+import type {getRouter} from './router.tsx'
+import type {startInstance} from './start.ts'
 
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/_auth',
@@ -86,6 +103,11 @@ const AuthMeDadosRoute = AuthMeDadosRouteImport.update({
 const AuthMeSenhaRoute = AuthMeSenhaRouteImport.update({
   id: '/me/senha',
   path: '/me/senha',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthMeSessoesRoute = AuthMeSessoesRouteImport.update({
+  id: '/me/sessoes',
+  path: '/me/sessoes',
   getParentRoute: () => AuthRouteRoute,
 } as any)
 const ApiAuthCallbackRoute = ApiAuthCallbackRouteImport.update({
@@ -173,6 +195,7 @@ export interface FileRoutesByFullPath {
   '/administracao/configuracoes': typeof AuthAdministracaoConfiguracoesRoute
   '/me/dados': typeof AuthMeDadosRoute
   '/me/senha': typeof AuthMeSenhaRoute
+  '/me/sessoes': typeof AuthMeSessoesRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
   '/api/auth/login': typeof ApiAuthLoginRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
@@ -197,6 +220,7 @@ export interface FileRoutesByTo {
   '/administracao/configuracoes': typeof AuthAdministracaoConfiguracoesRoute
   '/me/dados': typeof AuthMeDadosRoute
   '/me/senha': typeof AuthMeSenhaRoute
+  '/me/sessoes': typeof AuthMeSessoesRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
   '/api/auth/login': typeof ApiAuthLoginRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
@@ -222,6 +246,7 @@ export interface FileRoutesById {
   '/_auth/administracao/configuracoes': typeof AuthAdministracaoConfiguracoesRoute
   '/_auth/me/dados': typeof AuthMeDadosRoute
   '/_auth/me/senha': typeof AuthMeSenhaRoute
+  '/_auth/me/sessoes': typeof AuthMeSessoesRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
   '/api/auth/login': typeof ApiAuthLoginRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
@@ -248,6 +273,7 @@ export interface FileRouteTypes {
     | '/administracao/configuracoes'
     | '/me/dados'
     | '/me/senha'
+    | '/me/sessoes'
     | '/api/auth/callback'
     | '/api/auth/login'
     | '/api/auth/logout'
@@ -272,6 +298,7 @@ export interface FileRouteTypes {
     | '/administracao/configuracoes'
     | '/me/dados'
     | '/me/senha'
+    | '/me/sessoes'
     | '/api/auth/callback'
     | '/api/auth/login'
     | '/api/auth/logout'
@@ -296,6 +323,7 @@ export interface FileRouteTypes {
     | '/_auth/administracao/configuracoes'
     | '/_auth/me/dados'
     | '/_auth/me/senha'
+    | '/_auth/me/sessoes'
     | '/api/auth/callback'
     | '/api/auth/login'
     | '/api/auth/logout'
@@ -399,6 +427,13 @@ declare module '@tanstack/react-router' {
       path: '/me/senha'
       fullPath: '/me/senha'
       preLoaderRoute: typeof AuthMeSenhaRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/_auth/me/sessoes': {
+      id: '/_auth/me/sessoes'
+      path: '/me/sessoes'
+      fullPath: '/me/sessoes'
+      preLoaderRoute: typeof AuthMeSessoesRouteImport
       parentRoute: typeof AuthRouteRoute
     }
     '/api/auth/callback': {
@@ -542,6 +577,7 @@ interface AuthRouteRouteChildren {
   AuthAdministracaoConfiguracoesRoute: typeof AuthAdministracaoConfiguracoesRoute
   AuthMeDadosRoute: typeof AuthMeDadosRoute
   AuthMeSenhaRoute: typeof AuthMeSenhaRoute
+  AuthMeSessoesRoute: typeof AuthMeSessoesRoute
   AuthMeIndexRoute: typeof AuthMeIndexRoute
   AuthAdministracaoAcessoGruposRouteRoute: typeof AuthAdministracaoAcessoGruposRouteRouteWithChildren
   AuthAdministracaoAcessoUsuariosRouteRoute: typeof AuthAdministracaoAcessoUsuariosRouteRouteWithChildren
@@ -554,6 +590,7 @@ const AuthRouteRouteChildren: AuthRouteRouteChildren = {
   AuthAdministracaoConfiguracoesRoute: AuthAdministracaoConfiguracoesRoute,
   AuthMeDadosRoute: AuthMeDadosRoute,
   AuthMeSenhaRoute: AuthMeSenhaRoute,
+  AuthMeSessoesRoute: AuthMeSessoesRoute,
   AuthMeIndexRoute: AuthMeIndexRoute,
   AuthAdministracaoAcessoGruposRouteRoute:
     AuthAdministracaoAcessoGruposRouteRouteWithChildren,
@@ -596,8 +633,6 @@ export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true

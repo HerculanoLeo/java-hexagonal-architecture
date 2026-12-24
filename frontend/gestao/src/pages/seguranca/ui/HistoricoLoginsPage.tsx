@@ -3,12 +3,12 @@ import {useSuspenseQuery} from '@tanstack/react-query';
 
 import type {HistoricoLogin, HistoricoLoginSearch, TipoLoginFiltro,} from '@/entities/historico-login';
 import {
-    historicoLoginListQueryOptions,
-    HistoricoLoginSortKey,
-    parseTipoLoginFiltro,
-    TIPO_LOGIN_OPTIONS,
-    tipoLoginLabel,
-    toHistoricoLoginFilter,
+	historicoLoginListQueryOptions,
+	HistoricoLoginSortKey,
+	parseTipoLoginFiltro,
+	TIPO_LOGIN_OPTIONS,
+	tipoLoginLabel,
+	toHistoricoLoginFilter,
 } from '@/entities/historico-login';
 import {ContentLayout} from '@/widgets/content-layout';
 import {useDateFormat} from '@/shared/config/app-info';

@@ -179,4 +179,12 @@ public class UsuarioServiceImpl implements UsuarioService {
         usuarioProvider.invalidateSession(sessionId);
         log.info("usuario invalidateSession fim sessionId={}", IdentificadorLog.mascarar(sessionId));
     }
+
+    @Override
+    public void invalidateUserSession(String userId, String sessionId) {
+        log.info("usuario invalidateUserSession userId={} sessionId={}", IdentificadorLog.mascarar(userId), IdentificadorLog.mascarar(sessionId));
+        log.debug("usuario invalidateUserSession userId={} sessionId={}", userId, sessionId);
+        usuarioProvider.invalidateUserSession(userId, sessionId);
+        log.info("usuario invalidateUserSession fim userId={} sessionId={}", IdentificadorLog.mascarar(userId), IdentificadorLog.mascarar(sessionId));
+    }
 }

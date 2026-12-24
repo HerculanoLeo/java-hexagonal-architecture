@@ -123,4 +123,44 @@ public class UsuarioAutenticadoServiceImpl implements UsuarioAutenticadoService 
         log.debug("usuarioAutenticado changePassword fim identityId={}", me.identityId());
     }
 
+    @Override
+    public void invalidateMySession(String sessionId) {
+        var user = oauthUser();
+        var identityId = user != null ? user.userId() : null;
+        log.info(
+                "usuarioAutenticado invalidateMySession inicio identityId={} sessionId={}",
+                IdentificadorLog.mascarar(identityId),
+                IdentificadorLog.mascarar(sessionId)
+        );
+        log.debug("usuarioAutenticado invalidateMySession inicio identityId={} sessionId={}", identityId, sessionId);
+        if (identityId == null || identityId.isBlank()) {
+            throw new BadRequestException("usuário autenticado sem identificador");
+        }
+        usuarioService.invalidateUserSession(identityId, sessionId);
+        log.info(
+                "usuarioAutenticado invalidateMySession fim identityId={} sessionId={}",
+                IdentificadorLog.mascarar(identityId),
+                IdentificadorLog.mascarar(sessionId)
+        );
+    }
+
+    @Override
+    public void invalidateAllMySessions() {
+        var user = oauthUser();
+        var identityId = user != null ? user.userId() : null;
+        log.info(
+                "usuarioAutenticado invalidateAllMySessions inicio identityId={}",
+                IdentificadorLog.mascarar(identityId)
+        );
+        log.debug("usuarioAutenticado invalidateAllMySessions inicio identityId={}", identityId);
+        if (identityId == null || identityId.isBlank()) {
+            throw new BadRequestException("usuário autenticado sem identificador");
+        }
+        usuarioService.invalidateSessions(identityId);
+        log.info(
+                "usuarioAutenticado invalidateAllMySessions fim identityId={}",
+                IdentificadorLog.mascarar(identityId)
+        );
+    }
+
 }

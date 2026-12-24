@@ -15,4 +15,8 @@ public interface UsuarioAutenticadoService {
     UsuarioAutenticado updateMe(String nome);
 
     void changePassword(TrocaSenha trocaSenha);
+
+    void invalidateMySession(String sessionId);
+
+    void invalidateAllMySessions();
 }

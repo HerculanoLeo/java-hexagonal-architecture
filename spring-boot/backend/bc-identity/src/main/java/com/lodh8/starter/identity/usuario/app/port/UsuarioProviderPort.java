@@ -31,4 +31,6 @@ public interface UsuarioProviderPort {
     void invalidateSessions(String id);
 
     void invalidateSession(String sessionId);
+
+    void invalidateUserSession(String userId, String sessionId);
 }

@@ -3,17 +3,17 @@ import {describe, expect, it} from 'vitest';
 import {ResolvedTheme} from '@/shared/lib/theme';
 
 import {
-    DEFAULT_BUTTON_COLORS,
-    DEFAULT_PLATFORM_SETTINGS,
-    DEFAULT_THEME_COLORS,
-    LoginMode,
-    LogoSource,
-    parseButtonColors,
-    parseThemeColors,
-    platformSettingsSchema,
-    resolveLogoSrc,
-    STATIC_LOGO_SRC,
-    toBranding,
+	DEFAULT_BUTTON_COLORS,
+	DEFAULT_PLATFORM_SETTINGS,
+	DEFAULT_THEME_COLORS,
+	LoginMode,
+	LogoSource,
+	parseButtonColors,
+	parseThemeColors,
+	platformSettingsSchema,
+	resolveLogoSrc,
+	STATIC_LOGO_SRC,
+	toBranding,
 } from './platform-settings';
 
 const { LIGHT, DARK } = ResolvedTheme;

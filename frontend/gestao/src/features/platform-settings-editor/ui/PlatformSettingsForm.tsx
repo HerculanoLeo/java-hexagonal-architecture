@@ -5,16 +5,16 @@ import {useServerFn} from '@tanstack/react-start';
 
 import type {PlatformSettings, PlatformSettingsInput,} from '@/entities/platform-settings';
 import {
-    LOGIN_MODE_LABEL,
-    LoginMode,
-    LOGO_SOURCE_LABEL,
-    LogoSource,
-    MENU_LAYOUT_LABEL,
-    MenuLayout,
-    platformSettingsKeys,
-    platformSettingsSchema,
-    resolveLogoSrc,
-    updatePlatformSettings,
+	LOGIN_MODE_LABEL,
+	LoginMode,
+	LOGO_SOURCE_LABEL,
+	LogoSource,
+	MENU_LAYOUT_LABEL,
+	MenuLayout,
+	platformSettingsKeys,
+	platformSettingsSchema,
+	resolveLogoSrc,
+	updatePlatformSettings,
 } from '@/entities/platform-settings';
 import {ResolvedTheme, THEME_PREFERENCE_LABEL} from '@/shared/lib/theme';
 import {appToast} from '@/shared/lib/toast';
