@@ -27,13 +27,13 @@ Complementa [`_template.subdomain.md`](../_template.subdomain.md), que cobre um 
 
 | Módulo                | DDD        | Papel na orquestração                                                    |
 |-----------------------|------------|--------------------------------------------------------------------------|
-| `domain-backoffice`   | Core       | **Backoffice** — operadores (`/sistema/*`); dono do processo de cadastro |
-| `domain-identity`     | Core       | Keycloak (ports)                                                         |
-| `domain-notification` | Supporting | E-mails transacionais via eventos                                        |
+| `bc-plataforma`  | Core       | **Plataforma** — operadores (`/sistema/*`); dono do processo de cadastro |
+| `bc-identity`    | Core       | Keycloak (ports)                                                         |
+| `bc-notificacao` | Supporting | E-mails transacionais via eventos (`bc-notificacao-events`)              |
 
 ## Novo cenário
 
 1. Copie [`_template.scenario.md`](_template.scenario.md).
 2. Salve em `docs/domains/orchestration/{nome}.md`.
 3. Atualize esta tabela e, se necessário, [`docs/domains/README.md`](../README.md) e [
-   `backend-domains.mdc`](../../backend/.cursor/rules/backend-domains.mdc).
+   `backend-domains.mdc`](../../../spring-boot/backend/.cursor/rules/backend-domains.mdc).

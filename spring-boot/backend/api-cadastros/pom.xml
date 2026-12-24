@@ -32,32 +32,32 @@
 
         <dependency>
             <groupId>com.lodh8.starter</groupId>
-            <artifactId>domain-identity</artifactId>
+            <artifactId>bc-identity</artifactId>
         </dependency>
 
         <dependency>
             <groupId>com.lodh8.starter</groupId>
-            <artifactId>domain-authorize</artifactId>
+            <artifactId>bc-authorize</artifactId>
         </dependency>
 
         <dependency>
             <groupId>com.lodh8.starter</groupId>
-            <artifactId>domain-backoffice</artifactId>
+            <artifactId>bc-plataforma</artifactId>
         </dependency>
 
         <dependency>
             <groupId>com.lodh8.starter</groupId>
-            <artifactId>domain-location</artifactId>
+            <artifactId>bc-localizacao</artifactId>
         </dependency>
 
         <dependency>
             <groupId>com.lodh8.starter</groupId>
-            <artifactId>domain-notification</artifactId>
+            <artifactId>bc-notificacao</artifactId>
         </dependency>
 
         <dependency>
             <groupId>com.lodh8.starter</groupId>
-            <artifactId>domain-security</artifactId>
+            <artifactId>bc-seguranca</artifactId>
         </dependency>
 
         <!-- DEPENDENCIAS -->
@@ -72,7 +72,6 @@
         <dependency>
             <groupId>io.opentelemetry.instrumentation</groupId>
             <artifactId>opentelemetry-logback-appender-1.0</artifactId>
-            <version>2.21.0-alpha</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -105,6 +104,10 @@
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-context</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -207,11 +210,6 @@
             <groupId>org.springframework.modulith</groupId>
             <artifactId>spring-modulith-starter-jpa</artifactId>
         </dependency>
-        <dependency>
-            <groupId>org.springframework.modulith</groupId>
-            <artifactId>spring-modulith-observability</artifactId>
-            <scope>runtime</scope>
-        </dependency>
     </dependencies>
 
     <build>
@@ -244,10 +242,55 @@
                         </path>
                         <path>
                             <groupId>com.herculanoleo</groupId>
+                            <artifactId>spring-mapper-enum-processor</artifactId>
+                        </path>
+                        <path>
+                            <groupId>com.herculanoleo</groupId>
                             <artifactId>spring-mapper-enum</artifactId>
                         </path>
                     </annotationProcessorPaths>
                 </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>create-modulith-metadata-dir</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <mkdir dir="${project.build.outputDirectory}/META-INF/spring-modulith"/>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <id>generate-modulith-metadata</id>
+                        <phase>process-classes</phase>
+                        <goals>
+                            <goal>java</goal>
+                        </goals>
+                        <configuration>
+                            <mainClass>org.springframework.modulith.core.util.ApplicationModulesExporter</mainClass>
+                            <arguments>
+                                <argument>com.lodh8.starter</argument>
+                                <argument>${project.build.outputDirectory}/META-INF/spring-modulith/application-modules.json</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
 
             <plugin>

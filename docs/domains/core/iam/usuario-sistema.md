@@ -11,15 +11,17 @@
 ## Responsabilidade
 
 Administração de **usuários backoffice** (operadores da plataforma): listagem, cadastro, edição, ativação e inativação.
-Orquestra `domain-identity` (Keycloak) com persistência local de metadados.
+Orquestra `bc-identity` (Keycloak) com persistência local de metadados.
 
 ## Regras de negócio
 
 - E-mail único por usuário sistema.
 - Cadastro delega criação de identidade ao `UsuarioService` (Keycloak) com `TipoAcesso.USUARIO_SISTEMA`.
 - Usuário normalmente vinculado a um **grupo** de permissão (roles do grupo).
-- Flag **`main` (Usuário principal)** persistida em `tb_sistema_usuario.main` e sincronizada com a realm role Keycloak
-  `admin-sistemas` (atribuída **diretamente no usuário**, não via grupo). Super user da plataforma: acesso total mesmo
+- O registro em `tb_sistema_usuario` (por `id_identity` = `sub`) é o que define o tipo `USUARIO_SISTEMA` no backend
+  (`UsuarioSistemaTipoAcessoResolverAdapter`); o Keycloak não guarda mais atributos `application.*` no usuário.
+- Flag **`main` (Usuário principal)** persistida em `tb_sistema_usuario.main` e sincronizada com a client role
+  `admin` do resource client `starter` (atribuída **diretamente no usuário**, não via grupo). Super user da plataforma: acesso total mesmo
   sem grupo.
 - Em leituras (`GET`), `main` vem do banco via domínio/DTO — sem consulta extra ao Keycloak.
 - Grupo é **obrigatório** apenas quando `main=false`; com `main=true` o grupo é opcional.
@@ -31,7 +33,7 @@ Orquestra `domain-identity` (Keycloak) com persistência local de metadados.
 ### Backend
 
 ```
-backend/domain-backoffice/src/main/java/com/lodh8/starter/backoffice/usuarios/
+backend/bc-plataforma/src/main/java/com/lodh8/starter/plataforma/usuarios/
   api/controller/UsuarioSistemaController.java
   api/dtos/
   app/impl/UsuarioSistemaServiceImpl.java
@@ -39,7 +41,7 @@ backend/domain-backoffice/src/main/java/com/lodh8/starter/backoffice/usuarios/
   domain/event/UsuarioSistemaCriadoEvent.java
   infra/persistence/UsuarioSistemaEntity.java
   infra/UsuarioSistemaListeners.java
-backend/domain-backoffice/src/main/resources/db/changelog/backoffice/
+backend/bc-plataforma/src/main/resources/db/changelog/plataforma/
 ```
 
 Persistência local: schema PostgreSQL `backoffice`, tabela `tb_sistema_usuario` (PK `uuidv7()`).
@@ -48,22 +50,24 @@ Persistência local: schema PostgreSQL `backoffice`, tabela `tb_sistema_usuario`
 
 ```
 frontend/gestao/src/entities/usuario/
-  api/usuario.service.ts
+  api/usuario.functions.ts
   api/usuario.queries.ts
-  model/usuario*.schema.ts
-frontend/gestao/src/components/pages/administracao/usuarios/
-frontend/gestao/src/routes/(authenticated)/administracao/acesso/usuarios/
+  model/usuario.ts
+frontend/gestao/src/features/usuario-editor/
+frontend/gestao/src/features/usuario-status/
+frontend/gestao/src/pages/usuarios/
+frontend/gestao/src/routes/_auth/administracao/acesso/usuarios/
 ```
 
 ## Onde encontrar
 
 | Artefato   | Path                                                               |
 |------------|--------------------------------------------------------------------|
-| Controller | `domain-backoffice/.../UsuarioSistemaController.java`              |
-| Service    | `domain-backoffice/.../UsuarioSistemaServiceImpl.java`             |
-| Listener   | `domain-backoffice/.../UsuarioSistemaListeners.java`               |
-| BFF proxy  | `frontend/gestao/src/entities/usuario/api/usuario.service.ts`             |
-| Tests      | `domain-backoffice/src/test/.../UsuarioSistemaControllerTest.java` |
+| Controller | `bc-plataforma/.../UsuarioSistemaController.java`              |
+| Service    | `bc-plataforma/.../UsuarioSistemaServiceImpl.java`             |
+| Listener   | `bc-plataforma/.../UsuarioSistemaListeners.java`               |
+| BFF proxy  | `frontend/gestao/src/entities/usuario/api/usuario.functions.ts`    |
+| Tests      | `bc-plataforma/src/test/.../UsuarioSistemaControllerTest.java` |
 
 ## Contratos
 
@@ -91,8 +95,8 @@ frontend/gestao/src/routes/(authenticated)/administracao/acesso/usuarios/
 
 ## Dependências
 
-- `domain-identity` (usuarios), `domain-backoffice/grupos`, `notification::events`, `shared-kernel`
-- Guard frontend: `SISTEMAS.USUARIOS`
+- `bc-identity` (usuarios), `bc-plataforma/grupos`, `bc-notificacao-events`, `shared-kernel`
+- Guard frontend: `ROLES.USUARIOS`
 
 ## Testes
 

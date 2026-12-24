@@ -1,138 +1,107 @@
-import {createRootRouteWithContext, HeadContent, Navigate, Outlet, Scripts,} from '@tanstack/react-router';
-import {TanStackRouterDevtoolsPanel} from '@tanstack/react-router-devtools';
-import {TanStackDevtools} from '@tanstack/react-devtools';
+import {
+	HeadContent,
+	Outlet,
+	Scripts,
+	createRootRouteWithContext,
+} from '@tanstack/react-router';
+import type { QueryClient } from '@tanstack/react-query';
+import type { PropsWithChildren } from 'react';
+import { TanStackDevtools } from '@tanstack/react-devtools';
+import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools';
+import { ReactQueryDevtoolsPanel } from '@tanstack/react-query-devtools';
 
-import {Toaster} from '@components/ui/sonner';
-import TanStackQueryDevtools from '@configurations/tanstack-query/devtools';
-import {LayoutBrandingProvider} from '@components/widgets/layout-branding';
-import {themeCookieName, themeStorageKey,} from '@shared/ui/theme-preference.constants';
+import { getRootData } from '@/app/root-data.functions';
+import appCss from '@/app/styles.css?url';
+import { BrandingProvider, brandingToCss } from '@/entities/platform-settings';
+import { ErrorPage, NotFoundPage } from '@/pages/common';
+import { AppInfoProvider } from '@/shared/config/app-info';
+import { DEFAULT_APP_TITLE } from '@/shared/lib/head';
+import {
+	DEFAULT_THEME,
+	ssrThemeClass,
+	themeInitScript,
+} from '@/shared/lib/theme';
+import { Toaster } from '@/shared/ui/sonner';
 
-import appCss from '../styles.css?url';
-
-import type {QueryClient} from '@tanstack/react-query';
-import type {PropsWithChildren} from 'react';
-import {useSyncExternalStore} from 'react';
-import {DEFAULT_APP_TITLE, getLayoutConfig,} from '@entities/platform-settings';
-import {getResolvedThemeSnapshot, subscribeToThemePreference,} from '@shared/ui/theme-preference.utils';
-import {cn} from '@shared/ui/utils';
-
-interface MyRouterContext {
+export interface RouterContext {
 	queryClient: QueryClient;
 }
 
-const themeInitScript = `
-(() => {
-  const storageKey = ${JSON.stringify(themeStorageKey)};
-  const cookieName = ${JSON.stringify(themeCookieName)};
-  const cookieMatch = document.cookie.match(new RegExp('(?:^|; )' + cookieName + '=([^;]*)'));
-  const cookieTheme = cookieMatch ? decodeURIComponent(cookieMatch[1]) : null;
-  const storedTheme = localStorage.getItem(storageKey);
-  const theme = ['light', 'dark', 'system'].includes(cookieTheme ?? '')
-    ? cookieTheme
-    : ['light', 'dark', 'system'].includes(storedTheme ?? '')
-      ? storedTheme
-      : 'system';
-
-  localStorage.setItem(storageKey, theme);
-
-  if (!cookieTheme && theme) {
-    document.cookie = cookieName + '=' + encodeURIComponent(theme) + '; path=/; max-age=31536000; samesite=lax';
-  }
-
-  if (!document.documentElement.dataset.theme) {
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const shouldUseDarkTheme = theme === 'dark' || (theme === 'system' && prefersDark);
-
-    document.documentElement.classList.toggle('dark', shouldUseDarkTheme);
-    document.documentElement.dataset.theme = theme;
-  }
-})();
-`;
-
-export const Route = createRootRouteWithContext<MyRouterContext>()({
-	head: () => ({
+export const Route = createRootRouteWithContext<RouterContext>()({
+	loader: () => getRootData(),
+	staleTime: Number.POSITIVE_INFINITY,
+	head: ({ loaderData }) => ({
 		meta: [
-			{
-				charSet: 'utf-8',
-			},
-			{
-				name: 'viewport',
-				content: 'width=device-width, initial-scale=1',
-			},
-			{
-				title: DEFAULT_APP_TITLE,
-			},
+			{ charSet: 'utf-8' },
+			{ name: 'viewport', content: 'width=device-width, initial-scale=1' },
+			{ title: loaderData?.branding.appTitle ?? DEFAULT_APP_TITLE },
 		],
 		links: [
+			{ rel: 'stylesheet', href: appCss },
+			{ rel: 'icon', href: '/favicon.ico' },
+			{ rel: 'manifest', href: '/manifest.json' },
+			{ rel: 'preconnect', href: 'https://fonts.googleapis.com' },
 			{
 				rel: 'stylesheet',
-				href: appCss,
+				href: 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap',
 			},
 		],
 	}),
-	loader: () => getLayoutConfig(),
 	shellComponent: RootDocument,
 	component: RootComponent,
-	errorComponent: () => <Navigate to="/error" />,
+	errorComponent: ErrorPage,
+	notFoundComponent: NotFoundPage,
 });
 
 function RootComponent() {
+	const { branding, version, timeZone } = Route.useLoaderData();
 	return (
-		<LayoutBrandingProvider>
-			<Outlet />
-		</LayoutBrandingProvider>
+		<AppInfoProvider value={{ version, timeZone }}>
+			<BrandingProvider branding={branding}>
+				<Outlet />
+			</BrandingProvider>
+		</AppInfoProvider>
 	);
 }
 
 function RootDocument({ children }: PropsWithChildren) {
-	const { resolvedTheme, themePreference } = Route.useLoaderData();
+	// O shell também renderiza quando o loader raiz falha (errorComponent).
+	const data = Route.useLoaderData() as
+		ReturnType<typeof Route.useLoaderData> | undefined;
+	const theme = data?.theme ?? DEFAULT_THEME;
 
 	return (
 		<html
-			lang="pt-Br"
-			className={cn(resolvedTheme === 'dark' && 'dark')}
-			data-theme={themePreference}
+			lang="pt-BR"
+			className={ssrThemeClass(theme)}
+			data-theme={theme}
 			suppressHydrationWarning
 		>
 			<head>
 				<script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+				{data && (
+					<style
+						id="branding"
+						dangerouslySetInnerHTML={{ __html: brandingToCss(data.branding) }}
+					/>
+				)}
 				<HeadContent />
 			</head>
 			<body>
 				{children}
-				<RootDocumentToaster />
+				<Toaster position="top-right" />
 				<TanStackDevtools
-					config={{
-						position: 'bottom-left',
-					}}
+					config={{ position: 'bottom-left' }}
 					plugins={[
 						{
-							name: 'Tanstack Router',
+							name: 'TanStack Router',
 							render: <TanStackRouterDevtoolsPanel />,
 						},
-						TanStackQueryDevtools,
+						{ name: 'TanStack Query', render: <ReactQueryDevtoolsPanel /> },
 					]}
 				/>
 				<Scripts />
 			</body>
 		</html>
-	);
-}
-
-function RootDocumentToaster() {
-	const { resolvedTheme: serverResolvedTheme } = Route.useLoaderData();
-	const resolvedTheme = useSyncExternalStore(
-		subscribeToThemePreference,
-		getResolvedThemeSnapshot,
-		() => serverResolvedTheme,
-	);
-
-	return (
-		<Toaster
-			richColors
-			position="top-right"
-			closeButton
-			theme={resolvedTheme}
-		/>
 	);
 }

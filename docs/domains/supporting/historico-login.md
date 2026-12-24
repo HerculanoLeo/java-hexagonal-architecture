@@ -3,14 +3,14 @@
 ## Classificação
 
 - **DDD:** Supporting
-- **Camada:** backend (`domain-security`) + BFF (detecção no login) + UI admin
+- **Camada:** backend (`bc-seguranca`) + BFF (detecção no login) + UI admin
 
 ## Responsabilidade
 
 Auditoria de **logins bem-sucedidos**: quem autenticou, quando, IP, user-agent, tipo de acesso e tenant (
 `relacionadoId`).
 
-O BFF (better-auth) detecta a criação da sessão após OAuth Keycloak e registra no backend Java. Persistência no schema
+O BFF registra o login no backend Java no callback OIDC, logo após criar a sessão (falha não bloqueia o login). Persistência no schema
 PostgreSQL `security`.
 
 ## Regras de negócio
@@ -27,27 +27,27 @@ PostgreSQL `security`.
 ## Estrutura de código
 
 ```
-backend/domain-security/src/main/java/com/lodh8/starter/security/historico/
+backend/bc-seguranca/src/main/java/com/lodh8/starter/seguranca/historico/
   api/controller/HistoricoLoginController.java
   app/impl/HistoricoLoginServiceImpl.java
   infra/persistence/HistoricoLoginEntity.java
-backend/domain-security/src/main/resources/db/changelog/security/
-frontend/gestao/src/entities/historico-login/
-frontend/gestao/src/shared/auth/auth.configuration.ts  # databaseHooks.session.create.after
+backend/bc-seguranca/src/main/resources/db/changelog/seguranca/
+frontend/gestao/src/entities/historico-login/   # registerLoginHistory (server) + listagem
+frontend/gestao/src/routes/api/auth/callback.ts  # chama registerLoginHistory
 ```
 
 ## Onde encontrar
 
 | Artefato   | Path                                                                                   |
 |------------|----------------------------------------------------------------------------------------|
-| Módulo     | `backend/domain-security`                                                              |
+| Módulo     | `backend/bc-seguranca`                                                              |
 | Controller | `.../HistoricoLoginController.java`                                                    |
-| Liquibase  | `domain-security/.../db/changelog/security/` (schema `security`, `tb_historico_login`) |
+| Liquibase  | `bc-seguranca/.../db/changelog/seguranca/` (schema `seguranca`, `tb_historico_login`) |
 | Entity FE  | `frontend/gestao/src/entities/historico-login/`                                               |
-| Hook login | `auth.configuration.ts` → `databaseHooks.session.create.after`                         |
-| Page       | `HistoricoLoginsListPage`                                                              |
+| Hook login | `routes/api/auth/callback.ts` → `registerLoginHistory`                                 |
+| Page       | `pages/seguranca/ui/HistoricoLoginsPage.tsx`                                           |
 | Rota       | `/administracao/seguranca/historico-logins`                                            |
-| Role       | `seguranca-historico-login-sistemas` (`SISTEMAS.SEGURANCA_HISTORICO_LOGINS`)           |
+| Role       | `seguranca-historico-login` (`ROLES.SEGURANCA_HISTORICO_LOGINS`)           |
 
 ## Contratos
 
@@ -56,22 +56,25 @@ frontend/gestao/src/shared/auth/auth.configuration.ts  # databaseHooks.session.c
 | Método | Auth                                                     | Uso                |
 |--------|----------------------------------------------------------|--------------------|
 | `POST` | JWT autenticado                                          | BFF registra login |
-| `GET`  | `admin-sistemas` ou `seguranca-historico-login-sistemas` | Listagem admin     |
+| `GET`  | `admin` ou `seguranca-historico-login` | Listagem admin     |
 
 Filtros GET: `dataEventoDe`, `dataEventoAte`, `email`, `tipo`, `relacionadoId`, `usuarioId`.
 
-### Claims (snapshot no login)
+### Snapshot no login (resolvido no backend)
 
-| Claim                       | Coluna           | Exemplo                      |
-|-----------------------------|------------------|------------------------------|
-| `application.type`          | `tipo`           | `ST`, `CL`                   |
-| `application.relacionadoId` | `id_relacionado` | UUID da transportadora / org |
+Tipo e tenant **não** vêm de claims do token: vêm de `UsuarioAutenticadoService.usuarioAutenticado()`, resolvido a
+partir das tabelas locais (`TipoAcessoResolverService`).
+
+| Origem                               | Coluna           | Exemplo                                  |
+|--------------------------------------|------------------|------------------------------------------|
+| `UsuarioAutenticado.tipo`            | `tipo`           | `ST`, `CL`, `AN` (sem vínculo)           |
+| `UsuarioAutenticado.relacionadoId`   | `id_relacionado` | UUID da transportadora / org             |
+| `UsuarioAutenticado.id` (só `ST`)    | `id_usuario`     | id em `plataforma.tb_sistema_usuario`    |
 
 ## Dependências
 
-- `domain-authorize` (`OauthUserProviderPort`, `OAuthUser`)
-- `domain-backoffice` (`UsuarioSistemaService` — vínculo opcional `id_usuario`)
-- BFF: better-auth session + `getKeycloakAccessToken`
+- `bc-authorize` (`UsuarioAutenticadoService`: `OAuthUser` + usuário autenticado resolvido no backend)
+- BFF: sessão OIDC própria (`AuthSession`), access token do usuário recém-autenticado
 
 ## Fora de escopo (v1)
 

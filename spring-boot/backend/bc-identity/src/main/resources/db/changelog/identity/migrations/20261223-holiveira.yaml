@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: 202612231000-create-schema-identity
+      author: holiveira
+      changes:
+        - sqlFile:
+            path: ../sql/202612231000-create-schema-identity.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sqlFile:
+            path: ../sql/202612231000-create-schema-identity-rollback.sql
+            relativeToChangelogFile: true
+  - changeSet:
+      id: 202612231010-create-client-api
+      author: holiveira
+      changes:
+        - sqlFile:
+            path: ../sql/202612231010-create-client-api.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sqlFile:
+            path: ../sql/202612231010-create-client-api-rollback.sql
+            relativeToChangelogFile: true

@@ -11,15 +11,15 @@
 Cadastrar um **operador backoffice**: criar identidade no Keycloak, persistir metadados locais e disparar e-mail de
 boas-vindas. Referência mínima para padrões de orquestração do starter.
 
-> **Nomenclatura:** nas specs, **backoffice** = `domain-backoffice` + `UsuarioSistema` (operadores da plataforma).
+> **Nomenclatura:** nas specs, **backoffice** = `bc-plataforma` + `UsuarioSistema` (operadores da plataforma).
 
 ## Domínios e fronteiras
 
 | Módulo                | Papel                                                                            | Dono do processo? |
 |-----------------------|----------------------------------------------------------------------------------|-------------------|
-| `domain-backoffice`   | Validação SentinelFlow, persistência `tb_sistema_usuario`, publicação de eventos | **Sim**           |
-| `domain-identity`     | Criação/remoção de usuário Keycloak (`UsuarioService`)                           | Não (port)        |
-| `domain-notification` | E-mail boas-vindas via eventos                                                   | Não (listener)    |
+| `bc-plataforma`   | Validação SentinelFlow, persistência `tb_sistema_usuario`, publicação de eventos | **Sim**           |
+| `bc-identity`     | Criação/remoção de usuário Keycloak (`UsuarioService`)                           | Não (port)        |
+| `bc-notificacao` | E-mail boas-vindas via eventos                                                   | Não (listener)    |
 
 ## Sequência
 
@@ -41,10 +41,10 @@ antes de relançar a exceção.
 sequenceDiagram
   participant API as UsuarioSistemaController
   participant Svc as UsuarioSistemaServiceImpl
-  participant Id as domain-identity
+  participant Id as bc-identity
   participant DB as tb_sistema_usuario
   participant L1 as UsuarioSistemaListeners
-  participant N as domain-notification
+  participant N as bc-notificacao
 
   API->>Svc: register(dto)
   Svc->>Id: UsuarioService.register
@@ -74,10 +74,10 @@ sequenceDiagram
 ## Estrutura de código (existente)
 
 ```
-backend/domain-backoffice/.../usuarios/
+backend/bc-plataforma/.../usuarios/
   app/impl/UsuarioSistemaServiceImpl.java   # orquestração síncrona + compensação
   infra/UsuarioSistemaListeners.java        # ponte para notification
-backend/domain-notification/.../
+backend/bc-notificacao/.../
   infra/NotificacaoEventListeners.java
 ```
 
@@ -109,7 +109,7 @@ Detalhes: [usuario-sistema.md](../core/iam/usuario-sistema.md)
 
 ## Anti-patterns
 
-- Chamar `NotificacaoService` diretamente de `domain-backoffice` (preferir eventos)
+- Chamar `NotificacaoService` diretamente de `bc-plataforma` (preferir eventos)
 
 ## Referências
 

@@ -21,31 +21,31 @@ cron.
 ## Estrutura de código
 
 ```
-backend/domain-notification/src/main/java/com/lodh8/starter/notification/
+backend/bc-notificacao/src/main/java/com/lodh8/starter/notificacao/
   api/controller/NotificacaoController.java
   app/NotificacaoService.java
   domain/events/NotificacaoBoasVindasEvent.java
   infra/NotificacaoEventListeners.java
   infra/persistence/NotificacaoEntity.java
-backend/domain-notification/src/main/resources/freemarker-templates/
+backend/bc-notificacao/src/main/resources/freemarker-templates/
   mail/layout/          # layout base HTML
   mail/fragments/       # header, footer, botões, etc.
   mail/notificacao/     # templates por evento
   resources/styles.ftlh # CSS compartilhado (cores neutras)
-backend/domain-notification/src/main/resources/db/changelog/notification/
+backend/bc-notificacao/src/main/resources/db/changelog/notificacao/
 ```
 
 ## Onde encontrar
 
 | Artefato     | Path                                                                                        |
 |--------------|---------------------------------------------------------------------------------------------|
-| Controller   | `domain-notification/.../NotificacaoController.java`                                        |
-| Listeners    | `domain-notification/.../NotificacaoEventListeners.java`                                    |
-| Templates    | `domain-notification/src/main/resources/freemarker-templates/mail/notificacao/*.ftlh`       |
+| Controller   | `bc-notificacao/.../NotificacaoController.java`                                        |
+| Listeners    | `bc-notificacao/.../NotificacaoEventListeners.java`                                    |
+| Templates    | `bc-notificacao/src/main/resources/freemarker-templates/mail/notificacao/*.ftlh`       |
 | Layout / CSS | `freemarker-templates/mail/layout/`, `mail/fragments/`, `resources/styles.ftlh`             |
-| Liquibase    | `domain-notification/src/main/resources/db/changelog/notification/` (schema `notification`) |
+| Liquibase    | `bc-notificacao/src/main/resources/db/changelog/notificacao/` (schema `notificacao`) |
 | Config       | `api-cadastros/src/main/resources/application.yaml` (`api.notificacao`)                     |
-| Tests        | `domain-notification/src/test/.../NotificacaoRepositoryAdapterTest.java`                    |
+| Tests        | `bc-notificacao/src/test/.../NotificacaoRepositoryAdapterTest.java`                    |
 
 ## Contratos
 
@@ -53,10 +53,10 @@ backend/domain-notification/src/main/resources/db/changelog/notification/
 
 | Método | Path                              | Authority                                | Descrição                                                                                                                        |
 |--------|-----------------------------------|------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------|
-| GET    | `/notificacao`                    | `admin-sistemas`, `notificacao-sistemas` | Listar notificações                                                                                                              |
-| GET    | `/notificacao/{id}`               | `admin-sistemas`, `notificacao-sistemas` | Detalhe                                                                                                                          |
-| POST   | `/notificacao/email/teste`        | `admin-sistemas`                         | Envia e-mail de teste (template genérico) ao usuário autenticado                                                                 |
-| POST   | `/notificacao/teste/email/{tipo}` | `admin-sistemas`                         | Envia preview de template (`TESTE`, `BOAS_VINDAS`, `TROCA_SENHA`, `USUARIO_ATIVADO`, `USUARIO_INATIVADO`) ao usuário autenticado |
+| GET    | `/notificacao`                    | `admin`, `notificacao` | Listar notificações                                                                                                              |
+| GET    | `/notificacao/{id}`               | `admin`, `notificacao` | Detalhe                                                                                                                          |
+| POST   | `/notificacao/email/teste`        | `admin`                         | Envia e-mail de teste (template genérico) ao usuário autenticado                                                                 |
+| POST   | `/notificacao/teste/email/{tipo}` | `admin`                         | Envia preview de template (`TESTE`, `BOAS_VINDAS`, `TROCA_SENHA`, `USUARIO_ATIVADO`, `USUARIO_INATIVADO`) ao usuário autenticado |
 
 Sem UI no frontend — uso via Swagger/curl.
 
@@ -70,7 +70,7 @@ Sem UI no frontend — uso via Swagger/curl.
 
 - `shared-kernel` (enums `FreemarkerTemplate`, `TipoNotificacao`)
 - SMTP, Freemarker
-- Publicado por: `domain-backoffice` (boas-vindas, ativar/inativar), `domain-authorize` (troca senha)
+- Publicado por: `bc-plataforma` (boas-vindas, ativar/inativar), `bc-authorize` (troca senha) via `bc-notificacao-events`
 
 ## Testes
 

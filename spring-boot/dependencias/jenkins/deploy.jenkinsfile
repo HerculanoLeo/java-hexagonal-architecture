@@ -1,0 +1,33 @@
+@Library('deploy-shared-library') _
+
+deployParameters(project: 'starter')
+
+// Secret file: bootstrap OpenBao AppRole (openbao_approle_creds). Sem secrets de runtime.
+// Contrato: ver env-secrets.example.yml no repositório de deploy Ansible do projeto.
+def envSecretsByEnvironment = [
+    develop: 'develop-env-secrets',
+    staging: 'staging-env-secrets',
+    production: 'production-env-secrets',
+]
+
+// IDs = servidor alvo (reutilizável entre projetos no mesmo host).
+def sshByEnvironment = [
+    develop: 'ssh-develop',
+    staging: 'ssh-staging',
+    production: 'ssh-production',
+]
+
+deployAnsible(
+    project: params.PROJECT,
+    environment: params.DEPLOY_ENV,
+    imageVersion: params.IMAGE_VERSIONS,
+    deployAgent: 'worker',
+    ansibleRepositoryUrl: 'https://github.com/EXAMPLE_ORG/ansible-deploy-pipelines.git',
+    ansibleRepositoryCredentialId: 'github-app',
+    sshCredentialId: sshByEnvironment[params.DEPLOY_ENV],
+    // become opcional: VMs com sudo NOPASSWD — omitir ate haver senha no sudoers
+    registryCredentialId: 'devops',
+    secretVarsCredentialId: envSecretsByEnvironment[params.DEPLOY_ENV],
+    sendDiscordNotification: params.SEND_DISCORD_NOTIFICATION,
+    discordWebhookUrl: 'https://discord.com/api/webhooks/REPLACE_ME',
+)
