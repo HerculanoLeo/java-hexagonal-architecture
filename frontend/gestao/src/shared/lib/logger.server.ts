@@ -1,16 +1,16 @@
-import { createRequire } from 'node:module';
+import {createRequire} from 'node:module';
 
-import { context, isSpanContextValid, trace } from '@opentelemetry/api';
+import {context, isSpanContextValid, trace} from '@opentelemetry/api';
+import type {DestinationStream, Level, Logger, LoggerOptions} from 'pino';
 import pino from 'pino';
-import type { DestinationStream, Level, Logger, LoggerOptions } from 'pino';
 
-import { getServerEnv, resolveLogLevel } from '@/shared/config/env.server';
+import {getServerEnv, resolveLogLevel, resolveLogPretty,} from '@/shared/config/env.server';
 
-import { getLogContext } from './log-context.server';
-import { maskIdentifier, openIdentifier } from './log-mask.server';
-import { createOtelLogStream } from './otel-log-stream.server';
-import { resolveServiceResource } from './service-resource.server';
-import type { ServiceResource } from './service-resource.server';
+import {getLogContext} from './log-context.server';
+import {maskIdentifier, openIdentifier} from './log-mask.server';
+import {createOtelLogStream} from './otel-log-stream.server';
+import type {ServiceResource} from './service-resource.server';
+import {resolveServiceResource} from './service-resource.server';
 
 export type { Logger };
 
@@ -99,10 +99,24 @@ export interface CreateLoggerOptions {
 	destination?: DestinationStream;
 }
 
+/**
+ * Console de dev no estilo do Logback (Spring Boot): uma linha por log, colorida, sem os campos
+ * de OTel/resource repetidos. Só afeta o stdout — o stream OTLP recebe o JSON cru.
+ */
+export const PRETTY_OPTIONS = {
+	colorize: true,
+	singleLine: true,
+	translateTime: 'SYS:yyyy-mm-dd HH:MM:ss.l',
+	// Chaves planas. `service.*` não entra aqui: pino-pretty só remove chaves aninhadas,
+	// por isso o resource sai do `base` em modo pretty (ver `createLogger`).
+	ignore: 'pid,hostname,severityText,severityNumber,trace_flags,span_id',
+	messageFormat: '{if uid}[{uid}] {end}{msg}',
+} as const;
+
 function stdoutStream(pretty: boolean): DestinationStream {
 	const prettyTarget = pretty ? resolvePrettyTarget() : undefined;
 	return prettyTarget
-		? pino.transport({ target: prettyTarget, options: { colorize: true } })
+		? pino.transport({ target: prettyTarget, options: { ...PRETTY_OPTIONS } })
 		: pino.destination({ dest: 1, sync: true });
 }
 
@@ -126,7 +140,8 @@ export function createLogger({
 		: primary;
 	const options: LoggerOptions = {
 		level,
-		base: resource,
+		// Console de dev: sem resource no JSON (o LoggerProvider OTel já carrega o resource).
+		base: pretty ? {} : resource,
 		timestamp: pino.stdTimeFunctions.isoTime,
 		formatters: {
 			level: (label) => ({
@@ -154,7 +169,7 @@ export function getLogger(): Logger {
 		cached = createLogger({
 			level: resolveLogLevel(env),
 			resource: resolveServiceResource(env),
-			pretty: env.LOG_PRETTY,
+			pretty: resolveLogPretty(env),
 			otlp: env.OTEL_ENABLED,
 		});
 	}

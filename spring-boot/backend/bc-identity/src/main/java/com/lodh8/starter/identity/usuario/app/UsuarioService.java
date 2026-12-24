@@ -27,4 +27,6 @@ public interface UsuarioService {
     void changePassword(String id, TrocaSenha requestEntity);
 
     void invalidateSessions(String id);
+
+    void invalidateSession(String sessionId);
 }

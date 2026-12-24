@@ -25,7 +25,7 @@ export const Route = createFileRoute('/_public/login')({
 		const branding = await getBranding();
 		if (branding.loginMode === LoginMode.DIRECT) {
 			const href = `/api/auth/login${search.redirect ? `?redirect=${encodeURIComponent(search.redirect)}` : ''}`;
-			throw redirect({ href });
+			throw redirect({ href, reloadDocument: true });
 		}
 	},
 	head: pageHead('Login'),

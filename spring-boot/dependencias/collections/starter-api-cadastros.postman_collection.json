@@ -1166,6 +1166,31 @@
                 }
               },
               "response": []
+            },
+            {
+              "name": "encerrar por sessao",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/seguranca/sessoes/sessao/{{sessionId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "seguranca",
+                    "sessoes",
+                    "sessao",
+                    "{{sessionId}}"
+                  ]
+                }
+              },
+              "response": []
             }
           ]
         }

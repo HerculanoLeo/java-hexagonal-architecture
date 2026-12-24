@@ -10,6 +10,7 @@ datasource db {
 /// Sessão OIDC do BFF. Tokens criptografados (AES-256-GCM).
 model AuthSession {
   id                    String    @id
+  keycloakSessionId     String?
   subject               String
   name                  String
   email                 String?

@@ -1,7 +1,7 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import {describe, expect, it} from 'vitest';
 
-import { parseServerEnvForTest, resolveLogLevel } from './env.server';
+import {parseServerEnvForTest, resolveLogLevel} from './env.server';
 
 const base = {
 	APP_URL: 'http://localhost:3000',
@@ -21,7 +21,7 @@ describe('env do servidor', () => {
 		expect(env.APP_TIME_ZONE).toBe('America/Sao_Paulo');
 		expect(env.OIDC_CLIENT_SECRET).toBeUndefined();
 		expect(env.LOG_LEVEL).toBeUndefined();
-		expect(env.LOG_PRETTY).toBe(false);
+		expect(env.LOG_PRETTY).toBeUndefined();
 	});
 
 	it('LOG_LEVEL: explícito vence; padrão por NODE_ENV', () => {

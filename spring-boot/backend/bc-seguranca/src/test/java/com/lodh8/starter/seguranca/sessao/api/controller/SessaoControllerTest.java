@@ -33,4 +33,15 @@ class SessaoControllerTest {
         verify(service).invalidateByIdentityId(identityId);
     }
 
+    @Test
+    void invalidateBySessionId_shouldCallServiceAndReturnAccepted() {
+        String sessionId = "keycloak-session-id";
+        doNothing().when(service).invalidateBySessionId(sessionId);
+
+        ResponseEntity<Void> response = controller.invalidateBySessionId(sessionId);
+
+        assertEquals(HttpStatus.ACCEPTED, response.getStatusCode());
+        verify(service).invalidateBySessionId(sessionId);
+    }
+
 }

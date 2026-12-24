@@ -1,10 +1,13 @@
 // @vitest-environment node
-import { ROOT_CONTEXT, TraceFlags, context, trace } from '@opentelemetry/api';
-import type { Context, ContextManager } from '@opentelemetry/api';
-import { afterEach, describe, expect, it } from 'vitest';
+import type {Context, ContextManager} from '@opentelemetry/api';
+import {context, ROOT_CONTEXT, trace, TraceFlags} from '@opentelemetry/api';
+import {prettyFactory} from 'pino-pretty';
+import {afterEach, describe, expect, it} from 'vitest';
 
-import { runWithLogContext, setLogUsuario } from './log-context.server';
-import { REDACTED, createLogger } from './logger.server';
+import {resolveLogPretty} from '@/shared/config/env.server';
+
+import {runWithLogContext, setLogUsuario} from './log-context.server';
+import {createLogger, PRETTY_OPTIONS, REDACTED} from './logger.server';
 
 function captureLogger(level: 'info' | 'debug' = 'info') {
 	const lines: Array<Record<string, unknown>> = [];
@@ -136,6 +139,50 @@ describe('logger estruturado (OTel)', () => {
 			trace_flags: '01',
 		});
 		expect(lines[1]).not.toHaveProperty('trace_id');
+	});
+});
+
+describe('console de dev (pino-pretty)', () => {
+	it('LOG_PRETTY padrão: ligado só em development; valor explícito vence', () => {
+		expect(resolveLogPretty({ NODE_ENV: 'development' })).toBe(true);
+		expect(resolveLogPretty({ NODE_ENV: 'production' })).toBe(false);
+		expect(resolveLogPretty({ NODE_ENV: 'test' })).toBe(false);
+		expect(resolveLogPretty({ NODE_ENV: 'production', LOG_PRETTY: true })).toBe(
+			true,
+		);
+		expect(
+			resolveLogPretty({ NODE_ENV: 'development', LOG_PRETTY: false }),
+		).toBe(false);
+	});
+
+	it('linha única com [uid] na frente e sem campos de resource/OTel repetidos', () => {
+		const raw: Array<string> = [];
+		const logger = createLogger({
+			level: 'info',
+			pretty: true,
+			resource: {
+				'service.name': 'gestao-teste',
+				'service.version': '1.2.3',
+				'deployment.environment': 'dev',
+			},
+			destination: { write: (chunk: string) => raw.push(chunk) },
+		});
+
+		runWithLogContext({ uid: 'req-1' }, () =>
+			logger.info('backend GET path=/sistema/usuario status=200'),
+		);
+
+		const pretty = prettyFactory({ ...PRETTY_OPTIONS, colorize: false });
+		const out = String(pretty(raw[0]));
+
+		expect(out.trim().split('\n')).toHaveLength(1);
+		expect(out).toContain('INFO');
+		expect(out).toContain(
+			'[req-1] backend GET path=/sistema/usuario status=200',
+		);
+		expect(out).not.toContain('gestao-teste');
+		expect(out).not.toContain('service.name');
+		expect(out).not.toContain('severityNumber');
 	});
 });
 

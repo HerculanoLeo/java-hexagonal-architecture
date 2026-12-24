@@ -193,6 +193,14 @@ public class UsuarioKeycloakAdapter implements UsuarioProviderPort {
     }
 
     @Override
+    public void invalidateSession(String sessionId) {
+        log.info("usuarioKeycloak invalidateSession inicio sessionId={}", IdentificadorLog.mascarar(sessionId));
+        log.debug("usuarioKeycloak invalidateSession inicio sessionId={}", sessionId);
+        realmResource.deleteSession(sessionId, false);
+        log.info("usuarioKeycloak invalidateSession fim sessionId={}", IdentificadorLog.mascarar(sessionId));
+    }
+
+    @Override
     public void updateAdminRole(String id, TipoAcesso tipo, boolean main) {
         log.info("usuarioKeycloak updateAdminRole inicio id={} tipo={} main={}", IdentificadorLog.mascarar(id), tipo, main);
         if (tipo == null || tipo.getAdminRole() == null) {

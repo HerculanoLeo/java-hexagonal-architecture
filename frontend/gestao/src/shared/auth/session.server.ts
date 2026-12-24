@@ -1,40 +1,19 @@
-import {
-	deleteCookie,
-	getCookie,
-	getRequestHeader,
-	getRequestIP,
-	setCookie,
-} from '@tanstack/react-start/server';
-import { LRUCache } from 'lru-cache';
+import {deleteCookie, getCookie, getRequestHeader, getRequestIP, setCookie,} from '@tanstack/react-start/server';
+import {LRUCache} from 'lru-cache';
 
-import { backendFetch } from '@/shared/api/backend-client.server';
-import { getPrisma } from '@/shared/db/prisma.server';
-import {
-	getServerEnv,
-	getSessionCookieName,
-	isProduction,
-} from '@/shared/config/env.server';
-import { setLogUsuario } from '@/shared/lib/log-context.server';
-import { maskIdentifier } from '@/shared/lib/log-mask.server';
-import { getLogger, logStep } from '@/shared/lib/logger.server';
+import {backendFetch} from '@/shared/api/backend-client.server';
+import {getPrisma} from '@/shared/db/prisma.server';
+import {getServerEnv, getSessionCookieName, isProduction,} from '@/shared/config/env.server';
+import {setLogUsuario} from '@/shared/lib/log-context.server';
+import {maskIdentifier} from '@/shared/lib/log-mask.server';
+import {getLogger, logStep} from '@/shared/lib/logger.server';
 
-import {
-	decodeJwtPayload,
-	extractRoles,
-	parseClaimPaths,
-	resolveUsername,
-} from './claims';
-import {
-	decrypt,
-	deriveKey,
-	encrypt,
-	hashSessionToken,
-	randomToken,
-} from './crypto.server';
-import { client, getOidcConfig } from './oidc.server';
-import { parseTipoAcesso } from './tipo-acesso';
-import type { TipoAcesso } from './tipo-acesso';
-import type { Viewer } from './viewer';
+import {decodeJwtPayload, extractRoles, parseClaimPaths, resolveUsername,} from './claims';
+import {decrypt, deriveKey, encrypt, hashSessionToken, randomToken,} from './crypto.server';
+import {client, getOidcConfig} from './oidc.server';
+import type {TipoAcesso} from './tipo-acesso';
+import {parseTipoAcesso} from './tipo-acesso';
+import type {Viewer} from './viewer';
 
 const CACHE_TTL_MS = 5_000;
 const CACHE_MAX_ENTRIES = 5_000;
@@ -168,6 +147,8 @@ export async function createSession(
 		refreshTtl ?? env.SESSION_MAX_AGE_SECONDS,
 	);
 	const subject = idClaims.sub;
+	const keycloakSessionId =
+		typeof idClaims.sid === 'string' && idClaims.sid ? idClaims.sid : null;
 	const email = typeof idClaims.email === 'string' ? idClaims.email : null;
 	const name =
 		(typeof idClaims.name === 'string' && idClaims.name) ||
@@ -181,6 +162,7 @@ export async function createSession(
 	await getPrisma().authSession.create({
 		data: {
 			id,
+			keycloakSessionId,
 			subject,
 			name,
 			email,

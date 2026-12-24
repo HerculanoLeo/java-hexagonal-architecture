@@ -1,5 +1,5 @@
-import { createEnv } from '@t3-oss/env-core';
-import { z } from 'zod';
+import {createEnv} from '@t3-oss/env-core';
+import {z} from 'zod';
 
 const schema = {
 	NODE_ENV: z
@@ -23,8 +23,8 @@ const schema = {
 	LOG_LEVEL: z
 		.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
 		.optional(),
-	/** `true` formata com `pino-pretty` (devDependency — só em dev). Padrão: JSON (OTel). */
-	LOG_PRETTY: z.stringbool().default(false),
+	/** `true` formata com `pino-pretty` (devDependency). Sem valor: ligado só em `development`. */
+	LOG_PRETTY: z.stringbool().optional(),
 	/** Push OTLP (traces, métricas, logs) para o collector. Desligado: API OTel fica no-op. */
 	OTEL_ENABLED: z.stringbool().default(false),
 	OTEL_SERVICE_NAME: z.string().min(1).default('gestao-bff'),
@@ -84,6 +84,13 @@ export function resolveLogLevel(
 	if (env.LOG_LEVEL) return env.LOG_LEVEL;
 	if (env.NODE_ENV === 'production') return 'info';
 	return env.NODE_ENV === 'test' ? 'silent' : 'debug';
+}
+
+/** Console colorido (pino-pretty) só em desenvolvimento; `LOG_PRETTY` explícito sempre vence. */
+export function resolveLogPretty(
+	env: Pick<ServerEnv, 'NODE_ENV' | 'LOG_PRETTY'>,
+) {
+	return env.LOG_PRETTY ?? env.NODE_ENV === 'development';
 }
 
 export function getSessionCookieName() {

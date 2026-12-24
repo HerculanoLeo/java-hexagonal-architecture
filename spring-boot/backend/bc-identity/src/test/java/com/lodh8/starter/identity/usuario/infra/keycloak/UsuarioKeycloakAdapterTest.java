@@ -464,6 +464,16 @@ class UsuarioKeycloakAdapterTest {
     }
 
     @Test
+    public void test_invalidateSession_should_delete_single_session() {
+        String sessionId = "single-session-id";
+        doNothing().when(this.realmResource).deleteSession(sessionId, false);
+
+        this.adapter.invalidateSession(sessionId);
+
+        verify(this.realmResource, times(1)).deleteSession(sessionId, false);
+    }
+
+    @Test
     public void test_invalidateSessions_should_do_nothing_when_session_list_is_empty() {
         String userId = "user-id-no-sessions";
 

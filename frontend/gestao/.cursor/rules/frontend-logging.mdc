@@ -22,8 +22,10 @@ Vale para todo código **server-side** (`*.server.ts`, handlers de server fn, mi
  "trace_id":"…","span_id":"…","trace_flags":"01","msg":"auth session.refresh sessionId=abc**yz resultado=ok"}
 ```
 
-- Env: `LOG_LEVEL` (padrão `info` em produção, `debug` em dev, `silent` em teste); `LOG_PRETTY=true` usa
-  `pino-pretty` (devDependency — só em dev).
+- Env: `LOG_LEVEL` (padrão `info` em produção, `debug` em dev, `silent` em teste). `LOG_PRETTY` padrão
+  `true` só em `NODE_ENV=development` (`resolveLogPretty`): console com `pino-pretty` em linha única, colorido,
+  `[uid]` na frente (formato `PRETTY_OPTIONS` em `logger.server.ts`). Em produção/teste fica JSON.
+  O stream OTLP recebe sempre o JSON, independente do console.
 - Campos de serviço = resource OTel (`resolveServiceResource`): `OTEL_SERVICE_NAME` + `VERSION` + `NODE_ENV`,
   sobrescritos por `OTEL_RESOURCE_ATTRIBUTES` (`service.namespace`, `deployment.environment`…).
 

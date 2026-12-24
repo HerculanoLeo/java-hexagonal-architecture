@@ -43,4 +43,13 @@ class SessaoServiceImplTest {
         verify(usuarioService, never()).invalidateSessions(any());
     }
 
+    @Test
+    void invalidateBySessionId_success() {
+        String sessionId = "keycloak-session-id";
+
+        service.invalidateBySessionId(sessionId);
+
+        verify(usuarioService).invalidateSession(sessionId);
+    }
+
 }

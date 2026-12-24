@@ -8,4 +8,9 @@ public interface SessaoService {
      */
     void invalidateByIdentityId(String identityId);
 
+    /**
+     * Invalida uma sessão Keycloak específica pelo seu sessionId (claim sid).
+     */
+    void invalidateBySessionId(String sessionId);
+
 }

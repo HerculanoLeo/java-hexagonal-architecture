@@ -1,20 +1,12 @@
-import { createServerFn } from '@tanstack/react-start';
+import {createServerFn} from '@tanstack/react-start';
 
-import { backend } from '@/shared/api/backend-client.server';
-import { ROLES, roleMiddleware } from '@/shared/auth';
-import {
-	destroyCurrentSession,
-	destroySessionById,
-	destroySessionsBySubject,
-} from '@/shared/auth/session.server';
-import { getPrisma } from '@/shared/db/prisma.server';
+import {backend} from '@/shared/api/backend-client.server';
+import {roleMiddleware, ROLES} from '@/shared/auth';
+import {destroyCurrentSession, destroySessionById, destroySessionsBySubject,} from '@/shared/auth/session.server';
+import {getPrisma} from '@/shared/db/prisma.server';
 
-import {
-	groupSessionsBySubject,
-	revokeSessionSchema,
-	revokeSubjectSchema,
-} from '../model/session';
-import type { UsuariosOnlineResult } from '../model/session';
+import type {UsuariosOnlineResult} from '../model/session';
+import {groupSessionsBySubject, revokeSessionSchema, revokeSubjectSchema,} from '../model/session';
 
 const onlineRole = roleMiddleware(ROLES.SEGURANCA_USUARIOS_ONLINE);
 
@@ -42,11 +34,20 @@ export const listUsuariosOnline = createServerFn({ method: 'GET' })
 		};
 	});
 
-/** Encerra uma sessão do BFF (imediato). Não afeta outras sessões no IdP. */
+/** Encerra uma sessão específica no IdP (quando há `sid`) e no BFF. */
 export const revokeSession = createServerFn({ method: 'POST' })
 	.middleware([onlineRole])
 	.validator(revokeSessionSchema)
 	.handler(async ({ data, context }) => {
+		const row = await getPrisma().authSession.findUnique({
+			where: { id: data.id },
+			select: { keycloakSessionId: true },
+		});
+		if (row?.keycloakSessionId) {
+			await backend(context.accessToken).delete(
+				`/seguranca/sessoes/sessao/${encodeURIComponent(row.keycloakSessionId)}`,
+			);
+		}
 		const self = data.id === context.viewer.sessionId;
 		if (self) await destroyCurrentSession();
 		else await destroySessionById(data.id);

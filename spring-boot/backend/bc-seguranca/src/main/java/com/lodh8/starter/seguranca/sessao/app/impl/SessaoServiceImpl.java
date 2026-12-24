@@ -29,4 +29,13 @@ public class SessaoServiceImpl implements SessaoService {
         log.debug("sessao invalidateByIdentityId fim identityId={}", identityId);
     }
 
+    @Override
+    public void invalidateBySessionId(String sessionId) {
+        log.info("sessao invalidateBySessionId inicio sessionId={}", IdentificadorLog.mascarar(sessionId));
+        log.debug("sessao invalidateBySessionId inicio sessionId={}", sessionId);
+        this.usuarioService.invalidateSession(sessionId);
+        log.info("sessao invalidateBySessionId fim sessionId={}", IdentificadorLog.mascarar(sessionId));
+        log.debug("sessao invalidateBySessionId fim sessionId={}", sessionId);
+    }
+
 }

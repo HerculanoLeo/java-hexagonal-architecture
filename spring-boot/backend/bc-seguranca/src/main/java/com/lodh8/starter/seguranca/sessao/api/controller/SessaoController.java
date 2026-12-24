@@ -25,4 +25,13 @@ public class SessaoController {
         return ResponseEntity.accepted().build();
     }
 
+    @DeleteMapping("sessao/{sessionId}")
+    @PreAuthorize("hasAnyAuthority('admin', 'seguranca-usuarios-ativos')")
+    public ResponseEntity<Void> invalidateBySessionId(
+            @PathVariable("sessionId") String sessionId
+    ) {
+        this.service.invalidateBySessionId(sessionId);
+        return ResponseEntity.accepted().build();
+    }
+
 }
