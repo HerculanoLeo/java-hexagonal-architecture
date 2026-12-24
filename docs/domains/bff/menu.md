@@ -7,40 +7,32 @@
 
 ## Responsabilidade
 
-Árvore de navegação do AppShell (sidebar/topbar), filtrada por roles do usuário. Fallback para nós padrão quando DB
-vazio.
+Árvore de navegação do AppShell (sidebar/menubar), filtrada por roles do usuário. Fallback para nós padrão quando a
+tabela está vazia.
 
 ## Regras de negócio
 
-- Montagem e filtragem **server-side** via `createServerFn`.
+- Montagem e filtragem **server-side** (`getNavigation`); cache de 60 s por processo.
 - Nós padrão em `DEFAULT_MENU_NODES` (Administração → Acesso, Segurança, Configurações).
-- Ícones lucide opcionais; rotas internas e links externos.
+- Grupos sem filhos visíveis nem destino são removidos.
+- Ícones lucide opcionais; rotas internas (`<Link>`) e links externos.
 - Layout sidebar vs hybrid controlado por `platform-settings`.
 
 ## Onde encontrar
 
-| Artefato     | Path                                                |
-|--------------|-----------------------------------------------------|
-| Entity       | `frontend/gestao/src/entities/menu/`                       |
-| Server fn    | `frontend/gestao/src/entities/menu/api/menu.server-fn.ts`  |
-| Repository   | `frontend/gestao/src/entities/menu/api/menu.repository.ts` |
-| Defaults     | `frontend/gestao/src/entities/menu/lib/menu.defaults.ts`   |
-| Tree utils   | `frontend/gestao/src/entities/menu/lib/menu-tree.utils.ts` |
-| Prisma model | `frontend/gestao/prisma/schema.prisma` → `Menu`            |
-| AppShell     | `frontend/gestao/src/components/widgets/app-shell/`        |
-
-## Contratos
-
-- `MenuDto`, `MenuItemDto`, `MenuDefaultNode`
-- `getMenus` server function
-
-## Dependências
-
-- Auth (roles), platform-settings (layout), rotas de outros domínios
+| Artefato     | Path                                                    |
+|--------------|---------------------------------------------------------|
+| Entity       | `frontend/gestao/src/entities/menu/`                    |
+| Modelo/árvore | `frontend/gestao/src/entities/menu/model/menu.ts`      |
+| Server fn    | `frontend/gestao/src/entities/menu/api/menu.functions.ts` |
+| Leitura DB   | `frontend/gestao/src/entities/menu/api/menu.server.ts`  |
+| Prisma model | `frontend/gestao/prisma/schema.prisma` → `Menu`         |
+| Seed         | `frontend/gestao/prisma/seed.ts`                        |
+| AppShell     | `frontend/gestao/src/widgets/app-shell/`                |
 
 ## Testes
 
-- `menu-tree.utils.test.ts`, `menu.defaults.test.ts`, `menu.cache.test.ts`
+- `entities/menu/model/menu.test.ts`
 
 ## Implementação futura
 

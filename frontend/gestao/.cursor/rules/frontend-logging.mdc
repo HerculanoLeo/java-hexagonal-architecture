@@ -1,0 +1,121 @@
+---
+description: Logs estruturados (Pino, JSON OTel) e push OTLP (OTEL_ENABLED) no BFF — INFO mascarado / DEBUG aberto, correlação uid/trace, sem secrets
+globs: frontend/gestao/src/**
+alwaysApply: false
+---
+
+# Logging (frontend / BFF)
+
+Mesma convenção do backend ([`backend-logging.mdc`](../../../../spring-boot/backend/.cursor/rules/backend-logging.mdc)).
+Vale para todo código **server-side** (`*.server.ts`, handlers de server fn, middlewares, server routes).
+
+## Logger
+
+- `getLogger()` de `@/shared/lib/logger.server` (Pino, lazy). Sem `console.*` — ESLint `no-console` falha o lint
+  (exceção: `prisma/` e `e2e/`).
+- Código cliente/isomórfico **não loga**: erro de UI vira toast/estado, erro de servidor é logado no servidor.
+- Saída: JSON em stdout, pronta para OTel Collector (`filelog` + json parser) / Loki:
+
+```json
+{"level":"info","severityText":"INFO","severityNumber":9,"time":"…","service.name":"gestao-bff",
+ "service.version":"1.2.3","deployment.environment":"production","uid":"…","usuario":"ana",
+ "trace_id":"…","span_id":"…","trace_flags":"01","msg":"auth session.refresh sessionId=abc**yz resultado=ok"}
+```
+
+- Env: `LOG_LEVEL` (padrão `info` em produção, `debug` em dev, `silent` em teste). `LOG_PRETTY` padrão
+  `true` só em `NODE_ENV=development` (`resolveLogPretty`): console com `pino-pretty` em linha única, colorido,
+  `[uid]` na frente (formato `PRETTY_OPTIONS` em `logger.server.ts`). Em produção/teste fica JSON.
+  O stream OTLP recebe sempre o JSON, independente do console.
+- Campos de serviço = resource OTel (`resolveServiceResource`): `OTEL_SERVICE_NAME` + `VERSION` + `NODE_ENV`,
+  sobrescritos por `OTEL_RESOURCE_ATTRIBUTES` (`service.namespace`, `deployment.environment`…).
+
+## OpenTelemetry (push OTLP)
+
+Mesmo modelo do backend: a aplicação faz **push OTLP/HTTP protobuf** para o Collector
+(`${OTEL_EXPORTER_OTLP_ENDPOINT}/v1/{traces,metrics,logs}`). Liga/desliga por `OTEL_ENABLED` — **`false` por padrão**
+(`.env.example`, `.env.local`, compose `GESTAO_OTEL_ENABLED`).
+
+- `src/app/telemetry.plugin.ts` (plugin de runtime do Nitro, `vite.config.ts`) chama `startTelemetry(env)` antes do
+  1º request e faz flush no hook `close`. Desligado → nenhum provider/instrumentação é registrado.
+- Traces: span SERVER por request (`requestLogMiddleware`, continua o `traceparent` recebido; `http.route` com
+  `{id}`), span INTERNAL por server fn, spans de saída via instrumentação **undici** (`fetch` → backend/Keycloak,
+  injeta `traceparent`) e **Prisma**. `UrlQueryRedactingSpanProcessor` remove query string de `url.full`/`url.query`.
+- Sampler: `OTEL_TRACES_SAMPLER` / `OTEL_TRACES_SAMPLER_ARG` (mesmos valores do SDK Java).
+- Métrica: `http.server.requests` (ms) com tags do Micrometer (`method`, `uri`, `status`, `outcome`, `exception`) —
+  os painéis do backend servem para o BFF filtrando `application` (= `service.name`). Server fns
+  (`/_serverFn/<hash>`) **não** emitem essa métrica (uri opaca, só polui).
+- Span SERVER de server fn é nomeado `<METODO> serverfn <nome>` + atributo `code.function.name` (filtro TraceQL
+  `span.code.function.name`).
+- Logs: com OTel ligado o Pino escreve no stdout **e** reemite cada linha (já com redact/mixin) como LogRecord
+  (`otel-log-stream.server.ts`). Atributo não primitivo vira JSON; `err` vira `exception.*`.
+- O logger nunca importa `telemetry.server` (evita ciclo); diag do SDK vai só para stdout (sem realimentar o OTLP).
+
+## Correlação
+
+- `requestLogMiddleware` (global em `src/start.ts`) abre o `AsyncLocalStorage` por request: `uid` = `X-Request-Id`
+  recebido (se seguro: `[\w.:-]{1,128}`) ou UUID novo; devolve `X-Request-Id` na resposta.
+- `usuario` entra quando a sessão é resolvida (`getCurrentSession`/`createSession`): `preferred_username` → `azp` →
+  `sub`, igual ao `LoggingMdcFilter` do backend.
+- Mixin do logger injeta `uid`, `usuario` e — com span OTel ativo — `trace_id`, `span_id`, `trace_flags`.
+  **Não** repetir `uid=` na mensagem.
+- `backendFetch` propaga `X-Request-Id`; o `traceparent` é injetado pela instrumentação undici (só com
+  `OTEL_ENABLED=true`). Erro do backend loga o `backendUid` do corpo de erro.
+- Código fora de request (job, script) que precise de correlação: `runWithLogContext({ uid: randomUUID() }, fn)`.
+
+## Níveis
+
+| Nível | Quando |
+|-------|--------|
+| `debug` | Mesma mensagem do INFO com identificadores **abertos** (só com `LOG_LEVEL=debug`) |
+| `info` | Início, etapa relevante, fim/resultado — identificadores **mascarados** (`maskIdentifier`) |
+| `warn` | Guardrail, não encontrado, fallback, integração degradada (backend/IdP/banco), `ApiHttpError` |
+| `error` | Falha inesperada + erro estruturado: `getLogger().error({ err }, 'msg')` |
+
+## Formato
+
+```
+contexto acao chave=valor chave2=valor2
+```
+
+Ex.: `auth session.refresh sessionId=abc**yz resultado=ok`, `backend GET path=/sistema/usuario/019****cd status=200 duracaoMs=12`.
+
+- Par INFO + DEBUG com a mesma mensagem: `logStep((show) => \`ctx acao id=${show(valor)}\`)` — `show` mascara no
+  INFO e abre no DEBUG.
+- Paths com identificador: `maskPath(path, show)` (segmentos com dígito ou `@`). **Nunca** logar query string.
+- Borda: `requestLogMiddleware` (método, rota, status, duração) e `serverFnLogMiddleware` (fn, desfecho; `ApiHttpError`
+  → warn, exceção → error). Handlers só logam etapas de negócio — não repetir a borda.
+- Server fn com sucesso (`status < 500`) loga a borda em **DEBUG** (`fn=<nome>`), não INFO — evita inundar o Loki
+  com `/_serverFn/<hash>`. 5xx segue em WARN e exceção em ERROR.
+
+## Proibido (qualquer nível)
+
+`secret`, `password`, `token` (access/refresh/id), `authorization`, `cookie`/`set-cookie`, `client_secret`, corpo de
+credencial, query string do callback OIDC (`code`, `state`). O `redact` do Pino (`REDACT_PATHS`) é rede de segurança,
+não licença para passar esses objetos ao logger.
+
+## Utilitários
+
+| Função | Arquivo |
+|--------|---------|
+| `getLogger`, `logStep`, `createLogger` | `src/shared/lib/logger.server.ts` |
+| `maskIdentifier` (espelho de `IdentificadorLog.mascarar`), `openIdentifier`, `maskPath` | `src/shared/lib/log-mask.server.ts` |
+| `runWithLogContext`, `getLogContext`, `setLogUsuario`, `resolveRequestId` | `src/shared/lib/log-context.server.ts` |
+| `requestLogMiddleware`, `serverFnLogMiddleware` | `src/shared/lib/log-middleware.ts` |
+| `startTelemetry`, `buildSampler`, `recordHttpServerRequest`, `normalizeRoute` | `src/shared/lib/telemetry.server.ts` |
+| `resolveServiceResource`, `parseResourceAttributes` | `src/shared/lib/service-resource.server.ts` |
+| `createOtelLogStream` (ponte Pino → LogRecord) | `src/shared/lib/otel-log-stream.server.ts` |
+
+## Testes
+
+- Código que loga: `vi.mock('@/shared/lib/logger.server', () => ({ getLogger: () => fake, logStep: vi.fn() }))`
+  e asserte a mensagem/nível — nunca `vi.spyOn(console, …)`.
+- Formato/redaction: `createLogger({ …, destination: { write } })` captura o JSON.
+- OTel: providers do SDK com `InMemorySpanExporter` / `InMemoryLogRecordExporter` / `InMemoryMetricExporter`
+  registrados no global do teste; `trace|metrics|logs|propagation|context.disable()` no `afterEach`.
+
+## Checklist ao fechar feature
+
+1. Etapas da operação logadas (início / ramo / fim ou erro).
+2. INFO sem PII aberta; DEBUG espelha aberto via `logStep`.
+3. Nenhum secret/token/cookie no log; nenhuma query string.
+4. Falha de integração → `warn`; exceção inesperada → `error` com `{ err }`.

@@ -10,7 +10,8 @@ de implementação futura.
 2. Abra o `.md` do subdomínio para paths, contratos e dependências.
 3. Consulte as rules por camada para padrões de código:
     - Backend: [`spring-boot/backend/.cursor/rules/`](../../spring-boot/backend/.cursor/rules/)
-    - Frontend: [`frontend/gestao/.cursor/rules/`](../../frontend/gestao/.cursor/rules/)
+    - Frontend: [`frontend/gestao/.cursor/rules/`](../../frontend/gestao/.cursor/rules/) e specs em
+      [`docs/frontend/gestao/`](../frontend/gestao/README.md)
 
 ## Classificação DDD
 
@@ -27,13 +28,13 @@ de implementação futura.
 
 ### Core — IAM
 
-| Subdomínio          | Doc                                                       | Backend             | Frontend             |
-|---------------------|-----------------------------------------------------------|---------------------|----------------------|
-| Identity (Keycloak) | [identity-keycloak.md](core/iam/identity-keycloak.md)     | `domain-identity`   | —                    |
-| Usuario Sistema     | [usuario-sistema.md](core/iam/usuario-sistema.md)         | `domain-backoffice` | `entities/usuario` |
-| Grupo Sistema       | [grupo-sistema.md](core/iam/grupo-sistema.md)             | `domain-backoffice` | `entities/grupo` |
-| Role Sistema        | [role-sistema.md](core/iam/role-sistema.md)               | `domain-backoffice` | `entities/role` |
-| Usuario Autenticado | [usuario-autenticado.md](core/iam/usuario-autenticado.md) | `domain-authorize`      | `entities/auth` |
+| Subdomínio          | Doc                                                       | Backend         | Frontend           |
+|---------------------|-----------------------------------------------------------|-----------------|--------------------|
+| Identity (Keycloak) | [identity-keycloak.md](core/iam/identity-keycloak.md)     | `bc-identity`   | —                  |
+| Usuario Sistema     | [usuario-sistema.md](core/iam/usuario-sistema.md)         | `bc-plataforma` | `entities/usuario` |
+| Grupo Sistema       | [grupo-sistema.md](core/iam/grupo-sistema.md)             | `bc-plataforma` | `entities/grupo`   |
+| Role Sistema        | [role-sistema.md](core/iam/role-sistema.md)               | `bc-plataforma` | `entities/role`    |
+| Usuario Autenticado | [usuario-autenticado.md](core/iam/usuario-autenticado.md) | `bc-authorize`  | `entities/viewer`  |
 
 Visão do bounded context: [core/iam/README.md](core/iam/README.md)
 
@@ -68,7 +69,7 @@ Visão do bounded context: [core/iam/README.md](core/iam/README.md)
 
 | Subdomínio                | Doc                                              |
 |---------------------------|--------------------------------------------------|
-| Auth (OAuth/guards)       | [auth.md](bff/auth.md)                           |
+| Auth (OIDC/middlewares)   | [auth.md](bff/auth.md)                           |
 | Menu                      | [menu.md](bff/menu.md)                           |
 | Platform Settings         | [platform-settings.md](bff/platform-settings.md) |
 | Session / Usuários online | [session.md](bff/session.md)                     |
@@ -82,21 +83,22 @@ Visão BFF: [bff/README.md](bff/README.md)
 | Multi-tenant          | [multi-tenant.md](roadmap/multi-tenant.md)                 |
 | Observabilidade admin | [observabilidade.md](roadmap/observabilidade.md)           |
 | Notificação admin UI  | [notificacao-admin-ui.md](roadmap/notificacao-admin-ui.md) |
+| Integração client API | [integracao-client-api.md](roadmap/integracao-client-api.md) |
 
 ## Endpoints REST (backend)
 
 Base: `/api/v1`
 
-| Prefixo                                     | Módulo       | Uso                             |
-|---------------------------------------------|--------------|---------------------------------|
-| `/sistema/usuario`                          | admin        | CRUD usuários sistema           |
-| `/sistema/grupo`                            | admin        | CRUD grupos                     |
-| `/sistema/roles`                            | admin        | Catálogo roles                  |
-| `/auth/me`, `/auth/grupo`, `/auth/me/senha` | authorize    | Self-service                    |
-| `/localizacao/cep`, `/estado`, `/municipio` | location     | Geografia BR                    |
-| `/notificacao`                              | notification | Notificações                    |
-| `/seguranca/historico-logins`               | security     | Histórico de logins             |
-| `/seguranca/sessoes`                        | security     | Invalidação de sessões Keycloak |
+| Prefixo                                     | Módulo           | Uso                             |
+|---------------------------------------------|------------------|---------------------------------|
+| `/sistema/usuario`                          | `bc-plataforma`  | CRUD usuários sistema           |
+| `/sistema/grupo`                            | `bc-plataforma`  | CRUD grupos                     |
+| `/sistema/roles`                            | `bc-plataforma`  | Catálogo roles                  |
+| `/auth/me`, `/auth/grupo`, `/auth/me/senha` | `bc-authorize`   | Self-service                    |
+| `/localizacao/cep`, `/estado`, `/municipio` | `bc-localizacao` | Geografia BR                    |
+| `/notificacao`                              | `bc-notificacao` | Notificações                    |
+| `/seguranca/historico-logins`               | `bc-seguranca`   | Histórico de logins             |
+| `/seguranca/sessoes`                        | `bc-seguranca`   | Invalidação de sessões Keycloak |
 
 ## Novo subdomínio
 
@@ -110,9 +112,9 @@ Base: `/api/v1`
 1. Copie [`orchestration/_template.scenario.md`](orchestration/_template.scenario.md).
 2. Documente fluxos multi-módulo em `orchestration/`.
 3. Atualize [orchestration/README.md](orchestration/README.md) e [
-   `backend-domains.mdc`](../../backend/.cursor/rules/backend-domains.mdc).
+   `backend-domains.mdc`](../../spring-boot/backend/.cursor/rules/backend-domains.mdc).
 
 ## Índices relacionados
 
-- [`backend/AGENTS.md`](../../backend/AGENTS.md)
+- [`spring-boot/backend/AGENTS.md`](../../spring-boot/backend/AGENTS.md)
 - [`AGENTS.md`](../../AGENTS.md) (raiz do repositório)

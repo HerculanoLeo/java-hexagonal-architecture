@@ -11,16 +11,18 @@ Catálogo read-only de permissões (roles) disponíveis para composição de gru
 
 ## Regras de negócio
 
-- Listagem sincronizada com roles do Keycloak/realm.
+- Listagem = **client roles** do resource client (`api.oauth.keycloak.resource-client-id`, padrão `starter`), com
+  atributo `application.type` para filtrar por tipo de acesso. Realm roles não fazem parte do catálogo.
 - Sem CRUD administrativo no starter atual — roles gerenciadas no IdP ou configuração de realm.
-- Nomes de roles alinhados ao enum `SISTEMAS` no frontend.
+- Nomes de roles alinhados ao enum `ROLES` no frontend (`admin`, `usuarios`, `grupos`, `seguranca-usuarios-ativos`,
+  `seguranca-historico-login`, `configuracao`, `notificacao`).
 
 ## Estrutura de código
 
 ### Backend
 
 ```
-backend/domain-backoffice/src/main/java/com/lodh8/starter/backoffice/roles/
+backend/bc-plataforma/src/main/java/com/lodh8/starter/plataforma/roles/
   api/controller/RoleSistemaController.java
   app/impl/RoleSistemaServiceImpl.java
   infra/RoleSistemaMapperAdapter.java
@@ -30,18 +32,19 @@ backend/domain-backoffice/src/main/java/com/lodh8/starter/backoffice/roles/
 
 ```
 frontend/gestao/src/entities/role/
-  api/role.service.ts
-  model/role.dto.ts
+  api/role.functions.ts   # listRoles (GET /sistema/roles)
+  api/role.queries.ts
+  model/role.ts           # roleSchema, filterAssignableRoles, roleLabel
 ```
 
 ## Onde encontrar
 
 | Artefato      | Path                                                            |
 |---------------|-----------------------------------------------------------------|
-| Controller    | `domain-backoffice/.../RoleSistemaController.java`              |
-| BFF           | `frontend/gestao/src/entities/role/api/role.service.ts`                |
-| Permissões UI | `frontend/gestao/src/shared/auth/auth-permissions.enum.ts`             |
-| Tests         | `domain-backoffice/src/test/.../RoleSistemaControllerTest.java` |
+| Controller    | `bc-plataforma/.../RoleSistemaController.java`              |
+| BFF           | `frontend/gestao/src/entities/role/api/role.functions.ts`       |
+| Permissões UI | `frontend/gestao/src/shared/auth/roles.ts`                      |
+| Tests         | `bc-plataforma/src/test/.../RoleSistemaControllerTest.java` |
 
 ## Contratos
 
@@ -57,7 +60,7 @@ frontend/gestao/src/entities/role/
 
 ## Dependências
 
-- `domain-identity` (roles provider)
+- `bc-identity` (roles provider)
 - Consumido por: grupo-sistema, menu (filtragem), auth guards
 
 ## Testes

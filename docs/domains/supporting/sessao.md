@@ -3,24 +3,24 @@
 ## Classificação
 
 - **DDD:** Supporting
-- **Camada:** backend (`domain-security`) + BFF (orquestra revogação)
+- **Camada:** backend (`bc-seguranca`) + BFF (orquestra revogação)
 
 ## Responsabilidade
 
 Invalidar sessões SSO no Keycloak de forma **agnóstica** a tipo de usuário (`TipoAcesso`) e tenant. Usado pelo BFF em
-Usuários online após revogar sessão better-auth.
+Usuários Online ao revogar todas as sessões de um usuário.
 
 ## Regras de negócio
 
 - Identifica o usuário apenas pelo **identity id** do IdP (Keycloak user id).
 - Remove **todas** as sessões Keycloak desse usuário (logout global no IdP).
 - Não depende de `UsuarioSistema` / backoffice nem de tenant.
-- Acesso: `admin-sistemas` ou `seguranca-usuarios-ativos-sistemas`.
+- Acesso: `admin` ou `seguranca-usuarios-ativos`.
 
 ## Estrutura de código
 
 ```
-backend/domain-security/src/main/java/com/lodh8/starter/security/sessao/
+backend/bc-seguranca/src/main/java/com/lodh8/starter/seguranca/sessao/
   api/controller/SessaoController.java
   app/SessaoService.java
   app/impl/SessaoServiceImpl.java
@@ -30,10 +30,10 @@ backend/domain-security/src/main/java/com/lodh8/starter/security/sessao/
 
 | Artefato   | Path                                                              |
 |------------|-------------------------------------------------------------------|
-| Controller | `domain-security/.../sessao/api/controller/SessaoController.java` |
-| Service    | `domain-security/.../sessao/app/impl/SessaoServiceImpl.java`      |
-| Identity   | `UsuarioService.invalidateSessions` (`domain-identity`)           |
-| BFF        | `frontend/gestao/src/entities/session/api/keycloak-session.server.ts`    |
+| Controller | `bc-seguranca/.../sessao/api/controller/SessaoController.java` |
+| Service    | `bc-seguranca/.../sessao/app/impl/SessaoServiceImpl.java`      |
+| Identity   | `UsuarioService.invalidateSessions` (`bc-identity`)           |
+| BFF        | `frontend/gestao/src/entities/session/api/session.functions.ts`   |
 
 ## Contratos
 
@@ -41,12 +41,12 @@ backend/domain-security/src/main/java/com/lodh8/starter/security/sessao/
 
 | Método   | Path                              | Auth                                                     | Descrição              |
 |----------|-----------------------------------|----------------------------------------------------------|------------------------|
-| `DELETE` | `/seguranca/sessoes/{identityId}` | `admin-sistemas` ou `seguranca-usuarios-ativos-sistemas` | Logout global Keycloak |
+| `DELETE` | `/seguranca/sessoes/{identityId}` | `admin` ou `seguranca-usuarios-ativos` | Logout global Keycloak |
 
 ## Dependências
 
-- `domain-identity` (`UsuarioService`)
-- BFF: Prisma `Account.accountId` + better-auth `Session`
+- `bc-identity` (`UsuarioService`)
+- BFF: Prisma `AuthSession.subject` (= `sub` do IdP)
 
 ## Testes
 
@@ -54,6 +54,6 @@ backend/domain-security/src/main/java/com/lodh8/starter/security/sessao/
 
 ## Relacionado
 
-- [bff/session.md](../bff/session.md) — listagem/revogação better-auth
+- [bff/session.md](../bff/session.md) — listagem/revogação das sessões do BFF
 - [historico-login.md](historico-login.md) — auditoria de logins
 - [core/iam/identity-keycloak.md](../core/iam/identity-keycloak.md)

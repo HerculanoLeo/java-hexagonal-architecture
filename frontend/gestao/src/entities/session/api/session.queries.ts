@@ -1,42 +1,23 @@
-import type {QueryClient} from '@tanstack/react-query';
+import {queryOptions} from '@tanstack/react-query';
 
-import {
-    getUsuariosOnline,
-    revokeAllUsuarioSessions,
-    revokeUsuarioSession,
-    USUARIOS_ONLINE_QUERY_KEY,
-} from './usuarios-online.server-fn';
+import {listMySessions, listUsuariosOnline} from './session.functions';
 
-export function getUsuariosOnlineQueryKey() {
-	return [USUARIOS_ONLINE_QUERY_KEY, 'list'] as const;
-}
+export const sessionKeys = {
+	all: ['sessions'] as const,
+	online: () => [...sessionKeys.all, 'online'] as const,
+	mine: () => [...sessionKeys.all, 'mine'] as const,
+};
 
-export function fetchUsuariosOnline() {
-	return getUsuariosOnline();
-}
-
-export function revokeSession(sessionId: string) {
-	return revokeUsuarioSession({
-		data: { sessionId },
+export const usuariosOnlineQueryOptions = () =>
+	queryOptions({
+		queryKey: sessionKeys.online(),
+		queryFn: () => listUsuariosOnline(),
+		refetchInterval: 30_000,
 	});
-}
 
-export function revokeAllSessions(userId: string) {
-	return revokeAllUsuarioSessions({
-		data: { userId },
+export const mySessionsQueryOptions = () =>
+	queryOptions({
+		queryKey: sessionKeys.mine(),
+		queryFn: () => listMySessions(),
+		refetchInterval: 30_000,
 	});
-}
-
-export function invalidateUsuariosOnline(queryClient: QueryClient) {
-	return queryClient.invalidateQueries({
-		queryKey: getUsuariosOnlineQueryKey(),
-	});
-}
-
-export function getUsuariosOnlineErrorMessage(error: unknown) {
-	if (error instanceof Error && error.message) {
-		return error.message;
-	}
-
-	return 'Não foi possível concluir a operação. Tente novamente.';
-}

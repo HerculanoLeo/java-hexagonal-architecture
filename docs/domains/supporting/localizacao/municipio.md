@@ -13,11 +13,11 @@ CRUD/listagem de municípios vinculados a estados.
 
 | Artefato   | Path                                                                                            |
 |------------|-------------------------------------------------------------------------------------------------|
-| Controller | `domain-location/.../municipio/api/controller/MunicipioController.java`                         |
-| Service    | `domain-location/.../municipio/app/impl/MunicipioServiceImpl.java`                              |
-| Entity     | `domain-location/.../municipio/infra/persistence/MunicipioEntity.java`                          |
-| Liquibase  | `domain-location/src/main/resources/db/changelog/location/` (schema `location`, `tb_municipio`) |
-| Tests      | `domain-location/src/test/.../MunicipioControllerTest.java`                                     |
+| Controller | `bc-localizacao/.../municipio/api/controller/MunicipioController.java`                         |
+| Service    | `bc-localizacao/.../municipio/app/impl/MunicipioServiceImpl.java`                              |
+| Entity     | `bc-localizacao/.../municipio/infra/persistence/MunicipioEntity.java`                          |
+| Liquibase  | `bc-localizacao/src/main/resources/db/changelog/localizacao/` (schema `localizacao`, `tb_municipio`) |
+| Tests      | `bc-localizacao/src/test/.../MunicipioControllerTest.java`                                     |
 
 ## Contratos
 

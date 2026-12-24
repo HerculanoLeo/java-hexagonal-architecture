@@ -8,9 +8,9 @@ Bounded context **Core** do starter: painel administrativo SaaS com RBAC multi-u
 
 | Módulo              | Papel                                             |
 |---------------------|---------------------------------------------------|
-| `domain-identity`   | Anti-corrupção Keycloak (usuarios, grupos, roles) |
-| `domain-backoffice` | Orquestração de negócio + persistência local      |
-| `domain-authorize`  | Contexto do usuário autenticado (self-service)    |
+| `bc-identity`   | Anti-corrupção Keycloak (usuarios, grupos, roles) |
+| `bc-plataforma` | Orquestração de negócio + persistência local      |
+| `bc-authorize`  | Contexto do usuário autenticado (self-service)    |
 
 ## Subdomínios
 

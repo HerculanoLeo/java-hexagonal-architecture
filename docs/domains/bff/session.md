@@ -3,54 +3,48 @@
 ## Classificação
 
 - **DDD:** Supporting (segurança operacional)
-- **Camada:** BFF + backend (`domain-security` para Keycloak)
+- **Camada:** BFF + backend (`bc-seguranca` para o IdP)
 
 ## Responsabilidade
 
-Listar sessões ativas (better-auth), agrupadas por usuário, e revogar sessão individual ou todas de um usuário.
+Listar sessões ativas do BFF agrupadas por usuário e revogar uma sessão ou todas as sessões de um usuário.
 
 ## Regras de negócio
 
-- Dados lidos da tabela Prisma `Session` (não do backend Java).
-- Exibe IP, user-agent, timestamps.
-- Revogação: invalida sessões Keycloak do usuário (logout global no IdP via `domain-security`) e remove a(s) sessão(ões)
-  better-auth no Prisma; limpa tokens em `Account`.
-- Mapeamento BFF → Keycloak: `Account.accountId` (`providerId = keycloak`).
-- Semântica Keycloak: Admin API remove **todas** as sessões SSO do usuário (não há id de sessão Keycloak persistido no
-  BFF).
-- Acesso exige `SISTEMAS.SEGURANCA_USUARIOS_ONLINE`.
+- Dados lidos da tabela Prisma `AuthSession` (não expiradas), agrupados por `subject`, ordenados pela última atividade.
+- Exibe IP, user-agent, início e expiração; a tela atualiza a cada 30 s.
+- **Revogar sessão:** apaga a `AuthSession` (efeito imediato — o cache por processo dura no máximo 5 s). Não derruba
+  outras sessões no IdP.
+- **Revogar todas:** `DELETE /seguranca/sessoes/{subject}` (logout global no IdP via `bc-seguranca`) + apaga todas as
+  `AuthSession` do subject.
+- Se a sessão atual for afetada, o usuário é desconectado e levado ao login.
+- Acesso exige `ROLES.SEGURANCA_USUARIOS_ONLINE` (rota e server fns).
 
 ## Onde encontrar
 
-| Artefato      | Path                                                         |
-|---------------|--------------------------------------------------------------|
-| Entity        | `frontend/gestao/src/entities/session/`                             |
-| Server fn     | `usuarios-online.server-fn.ts`                               |
-| Repository    | `usuarios-online.repository.ts`                              |
-| Keycloak sync | `keycloak-session.server.ts`                                 |
-| Backend       | `DELETE /seguranca/sessoes/{identityId}` (`domain-security`) |
-| Prisma        | `Session`, `User`, `Account` models                          |
-| Page          | `UsuariosOnlineListPage`                                     |
-| Rota          | `/administracao/seguranca/usuarios-online`                   |
+| Artefato      | Path                                                          |
+|---------------|---------------------------------------------------------------|
+| Entity        | `frontend/gestao/src/entities/session/`                       |
+| Server fns    | `entities/session/api/session.functions.ts`                   |
+| Feature       | `frontend/gestao/src/features/revoke-session/`                |
+| Page          | `frontend/gestao/src/pages/seguranca/ui/UsuariosOnlinePage.tsx` |
+| Backend       | `DELETE /seguranca/sessoes/{identityId}` (`bc-seguranca`)  |
+| Prisma        | `AuthSession`                                                 |
+| Rota          | `/administracao/seguranca/usuarios-online`                    |
 
 ## Contratos
 
-- `UsuarioOnlineGroupDto`, `UsuarioOnlineSessionDto`
-- `revokeSessionSchema`, `revokeAllSessionsSchema`
-- Backend: `DELETE /api/v1/seguranca/sessoes/{identityId}` (roles: `admin-sistemas`,
-  `seguranca-usuarios-ativos-sistemas`)
-
-## Dependências
-
-- Auth (guard), Prisma, API cadastros (`fetchCadastros`), `domain-security` / `domain-identity`
+- `UsuarioOnline`, `SessaoAtiva`, `UsuariosOnlineResult`
+- Backend: `DELETE /api/v1/seguranca/sessoes/{identityId}` (roles: `admin`,
+  `seguranca-usuarios-ativos`)
 
 ## Testes
 
-- Schemas: `revoke-session.schema.test.ts`, `revoke-all-sessions.schema.test.ts`
+- `entities/session/model/session.test.ts`
 - Backend: `SessaoControllerTest`, `SessaoServiceImplTest`
 
 ## Relacionado
 
-- Invalidação Keycloak — [supporting/sessao.md](../supporting/sessao.md)
+- Invalidação no IdP — [supporting/sessao.md](../supporting/sessao.md)
 - Histórico de logins — [supporting/historico-login.md](../supporting/historico-login.md)
 - Identity Keycloak — [core/iam/identity-keycloak.md](../core/iam/identity-keycloak.md)

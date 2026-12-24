@@ -1,12 +1,9 @@
-node_modules
-.env
-.env.*
-.git
-.gitignore
-README.md
-*.log
-coverage
-.vinxi
-.output
-.nitro
-.tanstack
+# Contexto: frontend/gestao/ — runtime-only (rode `pnpm build` antes do docker build).
+*
+!.output/
+!.output/**
+!prisma/
+!prisma/**
+!prisma.config.ts
+!start.sh
+!docker-entrypoint.sh

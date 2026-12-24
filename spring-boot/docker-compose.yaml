@@ -5,9 +5,11 @@ networks:
 
 services:
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.150.1
+    image: otel/opentelemetry-collector-contrib:0.153.0
     container_name: starter-otel-collector
     restart: unless-stopped
+    group_add:
+      - "${DOCKER_GROUP_ID}"
     env_file:
       - .env
     hostname: otel
@@ -16,7 +18,8 @@ services:
         aliases:
           - otel
     volumes:
-      - ./dependencias/opentelemetry/config-cloud.yaml:/etc/otelcol-contrib/config.yaml
+      - ./dependencias/opentelemetry/config-otlp.yaml:/etc/otelcol-contrib/config.yaml
+      - /var/run/docker.sock:/var/run/docker.sock
 
   cadastros:
     image: starter-api-cadastros:${VERSION}
@@ -45,8 +48,19 @@ services:
       - ./.env
     environment:
       - NODE_ENV=production
-      - CADASTROS_URL=http://starter-api-cadastros:8080/api/v1
-      - BETTER_AUTH_URL=${GESTAO_WEBAPP_URL}
+      - APP_URL=${GESTAO_WEBAPP_URL}
+      - BACKEND_URL=http://starter-api-cadastros:8080/api/v1
+      - DATABASE_URL=${GESTAO_DATABASE_URL}
+      - DATABASE_MIGRATION_URL=${GESTAO_DATABASE_MIGRATION_URL:-}
+      - DATABASE_APP_ROLE=${GESTAO_DATABASE_APP_ROLE:-}
+      - OIDC_ISSUER=${GESTAO_OIDC_ISSUER}
+      - OIDC_CLIENT_ID=${GESTAO_OIDC_CLIENT_ID}
+      - OIDC_CLIENT_SECRET=${GESTAO_OIDC_CLIENT_SECRET}
+      - SESSION_SECRET=${GESTAO_SESSION_SECRET}
+      - APP_TIME_ZONE=${TZ}
+      - OTEL_ENABLED=${GESTAO_OTEL_ENABLED:-false}
+      - OTEL_SERVICE_NAME=${GESTAO_OTEL_SERVICE_NAME:-starter-webapp-gestao}
+      - OTEL_RESOURCE_ATTRIBUTES=deployment.environment=${ENVIRONMENT},service.namespace=${NAMESPACE},service.version=${VERSION}
     hostname: starter-webapp-gestao
     networks:
       - starter-network
@@ -54,3 +68,4 @@ services:
       - '5137:3000'
     depends_on:
       - cadastros
+      - otel-collector

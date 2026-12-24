@@ -1,67 +1,41 @@
-export type { default as PlatformSettingsDto } from './model/platform-settings.dto';
-export type {
-	LayoutBrandingDto,
-	LayoutConfigDto,
-} from './model/layout-config.dto';
-export type {
-	LogoSource,
-	MenuLayout,
-	PlatformButtonColorsDto,
-	PlatformMenuNavigationColorsDto,
-	PlatformThemeColorsDto,
-} from './model/platform-settings.dto';
-
 export {
-	logoSourceSchema,
-	mapThemeColorsFromRecord,
-	menuLayoutSchema,
-	parsePlatformSettingsForm,
-	platformSettingsDtoToFormValues,
-	platformSettingsFormSchema,
-	toPlatformSettingsFormValues,
-} from './model/platform-settings.schema';
-export type {
-	PlatformSettingsFormValues,
-	PlatformSettingsUpdateRequest,
-} from './model/platform-settings.schema';
-
-export {
-	DEFAULT_APP_TITLE,
 	DEFAULT_BUTTON_COLORS,
-	DEFAULT_PROJECT_NAME,
-	DEFAULT_STATIC_LOGO_SRC,
+	DEFAULT_PLATFORM_SETTINGS,
 	DEFAULT_THEME_COLORS,
-	getDefaultAppTitle,
-	getDefaultPlatformSettingsValues,
-	getPlatformSettingsSeedData,
+	LOGIN_MODE_LABEL,
+	LoginMode,
+	LOGO_SOURCE_LABEL,
+	LogoSource,
+	MENU_LAYOUT_LABEL,
+	MenuLayout,
 	PLATFORM_SETTINGS_ID,
+	STATIC_LOGO_SRC,
+	hexColorSchema,
+	platformSettingsSchema,
 	resolveLogoSrc,
-} from './lib/platform-settings.defaults';
-
+	toBranding,
+} from './model/platform-settings';
+export type {
+	Branding,
+	ButtonColors,
+	PlatformSettings,
+	PlatformSettingsInput,
+	PlatformSettingsValues,
+	ThemeColors,
+	ThemePalette,
+} from './model/platform-settings';
+export { BrandingProvider, useBranding } from './model/branding-context';
 export {
-	getDefaultLayoutBranding,
-	mapLayoutBranding,
-} from './lib/layout-branding.utils';
-
-export { getLayoutConfig } from './api/layout-config.server-fn';
+	brandingToCss,
+	paletteVariables,
+	buttonVariables,
+} from './lib/branding-css';
 export {
+	getBranding,
 	getPlatformSettings,
-	PLATFORM_SETTINGS_QUERY_KEY,
 	updatePlatformSettings,
-} from './api/platform-settings.server-fn';
-export type { PlatformSettingsCacheStore } from './lib/platform-settings.cache';
-
+} from './api/platform-settings.functions';
 export {
-	loadPlatformSettings,
-	mapPlatformSettingsRecord,
-	clearPlatformSettingsCache,
-	setPlatformSettingsCache,
-	toPlatformSettingsRecord,
-} from './api/platform-settings.repository';
-
-export {
-	fetchPlatformSettings,
-	getConfiguracoesQueryKey,
-	invalidatePlatformSettings,
-	savePlatformSettings,
+	platformSettingsKeys,
+	platformSettingsQueryOptions,
 } from './api/platform-settings.queries';
