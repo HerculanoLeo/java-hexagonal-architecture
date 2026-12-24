@@ -35,7 +35,13 @@ if [ -f "$AGENT_CONFIG" ]; then
     sleep 1
   done
 
-  exec java -jar app.jar
+  if [ -f app.aot ]; then
+    exec java -XX:AOTCache=app.aot ${JAVA_OPTS:-} -jar application/app.jar
+  fi
+  exec java ${JAVA_OPTS:-} -jar application/app.jar
 fi
 
-exec java -jar app.jar
+if [ -f app.aot ]; then
+  exec java -XX:AOTCache=app.aot ${JAVA_OPTS:-} -jar application/app.jar
+fi
+exec java ${JAVA_OPTS:-} -jar application/app.jar

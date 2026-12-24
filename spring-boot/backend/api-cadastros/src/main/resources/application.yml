@@ -13,6 +13,12 @@ spring:
   threads:
     virtual:
       enabled: true
+  jmx:
+    enabled: false
+  data:
+    jpa:
+      repositories:
+        bootstrap-mode: deferred
   jpa:
     open-in-view: true
     properties:
@@ -54,9 +60,6 @@ otlp:
 
 management:
   endpoints:
-    jmx:
-      exposure:
-        include: '*'
     web:
       exposure:
         include: 'health,info,refresh'

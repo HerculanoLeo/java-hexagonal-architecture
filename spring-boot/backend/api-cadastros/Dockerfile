@@ -24,7 +24,20 @@ COPY backend/api-cadastros/target/app.jar /servers/docker/app/runtime/app.jar
 COPY backend/api-cadastros/docker-entrypoint.sh /servers/docker/app/runtime/docker-entrypoint.sh
 
 WORKDIR /servers/docker/app/runtime/
-RUN chmod +x docker-entrypoint.sh
+RUN chmod +x docker-entrypoint.sh \
+    && java -Djarmode=tools -jar app.jar extract --destination application \
+    && rm -f app.jar \
+    && java -XX:AOTCacheOutput=app.aot \
+         -Dspring.context.exit=onRefresh \
+         -Dspring.main.lazy-initialization=true \
+         -Dspring.liquibase.enabled=false \
+         -Dspring.datasource.hikari.initialization-fail-timeout=-1 \
+         -Dspring.jpa.properties.hibernate.boot.allow_jdbc_metadata_access=false \
+         -Dspring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect \
+         -Dmanagement.otlp.metrics.export.enabled=false \
+         -Dmanagement.tracing.export.enabled=false \
+         -Dmanagement.logging.export.enabled=false \
+         -jar application/app.jar
 
 HEALTHCHECK --interval=1m --timeout=15s --start-period=90s --retries=5 \
     CMD curl --fail http://127.0.0.1:8080/api/v1/actuator/health | grep UP || exit 1
